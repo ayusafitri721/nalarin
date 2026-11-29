@@ -4,7 +4,7 @@ import {
   ArrowLeft, ArrowRight, BookOpen, Brain, Check, Flame, Pencil, Sparkles, Target,
 } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
-import { accentPresets, companionAssets, companions } from '@/data/content'
+import { accentPresets, companionAssets, companions, interestTrack } from '@/data/content'
 import { defaultTheme, useAppStore } from '@/store/useAppStore'
 import { cn } from '@/lib/utils'
 import type { ThemeState } from '@/types'
@@ -62,8 +62,14 @@ export default function Onboarding() {
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
   }
 
+  const applyTrackFromInterests = () => {
+    const track = selectedInterests.map((id) => interestTrack[id]).find(Boolean) ?? 'semua'
+    try { localStorage.setItem('nalarin:active-track', track) } catch { /* storage opsional */ }
+  }
+
   const next = () => {
     if (step < 7) { setStep(step + 1); return }
+    applyTrackFromInterests()
     finishOnboarding({ name, interests: selectedInterests, goals: selectedGoals, dailyGoal, companion, theme: accent })
     navigate('/app')
   }
@@ -71,6 +77,7 @@ export default function Onboarding() {
   const back = () => (step > 1 ? setStep(step - 1) : navigate(-1))
 
   const skip = () => {
+    applyTrackFromInterests()
     finishOnboarding({
       name: name.trim() || useAppStore.getState().user?.name || 'Learner',
       interests: selectedInterests,

@@ -1,4 +1,4 @@
-import type { Achievement, Game, Quest, Quiz, Topic, Universe } from '@/types'
+import type { Achievement, Game, LearningTrack, Quest, Quiz, Topic, Universe } from '@/types'
 import { examQuiz, lessonContent, questionContent } from './topicContent'
 
 export const universes: Universe[] = [
@@ -275,6 +275,18 @@ const topicSeeds: TopicSeed[] = [
     art: 'vault', accent: '#59A6C9', soft: '#E6F5FB', track: 'teknologi',
   },
 ]
+
+export const interestTrack: Record<string, LearningTrack> = {
+  science: 'sma',
+  technology: 'teknologi',
+  psychology: 'skd',
+  finance: 'tka',
+  history: 'skd',
+  creativity: 'tk',
+  language: 'snbt',
+  logic: 'snbt',
+  general: 'sd',
+}
 
 export const topics: Topic[] = topicSeeds.map((seed, index) => ({
   ...seed,

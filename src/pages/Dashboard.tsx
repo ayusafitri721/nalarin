@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Zap } from 'lucide-react'
@@ -7,6 +8,18 @@ import { useAppStore } from '@/store/useAppStore'
 import { hueFromHex } from '@/lib/utils'
 
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+
+const interestTopics: Record<string, string[]> = {
+  science: ['smp-8-ipa', 'sma-11-fisika', 'tka-biologi', 'tka-fisika', 'sd-3-alam'],
+  technology: ['internet-works', 'teknologi-ai', 'teknologi-keamanan'],
+  psychology: ['skd-tkp', 'snbt-pemahaman-bacaan'],
+  finance: ['tka-matematika', 'sd-6-pecahan'],
+  history: ['smp-9-ips', 'skd-twk'],
+  creativity: ['tk-warna-bentuk', 'tka-bahasa-indonesia'],
+  language: ['tka-bahasa-inggris', 'snbt-literasi-indonesia', 'sma-12-literasi'],
+  logic: ['snbt-penalaran-umum', 'smp-7-matematika', 'snbt-penalaran-matematika'],
+  general: ['snbt-pengetahuan-umum', 'sd-1-berhitung'],
+}
 
 function localDateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -25,7 +38,16 @@ export default function Dashboard() {
   const user = useAppStore((s) => s.user)
   const completed = useAppStore((s) => s.completedLessons)
   const quizResults = useAppStore((s) => s.quizResults)
+  const onboarding = useAppStore((s) => s.onboarding)
   const accent = useAppStore((s) => s.theme.accent)
+
+  const recommendedTopics = useMemo(() => {
+    const interests = onboarding?.interests ?? []
+    if (!interests.length) return []
+    const slugs = interests.flatMap((id) => interestTopics[id] ?? [])
+    const picked = slugs.map((slug) => topics.find((topic) => topic.slug === slug)).filter((topic): topic is (typeof topics)[number] => Boolean(topic))
+    return Array.from(new Set(picked)).slice(0, 3)
+  }, [onboarding?.interests])
   const companion = user?.companion ?? 'nori'
 
   let backgroundHue = hueFromHex(accent) - 250
@@ -40,7 +62,10 @@ export default function Dashboard() {
     const done = lessonIds.filter((id) => completed.includes(id)).length
     return { topic, done, total: lessonIds.length, percent: lessonIds.length ? Math.round((done / lessonIds.length) * 100) : 0 }
   })
-  const active = topicStates.find((t) => t.done > 0 && t.done < t.total)
+  const recommendedIds = new Set(recommendedTopics.map((topic) => topic.id))
+  const active = topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done > 0 && t.done < t.total)
+    ?? topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done < t.total)
+    ?? topicStates.find((t) => t.done > 0 && t.done < t.total)
     ?? topicStates.find((t) => t.done < t.total)
     ?? topicStates[0]
 
@@ -145,7 +170,7 @@ export default function Dashboard() {
         </section>
 
         <section className="flex flex-col lg:col-span-7">
-          <div className="card flex flex-1 flex-col !p-4 min-h-[190px] lg:h-[210px]">
+          <div className="card flex flex-1 flex-col !p-4">
             <div className="mb-3 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="font-display text-sm font-extrabold">Aktivitas kuis</h2>
@@ -153,9 +178,9 @@ export default function Dashboard() {
               </div>
               <Link to="/app/skill-passport" className="shrink-0 text-xs font-bold text-accent hover:underline">Detail</Link>
             </div>
-            <Link to="/app/explore" className="flex flex-1 flex-col rounded-2xl border border-line bg-bg/40 p-3 transition-colors hover:border-accent/50">
+            <div className="flex flex-1 flex-col pt-1">
               {hasActivity ? (
-                <div className="h-20">
+                <div className="min-h-[240px] flex-1">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={activity} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
                       <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
@@ -165,45 +190,55 @@ export default function Dashboard() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="flex h-20 flex-col items-center justify-center text-center">
+                <div className="flex min-h-[240px] flex-1 flex-col items-center justify-center text-center">
                   <p className="text-sm font-semibold">Belum ada kuis selesai</p>
                   <p className="mt-1 text-xs text-muted">Grafik terisi setelah kamu menyelesaikan kuis.</p>
                 </div>
               )}
-              <span className="btn btn-primary mt-auto w-fit !px-3 !py-1.5 !text-[11px]">Cari kuis <ArrowRight size={13} /></span>
-            </Link>
+            </div>
           </div>
         </section>
 
         <section className="flex flex-col lg:col-span-5">
-          <div className="card flex flex-1 flex-col !p-4 min-h-[190px] lg:h-[210px]">
-            <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="card relative flex flex-1 flex-col overflow-hidden !p-4 aspect-[800/770]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: "url('/assets/nalarin/bg-my-companion.svg')",
+                filter: `hue-rotate(${backgroundHue}deg)`,
+              }}
+            />
+            <div className="relative z-10 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="font-display text-sm font-extrabold">My Companion</h2>
                 <p className="mt-1 text-xs text-muted">Teman belajar yang menemani perjalananmu.</p>
               </div>
               <Link to="/app/companion" className="shrink-0 text-xs font-bold text-accent hover:underline">Lihat companion</Link>
             </div>
-            <Link to="/app/companion" className="flex flex-1 flex-col rounded-2xl border border-line bg-bg/40 p-3 transition-colors hover:border-accent/50">
-              <div className="flex items-center gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent-soft">
-                  <img src={companionAssets[companion]} alt="" aria-hidden="true" className="h-12 w-12 object-contain" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-display text-sm font-extrabold">{companions.find((c) => c.id === companion)?.name ?? 'Companion'}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">Sudah {completed.length} modul selesai. Jaga streak {user?.streak ?? 0} hari kamu.</p>
-                </div>
-              </div>
-              <span className="btn btn-primary mt-auto w-fit !px-3 !py-1.5 !text-[11px]">Lihat companion <ArrowRight size={13} /></span>
-            </Link>
+            <img
+              src={companionAssets[companion]}
+              alt=""
+              aria-hidden="true"
+              className="absolute left-[31%] top-[34%] z-10 h-28 w-28 -translate-x-1/2 object-contain drop-shadow-[0_10px_16px_rgba(37,35,58,.2)]"
+            />
+            <div className="absolute left-[31%] top-[54%] z-10 w-56 -translate-x-1/2 rounded-xl bg-surface/85 px-3 py-2 text-center shadow-card backdrop-blur-sm">
+              <p className="font-display text-sm font-extrabold">{companions.find((c) => c.id === companion)?.name ?? 'Companion'}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">Sudah {completed.length} modul selesai. Jaga streak {user?.streak ?? 0} hari kamu.</p>
+            </div>
           </div>
         </section>
       </div>
 
       <section>
-        <SectionHeader title="Pilih topik" subtitle="Topik yang bisa kamu mulai dari katalog Nalarin." href="/app/explore" linkLabel="Jelajahi" />
+        <SectionHeader
+          title="Pilih topik"
+          subtitle={recommendedTopics.length ? 'Dipilih sesuai minat yang kamu pilih saat onboarding.' : 'Topik yang bisa kamu mulai dari katalog Nalarin.'}
+          href="/app/explore"
+          linkLabel="Jelajahi"
+        />
         <div className="grid gap-3 sm:grid-cols-2">
-          {topics.slice(1, 3).map((topic) => (
+          {(recommendedTopics.length ? recommendedTopics : topics.slice(1, 3)).map((topic) => (
             <Link key={topic.id} to={`/app/topic/${topic.slug}`} className="card group flex items-center gap-3 transition-transform hover:-translate-y-0.5 hover:shadow-hover">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-accent" style={{ background: topic.soft }}><BookOpen size={20} /></span>
               <div className="min-w-0">

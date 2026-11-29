@@ -13,7 +13,14 @@ export default function Explore() {
   const [query, setQuery] = useState('')
   const [difficulty, setDifficulty] = useState('Semua')
   const [status, setStatus] = useState('Semua')
-  const [track, setTrack] = useState<TrackFilter>('Semua')
+  const [track, setTrack] = useState<TrackFilter>(() => {
+    try {
+      const saved = localStorage.getItem('nalarin:active-track')
+      return saved && universes.some((universe) => universe.track === saved) ? (saved as TrackFilter) : 'Semua'
+    } catch {
+      return 'Semua'
+    }
+  })
   const [grade, setGrade] = useState('Semua')
   const [showFilters, setShowFilters] = useState(false)
   const completed = useAppStore((s) => s.completedLessons)
