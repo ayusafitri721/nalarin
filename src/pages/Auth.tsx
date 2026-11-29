@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Check, Eye, EyeOff, Mail } from 'lucide-react'
+import { ArrowRight, AtSign, Check, Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
+import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import {
@@ -18,9 +19,9 @@ import {
 } from '@/lib/authValidation'
 import { mapGoogleError, mapLoginError, mapSignupError } from '@/lib/authErrors'
 
-function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+function AuthLayout({ title, subtitle, tabs, children }: { title: string; subtitle: string; tabs: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="landing-light min-h-screen bg-bg text-ink">
+    <div className="landing-light min-h-screen bg-white text-ink">
       <div className="grid min-h-screen grid-cols-1 md:grid-cols-2">
         <div className="relative hidden md:block">
           <div
@@ -37,13 +38,46 @@ function AuthLayout({ title, subtitle, children }: { title: string; subtitle: st
             <p className="mt-6 text-center text-xs text-[#858398]">Learn Beyond Limits · Explore. Learn. Grow.</p>
           </div>
         </div>
-        <div className="flex flex-col justify-center px-5 py-8 sm:px-10 md:px-12">
-          <div className="mb-7 md:hidden"><Link to="/"><Logo /></Link></div>
-          <h1 className="font-display text-2xl font-extrabold">{title}</h1>
-          <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
-          <div className="mt-7">{children}</div>
+        <div className="flex items-center justify-center px-4 py-6 sm:px-8 md:px-10">
+          <div className="w-full max-w-[520px]">
+            <div className="mb-5 md:hidden"><Link to="/"><Logo /></Link></div>
+            <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight sm:text-[30px]">{title}</h1>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">{subtitle}</p>
+            {tabs}
+            <div className="mt-4">{children}</div>
+          </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+function AuthTabs({ active }: { active: 'masuk' | 'daftar' }) {
+  const tab = (to: string, label: string, value: 'masuk' | 'daftar') => (
+    <Link
+      to={to}
+      className={cn(
+        'rounded-xl py-2.5 text-center text-sm font-bold transition-all',
+        active === value ? 'bg-accent text-white shadow-sm' : 'text-muted hover:bg-surface hover:text-ink',
+      )}
+    >
+      {label}
+    </Link>
+  )
+  return (
+    <div className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface-2 p-1.5" role="tablist">
+      {tab('/masuk', 'Masuk', 'masuk')}
+      {tab('/daftar', 'Daftar', 'daftar')}
+    </div>
+  )
+}
+
+function Divider({ label }: { label: string }) {
+  return (
+    <div className="my-4 flex items-center gap-3 text-xs text-muted">
+      <span className="h-px flex-1 bg-line" />
+      {label}
+      <span className="h-px flex-1 bg-line" />
     </div>
   )
 }
@@ -91,32 +125,42 @@ export function Login() {
   }
 
   return (
-    <AuthLayout title="Masuk ke Nalarin" subtitle="Belajar jadi lebih bermakna bersama kami">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <AuthLayout
+      title="Masuk ke Akun Anda"
+      subtitle="Lanjutkan perjalanan belajarmu dan temukan hal baru setiap hari."
+      tabs={<AuthTabs active="masuk" />}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
         <Field label="Email atau Username" error={errors.email?.message}>
-          <input className="input" placeholder="Masukkan email atau username" autoComplete="username" {...register('email')} />
+          <div className="relative">
+            <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="input !pl-11" placeholder="nama@email.com" autoComplete="username" {...register('email')} />
+          </div>
         </Field>
         <Field label="Password" error={errors.password?.message}>
           <div className="relative">
-            <input className="input !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Masukkan password" autoComplete="current-password" {...register('password')} />
-            <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
-              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="input !pl-11 !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Masukkan password" autoComplete="current-password" {...register('password')} />
+            <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </Field>
-        <div className="flex items-center justify-between">
-          <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" className="accent-[var(--accent)]" {...register('remember')} /> Ingat saya</label>
+        <div className="flex items-center justify-between pt-1">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-muted">
+            <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" {...register('remember')} /> Ingat saya
+          </label>
           <Link to="/lupa-password" className="text-sm font-bold text-accent hover:underline">Lupa password?</Link>
         </div>
         {googleError && <p className="rounded-xl bg-danger/10 p-3 text-xs font-semibold text-danger" role="alert">{googleError}</p>}
         <button className="btn btn-primary w-full py-3" disabled={isSubmitting}>Masuk <ArrowRight size={16} /></button>
       </form>
-      <div className="my-5 flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line" /> atau <span className="h-px flex-1 bg-line" /></div>
+      <Divider label="atau masuk dengan" />
       <button className="btn btn-outline w-full py-3" onClick={signInWithGoogle}>
         <img src="/assets/nalarin/landing/google-icon.png" alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
-        Masuk dengan Google
+        Google
       </button>
-      <p className="mt-6 text-center text-sm text-muted">Belum punya akun? <Link to="/daftar" className="font-bold text-accent hover:underline">Daftar di sini</Link></p>
+      <p className="mt-4 text-center text-sm text-muted">Belum punya akun? <Link to="/daftar" className="font-bold text-accent hover:underline">Daftar sekarang</Link></p>
     </AuthLayout>
   )
 }
@@ -125,7 +169,19 @@ export function Register() {
   const navigate = useNavigate()
   const signIn = useAppStore((s) => s.signIn)
   const showToast = useAppStore((s) => s.showToast)
+  const [googleError, setGoogleError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RegisterForm>({ resolver: zodResolver(registerSchema) })
+
+  const signUpWithGoogle = async () => {
+    if (!supabase) {
+      setGoogleError('Integrasi Google belum tersedia. Daftar dengan email untuk sekarang.')
+      return
+    }
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/app' } })
+    if (error) setGoogleError(mapGoogleError(error.message))
+  }
 
   const onSubmit = async (data: RegisterForm) => {
     if (isSupabaseConfigured && supabase) {
@@ -158,25 +214,69 @@ export function Register() {
   }
 
   return (
-    <AuthLayout title="Buat Akun Nalarin" subtitle="Mulai perjalanan belajarmu yang personal">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
-        <Field label="Nama lengkap" error={errors.name?.message}><input className="input" placeholder="Nama kamu" autoComplete="name" {...register('name')} /></Field>
-        <Field label="Username" error={errors.username?.message}><input className="input" placeholder="username_kamu" autoComplete="username" {...register('username')} /></Field>
-        <Field label="Email" error={errors.email?.message}><input className="input" type="email" placeholder="nama@email.com" autoComplete="email" {...register('email')} /></Field>
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          <Field label="Password" error={errors.password?.message}><input className="input" type="password" placeholder="Min. 8 karakter" autoComplete="new-password" {...register('password')} /></Field>
-          <Field label="Konfirmasi password" error={errors.confirm?.message}><input className="input" type="password" placeholder="Ulangi password" autoComplete="new-password" {...register('confirm')} /></Field>
+    <AuthLayout
+      title="Buat Akun Nalarin"
+      subtitle="Mulai perjalanan belajarmu yang personal bersama Nalarin."
+      tabs={<AuthTabs active="daftar" />}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
+        <Field label="Nama lengkap" error={errors.name?.message}>
+          <div className="relative">
+            <UserRound size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="input !pl-11" placeholder="Nama kamu" autoComplete="name" {...register('name')} />
+          </div>
+        </Field>
+        <Field label="Username" error={errors.username?.message}>
+          <div className="relative">
+            <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="input !pl-11" placeholder="username_kamu" autoComplete="username" {...register('username')} />
+          </div>
+        </Field>
+        <Field label="Email" error={errors.email?.message}>
+          <div className="relative">
+            <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="input !pl-11" type="email" placeholder="nama@email.com" autoComplete="email" {...register('email')} />
+          </div>
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Password" error={errors.password?.message}>
+            <div className="relative">
+              <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+              <input className="input !pl-11 !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Min. 8 karakter" autoComplete="new-password" {...register('password')} />
+              <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </Field>
+          <Field label="Konfirmasi password" error={errors.confirm?.message}>
+            <div className="relative">
+              <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+              <input className="input !pl-11 !pr-11" type={showConfirm ? 'text' : 'password'} placeholder="Ulangi password" autoComplete="new-password" {...register('confirm')} />
+              <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'}>
+                {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </Field>
         </div>
         <div>
-          <label className="flex items-start gap-2 text-xs leading-relaxed text-muted">
-            <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" {...register('agree')} />
-            Saya menyetujui <Link to="/ketentuan" className="font-bold text-accent hover:underline">Ketentuan Layanan</Link> dan <Link to="/privasi" className="font-bold text-accent hover:underline">Kebijakan Privasi</Link>.
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]" {...register('agree')} />
+            <span>
+              Saya menyetujui <Link to="/ketentuan" className="font-bold text-accent hover:underline">Ketentuan Layanan</Link> dan <Link to="/privasi" className="font-bold text-accent hover:underline">Kebijakan Privasi</Link>.
+            </span>
           </label>
           {errors.agree && <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">{errors.agree.message}</p>}
         </div>
+        {googleError && <p className="rounded-xl bg-danger/10 p-3 text-xs font-semibold text-danger" role="alert">{googleError}</p>}
         <button className="btn btn-primary w-full py-3" disabled={isSubmitting}>Buat Akun <ArrowRight size={16} /></button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted">Sudah punya akun? <Link to="/masuk" className="font-bold text-accent hover:underline">Masuk</Link></p>
+      <Divider label="atau daftar dengan" />
+      <button className="btn btn-outline w-full py-3" onClick={signUpWithGoogle}>
+        <img src="/assets/nalarin/landing/google-icon.png" alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
+        Google
+      </button>
+      <p className="mt-4 text-center text-sm text-muted">Akun baru memakai email yang dipilih di atas. Email Google harus terverifikasi.</p>
+      <p className="mt-3 text-center text-sm text-muted">Sudah punya akun? <Link to="/masuk" className="font-bold text-accent hover:underline">Masuk sekarang</Link></p>
     </AuthLayout>
   )
 }
@@ -198,7 +298,7 @@ export function ForgotPassword() {
   }
 
   return (
-    <AuthLayout title="Lupa Password?" subtitle="Kami akan mengirimkan instruksi pemulihan ke emailmu.">
+    <AuthLayout title="Lupa Password?" subtitle="Kami akan mengirimkan instruksi pemulihan ke emailmu." tabs={<AuthTabs active="masuk" />}>
       {sent ? (
         <div className="card text-center">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-success/15 text-success"><Check size={22} /></span>
@@ -207,7 +307,7 @@ export function ForgotPassword() {
           <Link to="/masuk" className="btn btn-primary mt-5">Kembali ke Masuk</Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
           <Field label="Email" error={errors.email?.message}>
             <div className="relative"><Mail size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input className="input !pl-10" type="email" placeholder="nama@email.com" {...register('email')} /></div>
           </Field>
@@ -229,29 +329,40 @@ export function ResetPassword() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ResetForm>({ resolver: zodResolver(resetSchema) })
 
   useEffect(() => {
-    let active = true
-    const verify = async () => {
-      if (!supabase) {
-        if (active) { setError('Layanan auth belum tersedia.'); setChecking(false) }
-        return
-      }
-      const code = new URLSearchParams(window.location.search).get('code')
-      if (code) {
-        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
-        if (exchangeError && active) {
-          setError('Tautan pemulihan tidak valid atau sudah kedaluwarsa.')
-          setChecking(false)
-          return
-        }
-      }
-      const { data } = await supabase.auth.getSession()
-      if (active) {
-        setError(data.session ? '' : 'Tautan pemulihan tidak valid atau sudah kedaluwarsa.')
-        setChecking(false)
-      }
+    if (!supabase) {
+      setError('Layanan auth belum tersedia.')
+      setChecking(false)
+      return
     }
-    void verify()
-    return () => { active = false }
+
+    let active = true
+    let settled = false
+    let timer = 0
+
+    const finish = (valid: boolean) => {
+      if (!active || settled) return
+      settled = true
+      window.clearTimeout(timer)
+      if (!valid) setError('Tautan pemulihan tidak valid atau sudah kedaluwarsa.')
+      setChecking(false)
+    }
+
+    // Supabase JS sudah menukar `?code=` otomatis (detectSessionInUrl).
+    // Dengarkan event-nya daripada menukar manual supaya tidak dobel.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') finish(true)
+    })
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session) finish(true)
+      else timer = window.setTimeout(() => finish(false), 2000)
+    })
+
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+      subscription.unsubscribe()
+    }
   }, [])
 
   const onSubmit = async (data: ResetForm) => {
@@ -268,7 +379,7 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthLayout title="Ubah Password" subtitle="Buat password baru untuk akun Nalarinmu">
+    <AuthLayout title="Ubah Password" subtitle="Buat password baru untuk akun Nalarinmu" tabs={<AuthTabs active="masuk" />}>
       {checking ? (
         <p className="text-sm text-muted">Memeriksa tautan pemulihan...</p>
       ) : error ? (
@@ -277,7 +388,7 @@ export function ResetPassword() {
           <Link to="/lupa-password" className="btn btn-primary mt-5">Minta tautan baru</Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
           <Field label="Password baru" error={errors.password?.message}>
             <input className="input" type="password" placeholder="Minimal 8 karakter" autoComplete="new-password" {...register('password')} />
           </Field>
