@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Zap } from 'lucide-react'
-import { CompanionCard, ProgressBar, SectionHeader, StatCard } from '@/components/ui'
-import { companionAssets, quests, topics } from '@/data/content'
+import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
+import { companionAssets, companions, quests, topics } from '@/data/content'
 import { useAppStore } from '@/store/useAppStore'
+import { hueFromHex } from '@/lib/utils'
 
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
@@ -20,23 +21,16 @@ function lastSevenDays() {
   })
 }
 
-function CardHead({ title, subtitle, to, label }: { title: string; subtitle: string; to: string; label: string }) {
-  return (
-    <div className="mb-3 flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="section-title">{title}</h2>
-        <p className="mt-1 text-xs text-muted">{subtitle}</p>
-      </div>
-      <Link to={to} className="inline-flex shrink-0 items-center text-xs font-bold text-accent hover:underline">{label}</Link>
-    </div>
-  )
-}
-
 export default function Dashboard() {
   const user = useAppStore((s) => s.user)
   const completed = useAppStore((s) => s.completedLessons)
   const quizResults = useAppStore((s) => s.quizResults)
+  const accent = useAppStore((s) => s.theme.accent)
   const companion = user?.companion ?? 'nori'
+
+  let backgroundHue = hueFromHex(accent) - 250
+  if (backgroundHue > 180) backgroundHue -= 360
+  if (backgroundHue < -180) backgroundHue += 360
 
   const hour = new Date().getHours()
   const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam'
@@ -75,21 +69,38 @@ export default function Dashboard() {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
         <section className="flex flex-col lg:col-span-7">
           <div className="card relative flex-1 overflow-hidden !p-5 sm:!p-6 min-h-[190px] lg:h-[210px]">
-            <CardHead title="Lanjutkan belajar" subtitle="Ambil kembali materi yang sedang kamu jalani." to="/app/journey" label="Journey" />
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-40" style={{ background: active.topic.soft }}>
-                <div className="absolute inset-0 grid place-items-center text-accent"><BookOpen size={36} /></div>
-                <img src={companionAssets[companion]} alt="" aria-hidden="true" className="absolute -bottom-1 right-1 h-12 w-12 object-contain" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-extrabold uppercase tracking-wide text-accent">Sedang berjalan</p>
-                <h3 className="mt-1 font-display text-lg font-extrabold">{active.topic.title}</h3>
-                <p className="mt-1 text-xs text-muted">Modul {Math.min(active.done + 1, active.total)} dari {active.total}, {active.topic.duration} menit</p>
-                <div className="mt-3 flex items-center gap-3">
-                  <ProgressBar value={active.percent} className="flex-1 !h-2" />
-                  <span className="text-xs font-bold text-accent">{active.percent}%</span>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: "url('/assets/nalarin/continue-learning-bg.svg')",
+                filter: `hue-rotate(${backgroundHue}deg)`,
+              }}
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/40 via-black/15 to-black/5" aria-hidden="true" />
+            <div className="relative z-10 text-white">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-display text-base font-extrabold">Lanjutkan belajar</h2>
+                  <p className="mt-1 text-xs text-white/75">Ambil kembali materi yang sedang kamu jalani.</p>
                 </div>
-                <Link to={`/app/learn/${active.topic.lessons[0].id}`} className="btn btn-primary mt-3 min-h-10 !py-2">Lanjutkan <ArrowRight size={15} /></Link>
+                <Link to="/app/journey" className="shrink-0 text-xs font-bold text-white/90 hover:underline">Journey</Link>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-2xl bg-white/15 sm:h-24 sm:w-40">
+                  <div className="absolute inset-0 grid place-items-center text-white"><BookOpen size={36} /></div>
+                  <img src={companionAssets[companion]} alt="" aria-hidden="true" className="absolute -bottom-1 right-1 h-12 w-12 object-contain" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-white/75">Sedang berjalan</p>
+                  <h3 className="mt-1 font-display text-lg font-extrabold">{active.topic.title}</h3>
+                  <p className="mt-1 text-xs text-white/75">Modul {Math.min(active.done + 1, active.total)} dari {active.total}, {active.topic.duration} menit</p>
+                  <div className="mt-3 flex items-center gap-3">
+                    <ProgressBar value={active.percent} tone="rgba(255,255,255,.9)" className="flex-1 !h-2 !bg-white/25" />
+                    <span className="text-xs font-bold text-white">{active.percent}%</span>
+                  </div>
+                  <Link to={`/app/learn/${active.topic.lessons[0].id}`} className="btn mt-3 min-h-10 !bg-white !py-2 !text-ink">Lanjutkan <ArrowRight size={15} /></Link>
+                </div>
               </div>
             </div>
           </div>
@@ -97,62 +108,95 @@ export default function Dashboard() {
 
         <section className="flex flex-col lg:col-span-5">
           <div className="card flex flex-1 flex-col !p-4 min-h-[190px] lg:h-[210px]">
-            <CardHead title="Quest harian" subtitle="Satu tantangan kecil untuk hari ini." to="/app/quest" label="Semua quest" />
-            <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-warning/15 text-warning"><Target size={19} /></span>
-              <div>
-                <p className="font-display text-sm font-extrabold">{dailyQuest?.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{dailyQuest?.description}</p>
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-display text-sm font-extrabold">Quest harian</h2>
+                <p className="mt-1 text-xs text-muted">Satu tantangan kecil untuk hari ini.</p>
               </div>
+              <Link to="/app/quest" className="shrink-0 text-xs font-bold text-accent hover:underline">Semua quest</Link>
             </div>
-            {questDone < (dailyQuest?.target ?? 1) ? (
-              <>
-                <div className="mt-4 flex items-center gap-3">
-                  <ProgressBar value={(questDone / (dailyQuest?.target ?? 1)) * 100} className="flex-1" />
-                  <span className="text-xs font-bold">{questDone}/{dailyQuest?.target ?? 1}</span>
+            <Link
+              to="/app/quest"
+              className="flex flex-1 flex-col rounded-2xl border border-line bg-bg/40 p-3 transition-colors hover:border-accent/50"
+            >
+              <div className="flex items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-warning/15 text-warning"><Target size={19} /></span>
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-extrabold">{dailyQuest?.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{dailyQuest?.description}</p>
                 </div>
-                <div className="mt-auto flex items-center justify-between pt-3 text-xs">
-                  <span className="font-bold text-accent">+{dailyQuest?.reward ?? 0} XP</span>
-                  <Link to="/app/quest" className="inline-flex min-h-11 items-center font-bold text-accent hover:underline">Buka quest</Link>
-                </div>
-              </>
-            ) : (
-              <p className="mt-4 text-xs font-bold text-success">Quest ini sudah selesai.</p>
-            )}
+              </div>
+              {questDone < (dailyQuest?.target ?? 1) ? (
+                <>
+                  <div className="mt-3 flex items-center gap-3">
+                    <ProgressBar value={(questDone / (dailyQuest?.target ?? 1)) * 100} className="flex-1" />
+                    <span className="text-xs font-bold">{questDone}/{dailyQuest?.target ?? 1}</span>
+                  </div>
+                  <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+                    <span className="text-xs font-bold text-accent">+{dailyQuest?.reward ?? 0} XP</span>
+                    <span className="btn btn-primary !px-3 !py-1.5 !text-[11px]">Buka quest <ArrowRight size={13} /></span>
+                  </div>
+                </>
+              ) : (
+                <p className="mt-auto pt-3 text-xs font-bold text-success">Quest ini sudah selesai.</p>
+              )}
+            </Link>
           </div>
         </section>
 
         <section className="flex flex-col lg:col-span-7">
-          <div className="card flex-1 !p-4 min-h-[190px] lg:h-[210px]">
-            <CardHead title="Aktivitas kuis" subtitle="Kuis selesai dalam tujuh hari terakhir." to="/app/skill-passport" label="Detail" />
-            <p className="mb-3 text-xs font-bold text-muted">Kuis selesai per hari</p>
-            {hasActivity ? (
-              <div className="h-24">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={activity} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
-                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
-                    <Tooltip cursor={{ fill: 'var(--accent-soft)' }} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, fontSize: 12 }} />
-                    <Bar dataKey="quizzes" fill="var(--accent)" radius={[8, 8, 4, 4]} maxBarSize={28} />
-                  </BarChart>
-                </ResponsiveContainer>
+          <div className="card flex flex-1 flex-col !p-4 min-h-[190px] lg:h-[210px]">
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-display text-sm font-extrabold">Aktivitas kuis</h2>
+                <p className="mt-1 text-xs text-muted">Kuis selesai tujuh hari terakhir.</p>
               </div>
-            ) : (
-              <div className="flex h-24 flex-col items-center justify-center text-center">
-                <p className="text-sm font-semibold">Belum ada kuis selesai</p>
-                <p className="mt-1 text-xs text-muted">Grafik ini akan terisi setelah kamu menyelesaikan kuis.</p>
-                <Link to="/app/explore" className="mt-3 inline-flex min-h-11 items-center text-xs font-bold text-accent hover:underline">Cari kuis</Link>
-              </div>
-            )}
+              <Link to="/app/skill-passport" className="shrink-0 text-xs font-bold text-accent hover:underline">Detail</Link>
+            </div>
+            <Link to="/app/explore" className="flex flex-1 flex-col rounded-2xl border border-line bg-bg/40 p-3 transition-colors hover:border-accent/50">
+              {hasActivity ? (
+                <div className="h-20">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={activity} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
+                      <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
+                      <Tooltip cursor={{ fill: 'var(--accent-soft)' }} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, fontSize: 12 }} />
+                      <Bar dataKey="quizzes" fill="var(--accent)" radius={[8, 8, 4, 4]} maxBarSize={28} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="flex h-20 flex-col items-center justify-center text-center">
+                  <p className="text-sm font-semibold">Belum ada kuis selesai</p>
+                  <p className="mt-1 text-xs text-muted">Grafik terisi setelah kamu menyelesaikan kuis.</p>
+                </div>
+              )}
+              <span className="btn btn-primary mt-auto w-fit !px-3 !py-1.5 !text-[11px]">Cari kuis <ArrowRight size={13} /></span>
+            </Link>
           </div>
         </section>
 
         <section className="flex flex-col lg:col-span-5">
-          <CompanionCard
-            className="flex-1 min-h-[190px] lg:h-[210px] !px-5 !py-4"
-            companionId={companion}
-            message={`Kamu sudah menyelesaikan ${completed.length} modul. Satu langkah lagi hari ini menjaga streak ${user?.streak ?? 0} hari.`}
-            header={<CardHead title="My Companion" subtitle="Teman belajar yang menemani perjalananmu." to="/app/companion" label="Lihat companion" />}
-          />
+          <div className="card flex flex-1 flex-col !p-4 min-h-[190px] lg:h-[210px]">
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-display text-sm font-extrabold">My Companion</h2>
+                <p className="mt-1 text-xs text-muted">Teman belajar yang menemani perjalananmu.</p>
+              </div>
+              <Link to="/app/companion" className="shrink-0 text-xs font-bold text-accent hover:underline">Lihat companion</Link>
+            </div>
+            <Link to="/app/companion" className="flex flex-1 flex-col rounded-2xl border border-line bg-bg/40 p-3 transition-colors hover:border-accent/50">
+              <div className="flex items-center gap-3">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent-soft">
+                  <img src={companionAssets[companion]} alt="" aria-hidden="true" className="h-12 w-12 object-contain" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-extrabold">{companions.find((c) => c.id === companion)?.name ?? 'Companion'}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">Sudah {completed.length} modul selesai. Jaga streak {user?.streak ?? 0} hari kamu.</p>
+                </div>
+              </div>
+              <span className="btn btn-primary mt-auto w-fit !px-3 !py-1.5 !text-[11px]">Lihat companion <ArrowRight size={13} /></span>
+            </Link>
+          </div>
         </section>
       </div>
 

@@ -4,7 +4,7 @@ import { ArrowRight, Clock, Compass, Filter, Search, SlidersHorizontal } from 'l
 import { UniverseArt } from '@/components/Illustrations'
 import { EmptyState, ProgressBar, SectionHeader } from '@/components/ui'
 import { topics, universes } from '@/data/content'
-import { cn } from '@/lib/utils'
+import { cn, hueFromHex } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 type TrackFilter = 'Semua' | (typeof universes)[number]['track']
@@ -18,6 +18,11 @@ export default function Explore() {
   const [showFilters, setShowFilters] = useState(false)
   const completed = useAppStore((s) => s.completedLessons)
   const quizResults = useAppStore((s) => s.quizResults)
+  const accent = useAppStore((s) => s.theme.accent)
+
+  let backgroundHue = hueFromHex(accent) - 250
+  if (backgroundHue > 180) backgroundHue -= 360
+  if (backgroundHue < -180) backgroundHue += 360
 
   const progressOf = (topic: (typeof topics)[number]) => {
     const done = topic.lessons.filter((lesson) => completed.includes(lesson.id)).length
@@ -50,9 +55,20 @@ export default function Explore() {
 
   return (
     <div className="space-y-7">
-      <div className="relative overflow-hidden rounded-[24px] p-6 md:p-9" style={{ background: 'linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #25233A))' }}>
-        <div className="pointer-events-none absolute inset-0 opacity-25"><UniverseArt art="island" accent="#ffffff" soft="#ffffff" /></div>
-        <div className="relative max-w-xl">
+      <div className="relative min-h-[200px] overflow-hidden rounded-[24px]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: "url('/assets/nalarin/bg-explore-pulau.svg')",
+            backgroundSize: '100% 100%',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            filter: `hue-rotate(${backgroundHue}deg)`,
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/20 via-black/5 to-transparent" aria-hidden="true" />
+        <div className="relative max-w-xl p-6 md:p-9">
           <span className="pill !bg-white/20 !text-white"><Compass size={13} /> Knowledge Universe</span>
           <h1 className="mt-4 font-display text-2xl font-extrabold text-white sm:text-3xl">Explore the Knowledge Universe</h1>
           <p className="mt-2 text-sm text-white/80">Temukan dunia pengetahuan sesuai minatmu. Mulai dari rasa ingin tahu.</p>

@@ -45,6 +45,22 @@ export function darkenColor(hex: string, amount = 0.12): string {
   return toHex(rgb.map((v) => v * (1 - amount)) as [number, number, number])
 }
 
+export function hueFromHex(hex: string): number {
+  const rgb = hexToRgb(hex)
+  if (!rgb) return 250
+  const [r, g, b] = rgb.map((v) => v / 255) as [number, number, number]
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const delta = max - min
+  if (delta === 0) return 0
+  let hue = 0
+  if (max === r) hue = ((g - b) / delta) % 6
+  else if (max === g) hue = (b - r) / delta + 2
+  else hue = (r - g) / delta + 4
+  hue *= 60
+  return hue < 0 ? hue + 360 : hue
+}
+
 export function contrastRatio(a: string, b: string): number {
   const lum = (hex: string) => {
     const rgb = hexToRgb(hex)

@@ -1,11 +1,21 @@
 import { useState } from 'react'
-import { Check, Clock, Gift, ScrollText, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, Check, Clock, Gift, ScrollText, Sparkles } from 'lucide-react'
 import { ProgressBar } from '@/components/ui'
 import { quests, topics } from '@/data/content'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 const tabs = ['Semua', 'Harian', 'Mingguan', 'Spesial', 'Dunia Nyata'] as const
+
+const questLinks: Record<string, string> = {
+  qd1: '/app/explore',
+  qd2: '/app/explore',
+  qd3: '/app/explore',
+  qw1: '/app/streak',
+  qw2: '/app/games',
+  qr1: '/app/curiosity',
+}
 
 export default function Quest() {
   const [tab, setTab] = useState<(typeof tabs)[number]>('Semua')
@@ -64,16 +74,19 @@ export default function Quest() {
                 <div className="mb-1.5 flex justify-between text-xs font-bold"><span className="text-muted">Progress</span><span>{progress}/{q.target}</span></div>
                 <ProgressBar value={done ? 100 : percent} tone={done ? 'var(--success)' : undefined} />
               </div>
-              <div className="mt-4 flex items-center justify-between gap-2">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-warning"><Gift size={14} /> +{q.reward} XP</span>
-                {q.deadline && <span className="inline-flex items-center gap-1 text-[11px] text-muted"><Clock size={12} /> {q.deadline}</span>}
-                {done && !isClaimed ? (
-                  <button className="btn btn-primary !py-2 !text-xs" onClick={() => claimReward(`quest:${q.id}`)}>Klaim Reward</button>
-                ) : isClaimed ? (
-                  <span className="pill !bg-success/15 !text-success"><Check size={12} /> Diklaim</span>
-                ) : (
-                  <span className="text-[11px] font-bold text-muted">Berjalan</span>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {q.deadline && <span className="inline-flex items-center gap-1 text-[11px] text-muted"><Clock size={12} /> {q.deadline}</span>}
+                  <Link to={questLinks[q.id] ?? '/app'} className="btn btn-outline !px-3 !py-1.5 !text-[11px]">
+                    Buka <ArrowUpRight size={13} />
+                  </Link>
+                  {done && !isClaimed ? (
+                    <button className="btn btn-primary !px-3 !py-1.5 !text-[11px]" onClick={() => claimReward(`quest:${q.id}`)}>Klaim Reward</button>
+                  ) : isClaimed ? (
+                    <span className="pill !bg-success/15 !text-success"><Check size={12} /> Diklaim</span>
+                  ) : null}
+                </div>
               </div>
             </div>
           )
