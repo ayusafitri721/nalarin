@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import { darkenColor, readableTextColor } from '@/lib/utils'
 import type { OnboardingData, ThemeState } from '@/types'
 
-const defaultTheme: ThemeState = {
+export const defaultTheme: ThemeState = {
   mode: 'light',
   accent: '#7563E8',
   density: 'comfortable',
@@ -78,16 +78,22 @@ interface AppState {
   clearToast: () => void
 }
 
+const publicPaths = [
+  '/', '/jelajahi', '/fitur', '/tentang', '/masuk', '/daftar',
+  '/lupa-password', '/reset-password', '/verifikasi-email', '/privasi', '/ketentuan',
+]
+
 function applyThemeToDocument(theme: ThemeState) {
   if (typeof document === 'undefined') return
+  const applied = publicPaths.includes(window.location.pathname) ? defaultTheme : theme
   const root = document.documentElement
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  root.dataset.theme = theme.mode === 'dark' || (theme.mode === 'system' && systemDark) ? 'dark' : 'light'
-  root.dataset.density = theme.density
-  root.dataset.bg = theme.backgroundStyle
-  root.style.setProperty('--accent', theme.accent)
-  root.style.setProperty('--accent-hover', darkenColor(theme.accent))
-  root.style.setProperty('--accent-on', readableTextColor(theme.accent))
+  root.dataset.theme = applied.mode === 'dark' || (applied.mode === 'system' && systemDark) ? 'dark' : 'light'
+  root.dataset.density = applied.density
+  root.dataset.bg = applied.backgroundStyle
+  root.style.setProperty('--accent', applied.accent)
+  root.style.setProperty('--accent-hover', darkenColor(applied.accent))
+  root.style.setProperty('--accent-on', readableTextColor(applied.accent))
 }
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -138,6 +144,7 @@ function userFromEmail(email: string): AppUser {
 
 /** Data yang benar-benar milik satu akun; harus dibersihkan saat akun berganti. */
 const emptyAccountData = {
+  theme: defaultTheme,
   onboarding: null,
   completedLessons: [],
   quizResults: [],
@@ -200,10 +207,12 @@ export const useAppStore = create<AppState>()(
         if (sameAccount) {
           // Login ulang ke akun yang sama: progres/onboarding tidak dihapus.
           set({ user: state.user ?? userFromEmail(email), lastAccountEmail: email })
+          applyThemeToDocument(state.theme)
           return
         }
         // Akun benar-benar berbeda: bersihkan semua data milik akun sebelumnya.
         set({ ...emptyAccountData, user: userFromEmail(email), lastAccountEmail: email })
+        applyThemeToDocument(defaultTheme)
       },
       signOut: () => set({ user: null }),
       updateProfile: (patch) => {

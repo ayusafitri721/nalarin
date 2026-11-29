@@ -196,8 +196,8 @@ export function AppShell() {
           <button
             onClick={() => setCollapsed(true)}
             className="grid h-9 w-9 place-items-center rounded-xl text-muted transition-colors hover:bg-accent-soft hover:text-ink"
-            aria-label="Ciutkan menu"
-            title="Ciutkan menu"
+            aria-label="Ciutkan sidebar"
+            title="Ciutkan sidebar"
           >
             <PanelLeftClose size={19} />
           </button>
@@ -264,7 +264,7 @@ export function AppShell() {
         <NavItem item={homeNav} onClick={onClose} compact={compact} />
       </div>
 
-      <div className="my-3 divider" />
+      <div className="h-3" />
 
       {compact ? (
         <nav className="flex flex-col gap-1" aria-label="Navigasi utama">
@@ -303,7 +303,7 @@ export function AppShell() {
         </>
       )}
 
-      <div className="my-4 divider" />
+      <div className="h-4" />
 
       {compact ? (
         <nav className="flex flex-col gap-1" aria-label="Navigasi tambahan">
@@ -353,7 +353,7 @@ export function AppShell() {
             >
               <CircleHelp size={15} /> Bantuan
             </Link>
-            <div className="my-1 divider" />
+            <div className="h-1" />
             <button
               type="button"
               role="menuitem"
@@ -401,16 +401,6 @@ export function AppShell() {
         )}
       >
         {renderSidebar(collapsed)}
-        {collapsed && (
-          <button
-            onClick={() => setCollapsed(false)}
-            className="absolute -right-2 top-6 z-40 grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:border-accent hover:text-accent"
-            aria-label="Buka menu"
-            title="Buka menu"
-          >
-            <PanelLeftOpen size={15} />
-          </button>
-        )}
       </aside>
 
       {drawerOpen && (
@@ -432,6 +422,16 @@ export function AppShell() {
             >
               <Menu size={20} />
             </button>
+            {collapsed && (
+              <button
+                className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-accent-soft hover:text-accent lg:grid"
+                onClick={() => setCollapsed(false)}
+                aria-label="Buka sidebar"
+                title="Buka sidebar"
+              >
+                <PanelLeftOpen size={19} />
+              </button>
+            )}
             <form onSubmit={submitSearch} className="relative min-w-0 flex-1 md:max-w-sm">
               <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input

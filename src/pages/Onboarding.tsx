@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Check, Flame, Sparkles, Target,
+  ArrowLeft, ArrowRight, BookOpen, Brain, Check, Flame, Pencil, Sparkles, Target,
 } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets, companions } from '@/data/content'
-import { useAppStore } from '@/store/useAppStore'
+import { defaultTheme, useAppStore } from '@/store/useAppStore'
 import { cn } from '@/lib/utils'
 import type { ThemeState } from '@/types'
 
@@ -36,18 +36,27 @@ export default function Onboarding() {
   const location = useLocation()
   const finishOnboarding = useAppStore((s) => s.finishOnboarding)
   const saved = useAppStore((s) => s.onboarding)
+  const storeName = useAppStore((s) => s.user?.name ?? '')
   const setAccent = useAppStore((s) => s.setAccent)
   const setThemeMode = useAppStore((s) => s.setThemeMode)
-  const theme = useAppStore((s) => s.theme)
+  const applyTheme = useAppStore((s) => s.applyTheme)
 
   const [step, setStep] = useState(1)
   const registeredName = (location.state as { name?: string } | null)?.name ?? ''
-  const [name, setName] = useState(saved?.name ?? registeredName)
+  const initialName = saved?.name ?? (registeredName || storeName)
+  const [name, setName] = useState(initialName)
+  const [editingName, setEditingName] = useState(false)
   const [selectedInterests, setSelectedInterests] = useState<string[]>(saved?.interests ?? [])
   const [selectedGoals, setSelectedGoals] = useState<string[]>(saved?.goals ?? [])
   const [dailyGoal, setDailyGoal] = useState(saved?.dailyGoal ?? 10)
   const [companion, setCompanion] = useState(saved?.companion ?? 'nori')
-  const [accent, setAccentLocal] = useState<ThemeState>(saved?.theme ?? theme)
+  const [accent, setAccentLocal] = useState<ThemeState>(saved?.theme ?? defaultTheme)
+
+  useEffect(() => {
+    if (saved?.theme) return
+    useAppStore.setState({ theme: defaultTheme })
+    applyTheme()
+  }, [saved?.theme, applyTheme])
 
   const toggle = (list: string[], set: (v: string[]) => void, id: string) => {
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
@@ -117,10 +126,25 @@ export default function Onboarding() {
                   alt="Mochi, teman belajar Nalarin"
                   className="mx-auto h-[150px] w-[150px] object-contain drop-shadow-[0_12px_18px_rgba(37,35,58,.18)]"
                 />
-                <h1 className="mt-4 font-display text-2xl font-extrabold sm:text-3xl">Selamat Datang di Nalarin!</h1>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">Sebelum mulai, sebutkan nama yang ingin kami panggil.</p>
-                <input className="input mx-auto mt-6 max-w-xs text-center font-display font-bold" placeholder="Nama kamu" value={name} onChange={(e) => setName(e.target.value)} />
-                {name.length > 0 && name.trim().length < 2 && <p className="mt-2 text-xs font-semibold text-danger">Nama minimal 2 karakter</p>}
+                <h1 className="mt-4 font-display text-2xl font-extrabold sm:text-3xl">Selamat datang, {name || 'Learner'} di Nalarin!</h1>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">Nama dari pendaftaranmu sudah kami pakai. Kalau mau, kamu bisa menggantinya di sini.</p>
+                {editingName ? (
+                  <div className="mx-auto mt-6 flex max-w-xs flex-col items-center gap-3">
+                    <input
+                      autoFocus
+                      className="input w-full text-center font-display font-bold"
+                      placeholder="Nama kamu"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                    {name.length > 0 && name.trim().length < 2 && <p className="-mt-1 text-xs font-semibold text-danger">Nama minimal 2 karakter</p>}
+                    <button type="button" onClick={() => { setName(initialName); setEditingName(false) }} className="text-xs font-bold text-muted hover:text-accent">Batal</button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setEditingName(true)} className="btn btn-soft mt-5 !text-xs">
+                    <Pencil size={14} /> Ganti nama
+                  </button>
+                )}
               </div>
             )}
 

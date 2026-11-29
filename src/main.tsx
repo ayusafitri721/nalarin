@@ -1,6 +1,6 @@
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '@/App'
 import { ToastHost } from '@/components/ui'
@@ -13,13 +13,14 @@ const queryClient = new QueryClient({
 
 function ThemeSync() {
   const applyTheme = useAppStore((s) => s.applyTheme)
+  const { pathname } = useLocation()
   useEffect(() => {
     applyTheme()
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const handler = () => applyTheme()
     media.addEventListener('change', handler)
     return () => media.removeEventListener('change', handler)
-  }, [applyTheme])
+  }, [applyTheme, pathname])
   return null
 }
 

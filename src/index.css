@@ -52,15 +52,15 @@
 
 :root[data-theme="dark"] {
   --accent: #9b8dff;
-  --accent-hover: #b1a5ff;
+  --accent-hover: color-mix(in srgb, var(--accent) 78%, #ffffff);
   --accent-on: #1b1730;
-  --accent-soft: color-mix(in srgb, var(--accent) 18%, #221f3a);
-  --bg: #17152b;
-  --surface: #221f3a;
-  --surface-2: #292548;
-  --ink: #f4f2ff;
-  --muted: #aaa6c4;
-  --line: #373359;
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, #17152b);
+  --bg: color-mix(in srgb, var(--accent) 7%, #12101e);
+  --surface: color-mix(in srgb, var(--accent) 11%, #1b182c);
+  --surface-2: color-mix(in srgb, var(--accent) 15%, #231f35);
+  --ink: color-mix(in srgb, var(--accent) 4%, #f7f4ff);
+  --muted: color-mix(in srgb, var(--accent) 25%, #a9a5c0);
+  --line: color-mix(in srgb, var(--accent) 18%, #332e4d);
   --success: #5ed4a5;
   --warning: #ffcb7a;
   --danger: #ff969b;
