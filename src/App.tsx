@@ -26,6 +26,7 @@ const Journey = lazy(() => import('@/pages/Journey'))
 const Games = lazy(() => import('@/pages/Games').then((m) => ({ default: m.Games })))
 const GamePlay = lazy(() => import('@/pages/Games').then((m) => ({ default: m.GamePlay })))
 const Quest = lazy(() => import('@/pages/Quest'))
+const Focus = lazy(() => import('@/pages/Focus'))
 const Friends = lazy(() => import('@/pages/Social').then((m) => ({ default: m.Friends })))
 const FriendProfile = lazy(() => import('@/pages/Social').then((m) => ({ default: m.FriendProfile })))
 const Messages = lazy(() => import('@/pages/Social').then((m) => ({ default: m.Messages })))
@@ -163,6 +164,7 @@ export default function App() {
             <Route path="/app/games" element={<Games />} />
             <Route path="/app/games/:slug" element={<GamePlay />} />
             <Route path="/app/quest" element={<Quest />} />
+            <Route path="/app/focus" element={<Focus />} />
             <Route path="/app/streak" element={<StreakPage />} />
             <Route path="/app/achievements" element={<Achievements />} />
             <Route path="/app/rewards" element={<Achievements />} />

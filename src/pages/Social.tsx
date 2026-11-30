@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, Clock3, MessageCircle, Search, Send, ShieldCheck, Swords, Trophy, UserPlus, Users, X } from 'lucide-react'
 import { Pagination } from '@/components/Pagination'
+import { Select } from '@/components/Select'
 import { Avatar, EmptyState } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
@@ -503,6 +504,8 @@ export function Duel() {
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
   const [duelFriends, setDuelFriends] = useState<FriendUser[]>([])
+  const [duelCategory, setDuelCategory] = useState('Logika')
+  const [duelLevel, setDuelLevel] = useState('Pemula')
   const awardXp = useAppStore((s) => s.awardXp)
 
   useEffect(() => {
@@ -542,8 +545,14 @@ export function Duel() {
             {duelFriends.length === 0 && <p className="col-span-full text-xs text-muted">Belum ada teman yang bisa diajak duel. Tambahkan teman di halaman Friends dulu.</p>}
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div><label className="label">Kategori</label><select className="input"><option>Logika</option><option>Pengetahuan Umum</option><option>Sains</option></select></div>
-            <div><label className="label">Tingkat kesulitan</label><select className="input"><option>Pemula</option><option>Menengah</option></select></div>
+            <div>
+              <label className="label">Kategori</label>
+              <Select label="Kategori duel" value={duelCategory} onChange={setDuelCategory} options={['Logika', 'Pengetahuan Umum', 'Sains'].map((item) => ({ value: item, label: item }))} />
+            </div>
+            <div>
+              <label className="label">Tingkat kesulitan</label>
+              <Select label="Tingkat kesulitan duel" value={duelLevel} onChange={setDuelLevel} options={['Pemula', 'Menengah'].map((item) => ({ value: item, label: item }))} />
+            </div>
           </div>
           <button disabled={!friend} className="btn btn-primary mt-5 w-full" onClick={() => setStarted(true)}>Kirim undangan & mulai duel</button>
         </div>

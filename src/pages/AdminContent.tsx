@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Swal from 'sweetalert2'
 import { ArrowLeft, BookOpen, Check, ChevronDown, ClipboardList, Database, Download, FileSpreadsheet, Filter, Layers3, Pencil, Plus, RotateCcw, Save, Search, Trash2, Upload } from 'lucide-react'
 import { Pagination } from '@/components/Pagination'
+import { Select } from '@/components/Select'
 import { EmptyState } from '@/components/ui'
 import { universes } from '@/data/content'
 import { cn } from '@/lib/utils'
@@ -578,9 +579,25 @@ export default function AdminContent() {
                 <div><label className="label">Judul</label><input className="input" value={topicForm.title} onChange={(e) => patchTopic({ title: e.target.value, slug: topicForm.slug || slugify(e.target.value) })} /></div>
                 <div><label className="label">Slug</label><input className="input" value={topicForm.slug} onChange={(e) => patchTopic({ slug: slugify(e.target.value) })} /></div>
                 <div className="sm:col-span-2"><label className="label">Deskripsi</label><textarea className="input min-h-20" value={topicForm.description} onChange={(e) => patchTopic({ description: e.target.value })} /></div>
-                <div><label className="label">Jalur</label><select className="input" value={topicForm.track} onChange={(e) => setTrack(e.target.value as Topic['track'])}>{universes.map((universe) => <option key={universe.track} value={universe.track}>{universe.title}</option>)}</select></div>
+                <div>
+                  <label className="label">Jalur</label>
+                  <Select
+                    label="Jalur topik"
+                    value={topicForm.track}
+                    onChange={(value) => setTrack(value as Topic['track'])}
+                    options={universes.map((universe) => ({ value: universe.track, label: universe.title }))}
+                  />
+                </div>
                 <div><label className="label">Kelas (opsional)</label><input className="input" type="number" min={1} value={topicForm.grade ?? ''} onChange={(e) => patchTopic({ grade: e.target.value ? Number(e.target.value) : undefined })} /></div>
-                <div><label className="label">Kesulitan</label><select className="input" value={topicForm.difficulty} onChange={(e) => patchTopic({ difficulty: e.target.value as Topic['difficulty'] })}>{['Pemula', 'Menengah', 'Lanjut'].map((difficulty) => <option key={difficulty}>{difficulty}</option>)}</select></div>
+                <div>
+                  <label className="label">Kesulitan</label>
+                  <Select
+                    label="Kesulitan topik"
+                    value={topicForm.difficulty}
+                    onChange={(value) => patchTopic({ difficulty: value as Topic['difficulty'] })}
+                    options={['Pemula', 'Menengah', 'Lanjut'].map((difficulty) => ({ value: difficulty, label: difficulty }))}
+                  />
+                </div>
                 <div><label className="label">Durasi (menit)</label><input className="input" type="number" min={1} value={topicForm.duration} onChange={(e) => patchTopic({ duration: Number(e.target.value) })} /></div>
               </div>
 

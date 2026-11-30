@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, Eye, KeyRound, Link2, LogOut, Palette, ShieldCheck, UserRound } from 'lucide-react'
+import { Select } from '@/components/Select'
 import { Toggle } from '@/components/Toggle'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
@@ -141,11 +142,16 @@ export default function Settings() {
               </div>
               <div className="mt-4">
                 <label className="label">Siapa boleh mengirim permintaan teman</label>
-                <select className="input" value={friendRequests} onChange={(e) => setFriendRequests(e.target.value)}>
-                  <option value="semua">Semua pengguna</option>
-                  <option value="teman">Teman dari teman</option>
-                  <option value="tidak_ada">Tidak ada</option>
-                </select>
+                <Select
+                  label="Siapa boleh mengirim permintaan teman"
+                  value={friendRequests}
+                  onChange={setFriendRequests}
+                  options={[
+                    { value: 'semua', label: 'Semua pengguna' },
+                    { value: 'teman', label: 'Teman dari teman' },
+                    { value: 'tidak_ada', label: 'Tidak ada' },
+                  ]}
+                />
               </div>
             </div>
           )}

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, CircleHelp, Mail, Send, ShieldCheck } from 'lucide-react'
+import { Select } from '@/components/Select'
 import { EmptyState } from '@/components/ui'
 import { useAppStore } from '@/store/useAppStore'
 
 export function Help() {
   const [sent, setSent] = useState(false)
+  const [category, setCategory] = useState('Masalah teknis')
   const showToast = useAppStore((s) => s.showToast)
   const faqs = [
     { q: 'Bagaimana cara memulai belajar?', a: 'Buka Explore, pilih Universe lalu Topic, dan tekan Mulai Belajar pada modul pertama.' },
@@ -27,7 +29,10 @@ export function Help() {
           <div className="mt-4 rounded-2xl bg-success/10 p-5 text-center text-sm font-bold text-success"><Check size={22} className="mx-auto" /> Laporan terkirim. Terima kasih!</div>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); setSent(true); showToast('Laporan berhasil dikirim', 'success') }} className="mt-4 space-y-3">
-            <div><label className="label">Kategori</label><select className="input"><option>Masalah teknis</option><option>Laporan konten</option><option>Laporan pengguna</option><option>Saran</option></select></div>
+            <div>
+              <label className="label">Kategori</label>
+              <Select label="Kategori laporan" value={category} onChange={setCategory} options={['Masalah teknis', 'Laporan konten', 'Laporan pengguna', 'Saran'].map((item) => ({ value: item, label: item }))} />
+            </div>
             <div><label className="label">Deskripsi</label><textarea className="input min-h-28" placeholder="Ceritakan masalah yang kamu alami..." required /></div>
             <button className="btn btn-primary"><Send size={15} /> Kirim laporan</button>
           </form>

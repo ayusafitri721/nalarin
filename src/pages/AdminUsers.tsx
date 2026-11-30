@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BookOpen, Flame, RefreshCw, Search, ShieldCheck, UserRoundCheck, UserRoundX, Users, Zap } from 'lucide-react'
 import { Pagination } from '@/components/Pagination'
+import { Select } from '@/components/Select'
 import { Avatar, EmptyState, StatCard } from '@/components/ui'
 import { adminEmails } from '@/lib/adminAuth'
 import { fetchAdminUsers, type AdminUser, type AdminUsersResult } from '@/lib/adminUsers'
@@ -130,12 +131,18 @@ export default function AdminUsers() {
                   className="input !py-2 !pl-9 text-sm"
                 />
               </div>
-              <select value={filter} onChange={(event) => setFilter(event.target.value as Filter)} aria-label="Filter pengguna" className="input w-full !py-2 text-sm sm:w-auto">
-                <option value="semua">Semua pengguna</option>
-                <option value="onboarding">Sudah onboarding</option>
-                <option value="belum">Belum onboarding</option>
-                <option value="admin">Admin</option>
-              </select>
+              <Select
+                label="Filter pengguna"
+                value={filter}
+                onChange={(value) => setFilter(value as Filter)}
+                className="!w-auto !py-2 text-sm sm:!w-48"
+                options={[
+                  { value: 'semua', label: 'Semua pengguna' },
+                  { value: 'onboarding', label: 'Sudah onboarding' },
+                  { value: 'belum', label: 'Belum onboarding' },
+                  { value: 'admin', label: 'Admin' },
+                ]}
+              />
             </div>
 
             {visible.length === 0 ? (

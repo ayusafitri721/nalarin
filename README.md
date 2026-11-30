@@ -115,6 +115,7 @@ Delapan jalur tersedia di dropdown sidebar: TK, SD, SMP, SMA, SNBT, SKD, TKA, da
 - **Journey**: peta perjalanan belajar yang bisa difilter per jalur dengan avatar companion yang dipilih.
 - **Games Center**: tujuh game edukatif dengan skor tersimpan.
 - **Quest Center**: quest harian, mingguan, dan dunia nyata dengan tombol langsung ke halaman terkait.
+- **Focus Timer** (`/app/focus`): sesi fokus 25 menit, istirahat pendek/panjang, durasi kustom, pilihan topik, dan riwayat sesi. Timer memakai waktu berakhir sehingga tetap berjalan saat pindah halaman; sesi fokus selesai memberi +20 XP sekali per sesi.
 - **Growth**: companion, skill passport, pencapaian, streak, curiosity box, dan ringkasan belajar.
 
 ### Sosial
