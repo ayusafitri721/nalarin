@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#6B4EF0" />
+    <meta name="theme-color" content="#7563E8" />
+    <meta name="theme-color" content="#17152b" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Nalarin. Learn Beyond Limits. Jelajahi pengetahuan, belajar sambil bermain, dan bertumbuh bersama." />
     <link rel="icon" type="image/svg+xml" href="/assets/nalarin/landing/logo.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -17,14 +18,22 @@
     <script>
       (function () {
         try {
-          var raw = localStorage.getItem('nalarin-store');
+          var admin = window.location.pathname.indexOf('/admin') === 0;
+          var raw = localStorage.getItem(admin ? 'nalarin-admin-theme' : 'nalarin-store');
           if (!raw) return;
           var t = JSON.parse(raw).state.theme;
           if (!t) return;
           var mode = t.mode || 'system';
           var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-          if (t.accent) document.documentElement.style.setProperty('--accent', t.accent);
+          if (t.accent) {
+            document.documentElement.style.setProperty('--accent', t.accent);
+            var color = dark ? '#17152b' : t.accent;
+            var metas = document.querySelectorAll('meta[name="theme-color"]');
+            for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', color);
+            var manifest = document.querySelector('link[rel="manifest"]');
+            if (manifest) manifest.setAttribute('href', '/manifest.webmanifest?theme=' + encodeURIComponent(color) + '&dark=' + (dark ? 1 : 0));
+          }
           if (t.density) document.documentElement.dataset.density = t.density;
         } catch (e) {}
       })();

@@ -114,20 +114,6 @@ export function AccountMenu({
         )}
       </button>
 
-      {!bare && (
-        <button
-          type="button"
-          onClick={() => { setOpen(false); onLogout() }}
-          aria-label="Keluar"
-          className={cn(
-            'mt-1.5 flex w-full items-center rounded-xl text-xs font-bold text-danger transition-colors hover:bg-danger/10',
-            compact ? 'justify-center py-1.5' : 'gap-2 px-2.5 py-1.5',
-          )}
-        >
-          <LogOut size={14} /> {!compact && 'Keluar'}
-        </button>
-      )}
-
       {open && createPortal(
         <div ref={menuRef} style={style} role="menu" className="z-[80] rounded-2xl border border-line bg-surface p-1.5 shadow-modal">
           {items.map((item) => {

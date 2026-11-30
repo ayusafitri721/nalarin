@@ -1,14 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { darkenColor, readableTextColor } from '@/lib/utils'
+import { applyThemeToDocument, defaultTheme } from '@/lib/themeApplier'
 import type { OnboardingData, ThemeState } from '@/types'
 
-export const defaultTheme: ThemeState = {
-  mode: 'light',
-  accent: '#7563E8',
-  density: 'comfortable',
-  backgroundStyle: 'minimal',
-}
+export { defaultTheme }
 
 export interface AppUser {
   name: string
@@ -76,24 +71,6 @@ interface AppState {
   markAllNotificationsRead: (ids: string[]) => void
   showToast: (message: string, tone?: Toast['tone']) => void
   clearToast: () => void
-}
-
-const publicPaths = [
-  '/', '/jelajahi', '/fitur', '/tentang', '/masuk', '/daftar',
-  '/lupa-password', '/reset-password', '/verifikasi-email', '/privasi', '/ketentuan',
-]
-
-function applyThemeToDocument(theme: ThemeState) {
-  if (typeof document === 'undefined') return
-  const applied = publicPaths.includes(window.location.pathname) ? defaultTheme : theme
-  const root = document.documentElement
-  const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  root.dataset.theme = applied.mode === 'dark' || (applied.mode === 'system' && systemDark) ? 'dark' : 'light'
-  root.dataset.density = applied.density
-  root.dataset.bg = applied.backgroundStyle
-  root.style.setProperty('--accent', applied.accent)
-  root.style.setProperty('--accent-hover', darkenColor(applied.accent))
-  root.style.setProperty('--accent-on', readableTextColor(applied.accent))
 }
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -176,26 +153,26 @@ export const useAppStore = create<AppState>()(
       setThemeMode: (mode) => {
         const theme = { ...get().theme, mode }
         set({ theme })
-        applyThemeToDocument(theme)
+        applyThemeToDocument(theme, 'user')
       },
       setAccent: (accent) => {
         const theme = { ...get().theme, accent }
         set({ theme })
-        applyThemeToDocument(theme)
+        applyThemeToDocument(theme, 'user')
       },
       setDensity: (density) => {
         const theme = { ...get().theme, density }
         set({ theme })
-        applyThemeToDocument(theme)
+        applyThemeToDocument(theme, 'user')
       },
       setBackgroundStyle: (backgroundStyle) => {
         const theme = { ...get().theme, backgroundStyle }
         set({ theme })
-        applyThemeToDocument(theme)
+        applyThemeToDocument(theme, 'user')
       },
       resetTheme: () => {
         set({ theme: defaultTheme })
-        applyThemeToDocument(defaultTheme)
+        applyThemeToDocument(defaultTheme, 'user')
         get().showToast('Tema dikembalikan ke pengaturan awal', 'info')
       },
       applyTheme: () => applyThemeToDocument(get().theme),
@@ -207,12 +184,12 @@ export const useAppStore = create<AppState>()(
         if (sameAccount) {
           // Login ulang ke akun yang sama: progres/onboarding tidak dihapus.
           set({ user: state.user ?? userFromEmail(email), lastAccountEmail: email })
-          applyThemeToDocument(state.theme)
+          applyThemeToDocument(state.theme, 'user')
           return
         }
         // Akun benar-benar berbeda: bersihkan semua data milik akun sebelumnya.
         set({ ...emptyAccountData, user: userFromEmail(email), lastAccountEmail: email })
-        applyThemeToDocument(defaultTheme)
+        applyThemeToDocument(defaultTheme, 'user')
       },
       signOut: () => set({ user: null }),
       updateProfile: (patch) => {
@@ -233,7 +210,7 @@ export const useAppStore = create<AppState>()(
           user: { ...base, name: data.name || base.name, companion: data.companion },
           theme: data.theme,
         })
-        applyThemeToDocument(data.theme)
+        applyThemeToDocument(data.theme, 'user')
       },
       completeLesson: (id) => {
         const state = get()

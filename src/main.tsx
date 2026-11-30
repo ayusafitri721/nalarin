@@ -8,7 +8,9 @@ import { InstallPrompt } from '@/components/InstallPrompt'
 import { NotificationBridge } from '@/components/NotificationBridge'
 import { FriendNotificationBridge } from '@/components/FriendNotificationBridge'
 import { registerServiceWorker } from '@/lib/pwa'
+import { applyThemeToDocument, isAdminPath } from '@/lib/themeApplier'
 import { useAppStore } from '@/store/useAppStore'
+import { useAdminThemeStore } from '@/store/useAdminThemeStore'
 import '@/index.css'
 
 const queryClient = new QueryClient({
@@ -16,15 +18,19 @@ const queryClient = new QueryClient({
 })
 
 function ThemeSync() {
-  const applyTheme = useAppStore((s) => s.applyTheme)
+  const userTheme = useAppStore((s) => s.theme)
+  const adminTheme = useAdminThemeStore((s) => s.theme)
   const { pathname } = useLocation()
   useEffect(() => {
-    applyTheme()
+    const apply = () => {
+      if (isAdminPath()) applyThemeToDocument(adminTheme, 'admin')
+      else applyThemeToDocument(userTheme, 'user')
+    }
+    apply()
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const handler = () => applyTheme()
-    media.addEventListener('change', handler)
-    return () => media.removeEventListener('change', handler)
-  }, [applyTheme, pathname])
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [pathname, userTheme, adminTheme])
   return null
 }
 

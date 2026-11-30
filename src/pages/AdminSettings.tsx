@@ -6,6 +6,7 @@ import { accentPresets } from '@/data/content'
 import { cn, contrastRatio, isHexColor } from '@/lib/utils'
 import { adminSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { useAppStore } from '@/store/useAppStore'
+import { useAdminThemeStore } from '@/store/useAdminThemeStore'
 import { adminEmails } from '@/lib/adminAuth'
 import { readNotificationPrefs, writeNotificationPrefs } from '@/lib/notificationPrefs'
 import { requestNotificationPermission, showBrowserNotification } from '@/lib/notifications'
@@ -45,13 +46,13 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
   const [browserNotif, setBrowserNotif] = useState(() => readNotificationPrefs('admin').browser)
   const [reducedMotion, setReducedMotion] = useState(false)
   const navigate = useNavigate()
-  const theme = useAppStore((s) => s.theme)
+  const theme = useAdminThemeStore((s) => s.theme)
   const [custom, setCustom] = useState(theme.accent)
-  const setThemeMode = useAppStore((s) => s.setThemeMode)
-  const setAccent = useAppStore((s) => s.setAccent)
-  const setDensity = useAppStore((s) => s.setDensity)
-  const setBackgroundStyle = useAppStore((s) => s.setBackgroundStyle)
-  const resetTheme = useAppStore((s) => s.resetTheme)
+  const setThemeMode = useAdminThemeStore((s) => s.setThemeMode)
+  const setAccent = useAdminThemeStore((s) => s.setAccent)
+  const setDensity = useAdminThemeStore((s) => s.setDensity)
+  const setBackgroundStyle = useAdminThemeStore((s) => s.setBackgroundStyle)
+  const resetTheme = useAdminThemeStore((s) => s.resetTheme)
   const showToast = useAppStore((s) => s.showToast)
   const signOut = useAppStore((s) => s.signOut)
 

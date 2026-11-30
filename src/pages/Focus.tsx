@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Check, Coffee, Maximize2, Minimize2, Pause, Play, RotateCcw, Sparkles, Timer, Trophy, X } from 'lucide-react'
 import { FocusBackdrop, focusBackgrounds, focusBackgroundUrl, type FocusBackgroundId } from '@/components/FocusBackdrop'
 import { Select } from '@/components/Select'
@@ -27,11 +27,14 @@ export default function Focus() {
   const topics = useTopics()
   const awardXp = useAppStore((s) => s.awardXp)
   const showToast = useAppStore((s) => s.showToast)
-  const { background, setBackground, setDuration, mode, durationSec, remainingSec, endsAt, running, sessions, totalMinutes, history, start, pause, resume, reset, complete } = useFocusStore()
+  const { owner, background, setBackground, setDuration, mode, durationSec, remainingSec, endsAt, running, sessions, totalMinutes, history, start, pause, resume, reset, complete } = useFocusStore()
   const [now, setNow] = useState(Date.now())
   const [custom, setCustom] = useState('25')
   const [topic, setTopic] = useState('Belajar umum')
   const [fullscreen, setFullscreen] = useState(false)
+  const [searchParams] = useSearchParams()
+  const appliedGoal = useRef<string | null>(null)
+  const dailyGoal = useAppStore((s) => s.onboarding?.dailyGoal ?? 10)
   const themeMode = useAppStore((s) => s.theme.mode)
 
   const scopedTopics = useMemo(
@@ -66,6 +69,17 @@ export default function Focus() {
   useEffect(() => {
     if (topic !== 'Belajar umum' && !scopedTopics.some((item) => item.title === topic)) setTopic('Belajar umum')
   }, [scopedTopics, topic])
+
+  useEffect(() => {
+    const fromUrl = searchParams.get('minutes')
+    const key = `${owner}-${fromUrl ?? ''}-${dailyGoal}`
+    if (appliedGoal.current === key || running) return
+    const minutes = fromUrl ? Number(fromUrl) : dailyGoal
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 180) return
+    appliedGoal.current = key
+    setDuration(minutes)
+    setCustom(String(minutes))
+  }, [owner, dailyGoal, searchParams, running, setDuration])
 
   const onCustomChange = (raw: string) => {
     setCustom(raw)
@@ -147,6 +161,7 @@ export default function Focus() {
             </div>
             <button onClick={applyCustom} className="btn btn-outline !text-xs">Atur & mulai</button>
           </div>
+          <p className="mt-2 text-[11px] text-muted">Durasi awal mengikuti target belajar harianmu ({dailyGoal} menit) dari onboarding.</p>
 
           <div className="mt-5 flex flex-wrap items-end gap-3">
             <div className="min-w-[180px] flex-1">

@@ -6,6 +6,7 @@ import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
 import { companionAssets, companions, quests } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
 import { useAppStore } from '@/store/useAppStore'
+import { useFocusStore } from '@/store/useFocusStore'
 import { hueFromHex } from '@/lib/utils'
 import { useActiveTrack } from '@/lib/activeTrack'
 
@@ -111,6 +112,14 @@ export default function Dashboard() {
   const dailyQuest = quests.find((quest) => quest.id === 'qd1')
   const questDone = Math.min(completed.length, dailyQuest?.target ?? 1)
 
+  const focusHistory = useFocusStore((state) => state.history)
+  const dailyGoal = onboarding?.dailyGoal ?? 10
+  const todayKey = new Date().toISOString().slice(0, 10)
+  const focusMinutesToday = focusHistory
+    .filter((session) => session.completedAt.slice(0, 10) === todayKey)
+    .reduce((total, session) => total + session.minutes, 0)
+  const targetPercent = dailyGoal > 0 ? Math.min(100, Math.round((focusMinutesToday / dailyGoal) * 100)) : 100
+
   return (
     <div className="space-y-7">
       <div>
@@ -123,6 +132,22 @@ export default function Dashboard() {
         <StatCard icon={<Zap size={19} />} label="Total XP" value={(user?.xp ?? 0).toLocaleString('id-ID')} hint={`Level ${user?.level ?? 1}`} />
         <StatCard icon={<Trophy size={19} />} label="Pelajaran selesai" value={completed.length} hint="Dari seluruh modul yang tersedia" />
       </div>
+
+      <section className="card flex flex-wrap items-center gap-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Target size={19} /></span>
+        <div className="min-w-[170px]">
+          <p className="font-display text-sm font-extrabold">Target belajar harianmu</p>
+          <p className="mt-0.5 font-display text-xl font-extrabold text-accent">{dailyGoal} menit / hari</p>
+          <p className="text-[11px] text-muted">Diatur saat onboarding · {focusMinutesToday} menit selesai hari ini</p>
+        </div>
+        <div className="min-w-[180px] flex-1">
+          <ProgressBar value={targetPercent} />
+          <p className="mt-1.5 text-[11px] font-bold text-muted">
+            {focusMinutesToday >= dailyGoal ? 'Target hari ini tercapai' : `Kurang ${dailyGoal - focusMinutesToday} menit lagi`}
+          </p>
+        </div>
+        <Link to={`/app/focus?minutes=${dailyGoal}`} className="btn btn-soft !text-xs">Mulai fokus</Link>
+      </section>
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
         <section className="flex flex-col lg:col-span-7">
@@ -157,7 +182,7 @@ export default function Dashboard() {
                     <ProgressBar value={active.percent} tone="rgba(255,255,255,.9)" className="flex-1 !h-2 !bg-white/25" />
                     <span className="text-xs font-bold text-white">{active.percent}%</span>
                   </div>
-                  <Link to={`/app/learn/${active.topic.lessons[0].id}`} className="btn mt-3 min-h-10 !bg-white !py-2 !text-ink">Lanjutkan <ArrowRight size={15} /></Link>
+                  <Link to={`/app/learn/${active.topic.lessons[0].id}`} className="btn mt-3 min-h-10 !bg-white !py-2 !text-[#25233A]">Lanjutkan <ArrowRight size={15} /></Link>
                 </div>
               </div>
             </div>
@@ -275,10 +300,10 @@ export default function Dashboard() {
             />
             <div className="relative z-10 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="font-display text-sm font-extrabold">My Companion</h2>
-                <p className="mt-1 text-xs text-muted">Teman belajar yang menemani perjalananmu.</p>
+                <h2 className="font-display text-sm font-extrabold text-[#25233A]">My Companion</h2>
+                <p className="mt-1 text-xs text-[#5B5875]">Teman belajar yang menemani perjalananmu.</p>
               </div>
-              <Link to="/app/companion" className="shrink-0 text-xs font-bold text-accent hover:underline">Lihat companion</Link>
+              <Link to="/app/companion" className="shrink-0 text-xs font-bold text-[#6B4EF0] hover:underline">Lihat companion</Link>
             </div>
             <img
               src={companionAssets[companion]}
@@ -286,9 +311,9 @@ export default function Dashboard() {
               aria-hidden="true"
               className="absolute left-[31%] top-[34%] z-10 h-28 w-28 -translate-x-1/2 object-contain drop-shadow-[0_10px_16px_rgba(37,35,58,.2)]"
             />
-            <div className="absolute left-[31%] top-[54%] z-10 w-56 -translate-x-1/2 rounded-xl bg-surface/85 px-3 py-2 text-center shadow-card backdrop-blur-sm">
+            <div className="absolute left-[31%] top-[54%] z-10 w-56 -translate-x-1/2 rounded-xl bg-white/90 px-3 py-2 text-center text-[#25233A] shadow-card backdrop-blur-sm">
               <p className="font-display text-sm font-extrabold">{companions.find((c) => c.id === companion)?.name ?? 'Companion'}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">Sudah {completed.length} modul selesai. Jaga streak {user?.streak ?? 0} hari kamu.</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#5B5875]">Sudah {completed.length} modul selesai. Jaga streak {user?.streak ?? 0} hari kamu.</p>
             </div>
           </div>
         </section>

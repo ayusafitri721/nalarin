@@ -1,4 +1,4 @@
-const CACHE = 'nalarin-shell-v1'
+const CACHE = 'nalarin-shell-v2'
 
 const SHELL = [
   '/',
@@ -29,6 +29,20 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+
+  if (url.pathname === '/manifest.webmanifest' && url.searchParams.has('theme')) {
+    event.respondWith(
+      fetch('/manifest.webmanifest')
+        .then(async function (response) {
+          const data = await response.json()
+          data.theme_color = url.searchParams.get('theme') || data.theme_color
+          data.background_color = url.searchParams.get('dark') === '1' ? '#12101e' : '#f8f7fc'
+          return new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/manifest+json' } })
+        })
+        .catch(function () { return caches.match('/manifest.webmanifest') }),
+    )
+    return
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(

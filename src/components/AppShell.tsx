@@ -8,6 +8,7 @@ import {
 import { cn, formatNumber } from '@/lib/utils'
 import { useActiveTrack } from '@/lib/activeTrack'
 import { useNotificationFeed } from '@/lib/useNotificationFeed'
+import { useFocusOwner } from '@/store/useFocusStore'
 import { useAppStore } from '@/store/useAppStore'
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
@@ -100,6 +101,7 @@ export function AppShell() {
   const user = useAppStore((s) => s.user)
   const signOut = useAppStore((s) => s.signOut)
   const { unread } = useNotificationFeed()
+  useFocusOwner()
 
   useEffect(() => {
     try { localStorage.setItem('nalarin:sidebar-collapsed', collapsed ? '1' : '0') } catch { /* storage opsional */ }

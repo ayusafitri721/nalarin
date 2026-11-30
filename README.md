@@ -256,6 +256,7 @@ VITE_SUPABASE_ANON_KEY=<anon-public-key>
 4. Restart dev server.
 5. Aktifkan Google provider di **Authentication → Providers** bila ingin login Google.
 6. Tambahkan URL aplikasi ke **Authentication → URL Configuration → Redirect URLs**, termasuk `**/reset-password`.
+7. Untuk tampilan email reset yang sesuai identitas Nalarin, salin isi `supabase/email-templates/recovery.html` ke **Authentication → Email Templates → Recovery**. Template memakai variabel Supabase `{{ .Email }}`, `{{ .ConfirmationURL }}`, dan `{{ .SiteURL }}`, serta logo SVG bawaan project. Sebagian klien email tidak merender SVG; ganti blok `<svg>` dengan `<img src="https://nalarin-seven.vercel.app/icons/icon-192.png" width="38" height="38" alt="Nalarin" />` bila perlu.
 
 Tabel utama:
 

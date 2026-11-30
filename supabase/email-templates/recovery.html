@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reset Password Nalarin</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f8f7fc; font-family:Arial, Helvetica, sans-serif; color:#25233a;">
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0;">Satu langkah lagi untuk kembali belajar di Nalarin.</div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f8f7fc;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%; max-width:600px; background-color:#ffffff; border-radius:24px; overflow:hidden;">
+
+            <tr>
+              <td style="background-color:#7563e8; padding:36px 40px;">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="width:52px; height:52px; background-color:#ffffff; border-radius:16px; text-align:center; vertical-align:middle;">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="38" height="38" aria-label="Logo Nalarin">
+                        <g stroke-linejoin="round">
+                          <polygon points="104,236 124,96 236,180" fill="#6B4EF0" stroke="#6B4EF0" stroke-width="30"/>
+                          <polygon points="408,236 388,96 276,180" fill="#6B4EF0" stroke="#6B4EF0" stroke-width="30"/>
+                          <polygon points="142,196 150,132 204,172" fill="#CFC3FB"/>
+                          <polygon points="370,196 362,132 308,172" fill="#CFC3FB"/>
+                        </g>
+                        <ellipse cx="256" cy="302" rx="178" ry="148" fill="#6B4EF0"/>
+                        <rect x="58" y="262" width="58" height="116" rx="29" fill="#FFC93C"/>
+                        <rect x="396" y="262" width="58" height="116" rx="29" fill="#FFC93C"/>
+                        <ellipse cx="256" cy="360" rx="64" ry="40" fill="#EFE9FF"/>
+                        <ellipse cx="192" cy="302" rx="21" ry="29" fill="#1b1650"/>
+                        <ellipse cx="320" cy="302" rx="21" ry="29" fill="#1b1650"/>
+                        <circle cx="199" cy="290" r="7" fill="#ffffff"/>
+                        <circle cx="327" cy="290" r="7" fill="#ffffff"/>
+                        <path d="M244,344 H268 L256,358 Z" fill="#1b1650" stroke="#1b1650" stroke-width="8" stroke-linejoin="round"/>
+                        <path d="M232,370 Q244,386 256,372 Q268,386 280,370" fill="none" stroke="#1b1650" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </td>
+                    <td style="padding-left:14px; color:#ffffff; font-size:19px; font-weight:bold; letter-spacing:-0.5px;">Nalarin</td>
+                  </tr>
+                </table>
+
+                <h1 style="margin:30px 0 8px; color:#ffffff; font-size:26px; line-height:1.25; letter-spacing:-0.5px;">Reset kata sandi Nalarinmu</h1>
+                <p style="margin:0; color:#eeebff; font-size:14px; line-height:1.6;">Satu langkah lagi untuk kembali menjelajah dan belajar.</p>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:36px 40px 40px;">
+                <p style="margin:0 0 16px; font-size:15px; line-height:1.7; color:#25233a;">Hai {{ .Email }},</p>
+                <p style="margin:0 0 26px; font-size:15px; line-height:1.7; color:#858398;">
+                  Kami menerima permintaan untuk mengganti kata sandi akun Nalarinmu. Klik tombol di bawah untuk memilih kata sandi baru.
+                </p>
+
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td align="center" style="border-radius:999px; background-color:#7563e8;">
+                      <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding:15px 30px; color:#ffffff; font-size:15px; font-weight:bold; text-decoration:none; border-radius:999px;">Reset password</a>
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="margin:24px 0 0; font-size:12px; line-height:1.7; color:#858398;">
+                  Tautan ini hanya untuk permintaan ini. Jika kamu tidak meminta penggantian kata sandi, abaikan email ini dengan aman.
+                </p>
+
+                <div style="margin-top:28px; border-top:1px solid #eae8f2; padding-top:20px;">
+                  <p style="margin:0; font-size:11px; line-height:1.7; color:#858398;">Butuh bantuan? Balas email ini atau kunjungi {{ .SiteURL }}.</p>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td align="center" style="background-color:#fbfaff; padding:20px; color:#858398; font-size:11px;">
+                © 2026 Nalarin · Learn Beyond Limits
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

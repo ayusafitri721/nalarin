@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useAppStore } from '@/store/useAppStore'
 
 export type FocusMode = 'focus' | 'short' | 'long'
 
@@ -11,6 +13,7 @@ export interface FocusSession {
 }
 
 interface FocusState {
+  owner: string
   background: 'senja' | 'malam' | 'taman' | 'hujan'
   mode: FocusMode
   durationSec: number
@@ -20,6 +23,7 @@ interface FocusState {
   sessions: number
   totalMinutes: number
   history: FocusSession[]
+  bindOwner: (owner: string) => void
   setBackground: (background: FocusState['background']) => void
   setDuration: (minutes: number) => void
   start: (mode: FocusMode, minutes: number) => void
@@ -32,7 +36,19 @@ interface FocusState {
 export const useFocusStore = create<FocusState>()(
   persist(
     (set, get) => ({
+      owner: '',
       background: 'senja',
+      bindOwner: (owner) => set({
+        owner,
+        mode: 'focus',
+        durationSec: 25 * 60,
+        remainingSec: 25 * 60,
+        endsAt: null,
+        running: false,
+        sessions: 0,
+        totalMinutes: 0,
+        history: [],
+      }),
       setBackground: (background) => set({ background }),
       setDuration: (minutes) => {
         const durationSec = Math.max(1, Math.round(minutes)) * 60
@@ -89,6 +105,16 @@ export const useFocusStore = create<FocusState>()(
         return { mode, minutes }
       },
     }),
-    { name: 'nalarin-focus', version: 1 },
+    { name: 'nalarin-focus', version: 2 },
   ),
 )
+
+export function useFocusOwner() {
+  const email = useAppStore((state) => state.user?.email ?? '')
+  const owner = useFocusStore((state) => state.owner)
+  const bindOwner = useFocusStore((state) => state.bindOwner)
+
+  useEffect(() => {
+    if (email && owner !== email) bindOwner(email)
+  }, [email, owner, bindOwner])
+}

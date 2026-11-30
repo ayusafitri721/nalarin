@@ -132,9 +132,9 @@ export default function App() {
         <Route path="/masuk" element={<Login />} />
         <Route path="/daftar" element={<Register />} />
         <Route path="/lupa-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verifikasi-email" element={<Verification />} />
       </Route>
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/privasi" element={<Legal type="privacy" />} />
       <Route path="/ketentuan" element={<Legal type="terms" />} />
 

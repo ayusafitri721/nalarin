@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react'
 import { useAppStore } from '@/store/useAppStore'
+import { useAdminThemeStore } from '@/store/useAdminThemeStore'
+import { isAdminPath } from '@/lib/themeApplier'
 import { hueFromHex, cn } from '@/lib/utils'
 
 export function ProfileBanner({ children, className }: { children: ReactNode; className?: string }) {
-  const accent = useAppStore((state) => state.theme.accent)
+  const userAccent = useAppStore((state) => state.theme.accent)
+  const adminAccent = useAdminThemeStore((state) => state.theme.accent)
+  const accent = isAdminPath() ? adminAccent : userAccent
   const hueShift = hueFromHex(accent) - 275
 
   return (

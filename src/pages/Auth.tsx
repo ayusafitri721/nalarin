@@ -334,6 +334,8 @@ export function ForgotPassword() {
 export function ResetPassword() {
   const [checking, setChecking] = useState(true)
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
   const navigate = useNavigate()
   const showToast = useAppStore((s) => s.showToast)
   const signOut = useAppStore((s) => s.signOut)
@@ -401,10 +403,20 @@ export function ResetPassword() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
           <Field label="Password baru" error={errors.password?.message}>
-            <input className="input" type="password" placeholder="Minimal 8 karakter" autoComplete="new-password" {...register('password')} />
+            <div className="relative">
+              <input className="input !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Minimal 8 karakter" autoComplete="new-password" {...register('password')} />
+              <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password baru' : 'Tampilkan password baru'}>
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </Field>
           <Field label="Konfirmasi password" error={errors.confirm?.message}>
-            <input className="input" type="password" placeholder="Ulangi password baru" autoComplete="new-password" {...register('confirm')} />
+            <div className="relative">
+              <input className="input !pr-11" type={showConfirm ? 'text' : 'password'} placeholder="Ulangi password baru" autoComplete="new-password" {...register('confirm')} />
+              <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'}>
+                {showConfirm ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </Field>
           <button className="btn btn-primary w-full py-3" disabled={isSubmitting}>Simpan Password</button>
           <p className="text-center text-xs text-muted">Setelah berhasil, kamu perlu masuk lagi dengan password baru.</p>
