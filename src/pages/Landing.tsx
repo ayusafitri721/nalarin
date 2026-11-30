@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowUp, Award, BookOpen, Compass, Facebook, Gamepad2, Instagram, ListChecks,
-  Menu, Palette, Route, ScrollText, Sparkles, Swords, Trophy, Twitter, X,
+  ArrowRight, ArrowUp, Award, Bell, BookOpen, CalendarDays, Compass, Facebook, Gamepad2,
+  Instagram, Lightbulb, ListChecks, Menu, MessageCircle, Palette, Route, ScrollText, Search,
+  Smartphone, Sparkles, Swords, Trophy, Twitter, Users, X,
 } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
 import { games, quests, universes as universeCatalog } from '@/data/content'
@@ -74,6 +75,41 @@ const features = [
     icon: Award,
     title: 'Progres belajar',
     text: 'XP, level, streak, badge, dan skill passport dari aktivitasmu.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Teman & pesan',
+    text: 'Tambah teman, lihat profil mereka, dan ngobrol langsung di aplikasi.',
+  },
+  {
+    icon: Users,
+    title: 'Ruang belajar',
+    text: 'Belajar bareng teman dalam satu ruang yang tetap fokus pada materi.',
+  },
+  {
+    icon: Search,
+    title: 'Pencarian global',
+    text: 'Cari topik, game, quest, dan pengguna dari satu kolom pencarian.',
+  },
+  {
+    icon: Bell,
+    title: 'Pusat notifikasi',
+    text: 'Pengingat belajar dari aktivitas nyata, lengkap dengan notifikasi browser.',
+  },
+  {
+    icon: Lightbulb,
+    title: 'Curiosity box',
+    text: 'Simpan rasa penasaranmu dan kembangkan jadi eksplorasi baru.',
+  },
+  {
+    icon: CalendarDays,
+    title: 'Ringkasan belajar',
+    text: 'Lihat kembali perjalanan dan pencapaianmu dalam ringkasan mingguan.',
+  },
+  {
+    icon: Smartphone,
+    title: 'Pasang aplikasi',
+    text: 'Install Nalarin di perangkatmu dan buka halaman utama meski sedang offline.',
   },
 ]
 

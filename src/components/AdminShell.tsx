@@ -7,8 +7,9 @@ import {
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
 import { AccountMenu } from '@/components/AccountMenu'
-import { supabase } from '@/lib/supabase'
+import { adminSupabase } from '@/lib/supabase'
 import { useAppStore } from '@/store/useAppStore'
+import { useAdminProfile } from '@/store/useAdminProfile'
 import { cn } from '@/lib/utils'
 
 type NavEntry = { to: string; label: string; icon: LucideIcon; end?: boolean }
@@ -20,6 +21,7 @@ const mainNav: NavEntry[] = [
 ]
 
 const settingsNav: NavEntry[] = [
+  { to: '/admin/profile', label: 'Profil', icon: UserRound },
   { to: '/admin/settings', label: 'Pengaturan', icon: Settings },
   { to: '/admin/help', label: 'Bantuan', icon: CircleHelp },
 ]
@@ -78,14 +80,16 @@ export default function AdminShell() {
   const [email, setEmail] = useState('')
   const navigate = useNavigate()
   const signOut = useAppStore((s) => s.signOut)
+  const adminName = useAdminProfile((state) => state.name)
+  const adminAvatar = useAdminProfile((state) => state.avatar)
 
   useEffect(() => {
     try { localStorage.setItem('nalarin:admin-sidebar-collapsed', collapsed ? '1' : '0') } catch { /* opsional */ }
   }, [collapsed])
 
   useEffect(() => {
-    if (!supabase) return
-    void supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
+    if (!adminSupabase) return
+    void adminSupabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
   }, [])
 
   useEffect(() => {
@@ -98,7 +102,7 @@ export default function AdminShell() {
   }, [drawerOpen])
 
   const logout = async () => {
-    if (supabase) await supabase.auth.signOut({ scope: 'global' })
+    if (adminSupabase) await adminSupabase.auth.signOut({ scope: 'global' })
     signOut()
     navigate('/admin/login', { replace: true })
   }
@@ -169,14 +173,14 @@ export default function AdminShell() {
 
       <div className={cn('mt-auto shrink-0', compact ? 'pt-4' : 'pt-5')}>
         <AccountMenu
-          name="Administrator"
+          name={adminName}
           email={email || 'Admin'}
-          color="#7563E8"
+          color={adminAvatar}
           size={34}
           compact={compact}
           placement={compact ? 'right' : 'above'}
           items={[
-            { to: '/admin/settings', label: 'Akun admin', icon: UserRound },
+            { to: '/admin/profile', label: 'Akun admin', icon: UserRound },
             { to: '/admin/settings', label: 'Pengaturan', icon: Settings },
             { to: '/admin/help', label: 'Bantuan', icon: CircleHelp },
           ]}
@@ -229,8 +233,8 @@ export default function AdminShell() {
               </button>
             )}
             <p className="text-sm font-bold text-muted">Panel Pengelola Nalarin</p>
-            <Link to="/admin/settings" className="ml-auto rounded-full transition-transform hover:scale-105" aria-label="Pengaturan admin">
-              <Avatar name="Administrator" color="#7563E8" size={34} />
+            <Link to="/admin/profile" className="ml-auto rounded-full transition-transform hover:scale-105" aria-label="Profil admin">
+              <Avatar name={adminName} color={adminAvatar} size={34} />
             </Link>
           </div>
         </header>

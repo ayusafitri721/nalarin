@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, Check, CircleHelp, Eye, KeyRound, Link2, LogOut, Monitor, Moon, Palette, RotateCcw, ShieldCheck, Sun, UserRound, Users } from 'lucide-react'
+import { Toggle } from '@/components/Toggle'
 import { accentPresets } from '@/data/content'
 import { cn, contrastRatio, isHexColor } from '@/lib/utils'
-import { supabase } from '@/lib/supabase'
+import { adminSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { useAppStore } from '@/store/useAppStore'
 import { adminEmails } from '@/lib/adminAuth'
 import { readNotificationPrefs, writeNotificationPrefs } from '@/lib/notificationPrefs'
@@ -38,10 +39,10 @@ const backgrounds = [
 export default function AdminSettings({ initial = 'akun' }: { initial?: SectionId }) {
   const [active, setActive] = useState<SectionId>(initial)
   const [email, setEmail] = useState('')
-  const [learningNotif, setLearningNotif] = useState(() => readNotificationPrefs().learning)
-  const [socialNotif, setSocialNotif] = useState(() => readNotificationPrefs().social)
-  const [achievementNotif, setAchievementNotif] = useState(() => readNotificationPrefs().achievement)
-  const [browserNotif, setBrowserNotif] = useState(() => readNotificationPrefs().browser)
+  const [learningNotif, setLearningNotif] = useState(() => readNotificationPrefs('admin').learning)
+  const [socialNotif, setSocialNotif] = useState(() => readNotificationPrefs('admin').social)
+  const [achievementNotif, setAchievementNotif] = useState(() => readNotificationPrefs('admin').achievement)
+  const [browserNotif, setBrowserNotif] = useState(() => readNotificationPrefs('admin').browser)
   const [reducedMotion, setReducedMotion] = useState(false)
   const navigate = useNavigate()
   const theme = useAppStore((s) => s.theme)
@@ -58,8 +59,8 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
   useEffect(() => { setCustom(theme.accent) }, [theme.accent])
 
   useEffect(() => {
-    if (!supabase) return
-    void supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
+    if (!adminSupabase) return
+    void adminSupabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
   }, [])
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
       social: socialNotif,
       achievement: achievementNotif,
       browser: browserNotif,
-    })
+    }, 'admin')
   }, [learningNotif, socialNotif, achievementNotif, browserNotif])
 
   const toggleBrowserNotif = async (value: boolean) => {
@@ -105,19 +106,10 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
   }
 
   const logout = async () => {
-    if (supabase) await supabase.auth.signOut({ scope: 'global' })
+    if (adminSupabase) await adminSupabase.auth.signOut({ scope: 'global' })
     signOut()
     navigate('/admin/login', { replace: true })
   }
-
-  const Toggle = ({ value, onChange, label, hint }: { value: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) => (
-    <div className="flex items-center justify-between gap-4 py-3">
-      <div><p className="text-sm font-bold">{label}</p>{hint && <p className="text-xs text-muted">{hint}</p>}</div>
-      <button role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)} className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', value ? 'bg-accent' : 'bg-line')}>
-        <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform', value ? 'translate-x-[22px]' : 'translate-x-0.5')} />
-      </button>
-    </div>
-  )
 
   return (
     <div className="space-y-5">
@@ -148,7 +140,10 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
                 <div><label className="label">Peran</label><input className="input" defaultValue="Administrator" readOnly /></div>
               </div>
               <p className="text-xs text-muted">Akses admin ditentukan oleh email yang terdaftar di daftar admin. Akun admin terpisah dari akun peserta didik.</p>
-              <Link to="/admin/users" className="btn btn-outline !text-xs"><Users size={15} /> Lihat pengguna terdaftar</Link>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/admin/profile" className="btn btn-soft !text-xs"><UserRound size={15} /> Edit profil admin</Link>
+                <Link to="/admin/users" className="btn btn-outline !text-xs"><Users size={15} /> Lihat pengguna terdaftar</Link>
+              </div>
               <div className="border-t border-line pt-4">
                 <button onClick={() => void logout()} className="btn btn-outline !text-danger hover:!border-danger"><LogOut size={15} /> Keluar dari area admin</button>
               </div>
@@ -245,10 +240,10 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
             <div>
               <h2 className="section-title">Notifikasi</h2>
               <div className="mt-3 divide-y divide-line">
-                <Toggle value={learningNotif} onChange={setLearningNotif} label="Pembelajaran" hint="Pengingat lesson, modul, dan kuis" />
-                <Toggle value={socialNotif} onChange={setSocialNotif} label="Sosial" hint="Pesan dan permintaan teman" />
-                <Toggle value={achievementNotif} onChange={setAchievementNotif} label="Achievement" hint="Streak, badge, dan reward" />
-                <Toggle value={browserNotif} onChange={(value) => void toggleBrowserNotif(value)} label="Notifikasi browser" hint="Tampilkan pengingat meski aplikasi tertutup" />
+                <Toggle checked={learningNotif} onChange={setLearningNotif} label="Pembelajaran" hint="Pengingat lesson, modul, dan kuis" />
+                <Toggle checked={socialNotif} onChange={setSocialNotif} label="Sosial" hint="Pesan dan permintaan teman" />
+                <Toggle checked={achievementNotif} onChange={setAchievementNotif} label="Achievement" hint="Streak, badge, dan reward" />
+                <Toggle checked={browserNotif} onChange={(value) => void toggleBrowserNotif(value)} label="Notifikasi browser" hint="Tampilkan pengingat meski aplikasi tertutup" />
               </div>
               <p className="mt-3 text-xs text-muted">Preferensi ini mengikuti akun yang sedang dipakai di perangkat ini.</p>
             </div>
@@ -282,7 +277,7 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
             <div>
               <h2 className="section-title">Aksesibilitas</h2>
               <div className="mt-3 divide-y divide-line">
-                <Toggle value={reducedMotion} onChange={(value) => { setReducedMotion(value); document.documentElement.style.setProperty('--motion-scale', value ? '0' : '1') }} label="Kurangi animasi" hint="Meminimalkan transisi dan gerakan" />
+                <Toggle checked={reducedMotion} onChange={(value) => { setReducedMotion(value); document.documentElement.style.setProperty('--motion-scale', value ? '0' : '1') }} label="Kurangi animasi" hint="Meminimalkan transisi dan gerakan" />
               </div>
               <p className="mt-3 text-xs text-muted">Navigasi keyboard dan label ARIA tersedia di seluruh panel admin.</p>
             </div>
@@ -292,8 +287,8 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
             <div className="space-y-3">
               <h2 className="section-title">Layanan Terhubung</h2>
               <div className="flex items-center justify-between rounded-2xl border border-line p-4">
-                <div><p className="text-sm font-bold">Supabase Auth</p><p className="text-xs text-muted">{supabase ? 'Terhubung sebagai backend admin' : 'Belum dikonfigurasi'}</p></div>
-                <span className={cn('rounded-full px-2.5 py-1 text-[10px] font-extrabold', supabase ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning')}>{supabase ? 'Aktif' : 'Nonaktif'}</span>
+                <div><p className="text-sm font-bold">Supabase Auth</p><p className="text-xs text-muted">{isSupabaseConfigured ? 'Terhubung sebagai backend admin' : 'Belum dikonfigurasi'}</p></div>
+                <span className={cn('rounded-full px-2.5 py-1 text-[10px] font-extrabold', isSupabaseConfigured ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning')}>{isSupabaseConfigured ? 'Aktif' : 'Nonaktif'}</span>
               </div>
               <p className="text-xs text-muted">Layanan lain dapat ditambahkan setelah kapasitas produk lebih jelas.</p>
             </div>

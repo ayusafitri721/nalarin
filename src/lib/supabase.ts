@@ -10,3 +10,14 @@ export const supabase = isSupabaseConfigured
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     })
   : null
+
+export const adminSupabase = isSupabaseConfigured
+  ? createClient(url!, anonKey!, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storageKey: 'nalarin-admin-auth',
+      },
+    })
+  : null

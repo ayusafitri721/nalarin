@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, Bell, CheckCheck, Info, MessageCircle, BookOpen } from 'lucide-react'
 import { EmptyState } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
-import { buildNotifications } from '@/lib/notifications'
+import { useNotificationFeed } from '@/lib/useNotificationFeed'
 
 const tabs = [
   { id: 'all', label: 'Semua' },
@@ -18,36 +18,33 @@ const icons = { learning: BookOpen, social: MessageCircle, achievement: Award, s
 
 export default function Notifications() {
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('all')
+  const { items, unread } = useNotificationFeed()
   const readIds = useAppStore((s) => s.notificationsRead)
   const markRead = useAppStore((s) => s.markNotificationRead)
   const markAllRead = useAppStore((s) => s.markAllNotificationsRead)
-  const streak = useAppStore((s) => s.user?.streak ?? 0)
-  const activeDates = useAppStore((s) => s.activeDates)
-  const completedLessons = useAppStore((s) => s.completedLessons)
-  const quizResults = useAppStore((s) => s.quizResults)
-  const claimedRewards = useAppStore((s) => s.claimedRewards)
 
-  const items = useMemo(() => buildNotifications({
-    streak,
-    activeDates,
-    completedLessons,
-    quizResults,
-    claimedRewards,
-  }), [streak, activeDates, completedLessons, quizResults, claimedRewards])
-
-  const visible = items.filter((n) => tab === 'all' || n.type === tab)
-  const unread = items.filter((n) => !readIds.includes(n.id)).length
+  const visible = items.filter((item) => tab === 'all' || item.type === tab)
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><span className="pill"><Bell size={13} /> Notification Center</span><h1 className="mt-3 font-display text-2xl font-extrabold">Notifikasi</h1><p className="mt-1 text-sm text-muted">{unread} notifikasi belum dibaca</p></div>
-        <button className="btn btn-outline !text-xs" onClick={() => markAllRead(items.map((n) => n.id))}><CheckCheck size={15} /> Tandai semua dibaca</button>
+        <div>
+          <span className="pill"><Bell size={13} /> Notification Center</span>
+          <h1 className="mt-3 font-display text-2xl font-extrabold">Notifikasi</h1>
+          <p className="mt-1 text-sm text-muted">
+            {unread > 0 ? `${unread} dari ${items.length} notifikasi belum dibaca` : `Semua notifikasi sudah dibaca (${items.length})`}
+          </p>
+        </div>
+        {unread > 0 && (
+          <button className="btn btn-outline !text-xs" onClick={() => markAllRead(items.map((item) => item.id))}>
+            <CheckCheck size={15} /> Tandai semua dibaca
+          </button>
+        )}
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1">
-        {tabs.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={cn('shrink-0 rounded-full px-4 py-2 text-xs font-bold', tab === t.id ? 'bg-accent text-white' : 'bg-surface text-muted hover:text-accent')}>{t.label}</button>
+        {tabs.map((item) => (
+          <button key={item.id} onClick={() => setTab(item.id)} className={cn('shrink-0 rounded-full px-4 py-2 text-xs font-bold', tab === item.id ? 'bg-accent text-white' : 'bg-surface text-muted hover:text-accent')}>{item.label}</button>
         ))}
       </div>
 
@@ -55,16 +52,16 @@ export default function Notifications() {
         <EmptyState icon={<Bell size={24} />} title="Belum ada notifikasi" description="Notifikasi untuk kategori ini akan muncul di sini." />
       ) : (
         <div className="space-y-2.5">
-          {visible.map((n) => {
-            const Icon = icons[n.type]
-            const isRead = readIds.includes(n.id) || n.read
+          {visible.map((item) => {
+            const Icon = icons[item.type]
+            const isRead = readIds.includes(item.id) || item.read
             return (
-              <Link key={n.id} to={n.href} onClick={() => markRead(n.id)} className={cn('card flex items-start gap-3 transition-all hover:shadow-hover', !isRead && 'border-accent/40')}>
+              <Link key={item.id} to={item.href} onClick={() => markRead(item.id)} className={cn('card flex items-start gap-3 transition-all hover:shadow-hover', !isRead && 'border-accent/40')}>
                 <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', isRead ? 'bg-bg text-muted' : 'bg-accent-soft text-accent')}><Icon size={18} /></span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-sm font-extrabold">{n.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">{n.body}</p>
-                  <p className="mt-1.5 text-[11px] text-muted">{n.time}</p>
+                  <p className="font-display text-sm font-extrabold">{item.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{item.body}</p>
+                  <p className="mt-1.5 text-[11px] text-muted">{item.time}</p>
                 </div>
                 {!isRead && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-accent" />}
               </Link>

@@ -5,7 +5,7 @@ export interface NotificationPrefs {
   browser: boolean
 }
 
-const KEY = 'nalarin:notification-prefs'
+export type PrefsScope = 'user' | 'admin'
 
 const defaults: NotificationPrefs = {
   learning: true,
@@ -14,9 +14,13 @@ const defaults: NotificationPrefs = {
   browser: false,
 }
 
-export function readNotificationPrefs(): NotificationPrefs {
+const keyFor = (scope: PrefsScope) => scope === 'admin'
+  ? 'nalarin:admin-notification-prefs'
+  : 'nalarin:notification-prefs'
+
+export function readNotificationPrefs(scope: PrefsScope = 'user'): NotificationPrefs {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(keyFor(scope))
     if (!raw) return defaults
     return { ...defaults, ...JSON.parse(raw) }
   } catch {
@@ -24,6 +28,6 @@ export function readNotificationPrefs(): NotificationPrefs {
   }
 }
 
-export function writeNotificationPrefs(prefs: NotificationPrefs) {
-  try { localStorage.setItem(KEY, JSON.stringify(prefs)) } catch { /* storage opsional */ }
+export function writeNotificationPrefs(prefs: NotificationPrefs, scope: PrefsScope = 'user') {
+  try { localStorage.setItem(keyFor(scope), JSON.stringify(prefs)) } catch { /* storage opsional */ }
 }

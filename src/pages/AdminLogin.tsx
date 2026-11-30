@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
-import { isSupabaseConfigured, supabase } from '@/lib/supabase'
+import { adminSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { isAdmin } from '@/lib/adminAuth'
 
 export default function AdminLogin() {
@@ -13,8 +13,8 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (!supabase) return
-    supabase.auth.getUser().then(({ data }) => {
+    if (!adminSupabase) return
+    adminSupabase.auth.getUser().then(({ data }) => {
       if (isAdmin(data.user?.email)) navigate('/admin', { replace: true })
     })
   }, [navigate])
@@ -22,7 +22,7 @@ export default function AdminLogin() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     setError('')
-    if (!supabase) {
+    if (!adminSupabase) {
       setError('Supabase belum dikonfigurasi. Isi .env.local dulu.')
       return
     }
@@ -31,7 +31,7 @@ export default function AdminLogin() {
       return
     }
     setLoading(true)
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
+    const { error: authError } = await adminSupabase.auth.signInWithPassword({ email, password })
     setLoading(false)
     if (authError) {
       setError('Email atau password salah.')

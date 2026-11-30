@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { adminSupabase } from './supabase'
 
 export interface AdminUser {
   id: string
@@ -36,9 +36,9 @@ type AdminUserRow = {
 }
 
 export async function fetchAdminUsers(): Promise<AdminUsersResult> {
-  if (!supabase) return { status: 'unconfigured' }
+  if (!adminSupabase) return { status: 'unconfigured' }
 
-  const { data, error } = await supabase.rpc('admin_list_users')
+  const { data, error } = await adminSupabase.rpc('admin_list_users')
   if (error) return { status: 'error', message: error.message }
 
   const users = ((data ?? []) as AdminUserRow[]).map((row) => ({

@@ -1,123 +1,327 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, MessageCircle, Plus, Search, Send, ShieldCheck, Swords, Trophy, Users } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, MessageCircle, Search, Send, ShieldCheck, Swords, Trophy, UserPlus, Users, X } from 'lucide-react'
+import { Pagination } from '@/components/Pagination'
 import { Avatar, EmptyState } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import { supabase } from '@/lib/supabase'
+import { useRealtimeRefresh } from '@/lib/useRealtimeRefresh'
+import { relativeTime } from '@/lib/notifications'
+import { fetchConversations, fetchThread, fetchUnreadCounts, markThreadRead, sendMessage, type ChatMessage, type Conversation } from '@/lib/messages'
 import { useAppStore } from '@/store/useAppStore'
+import {
+  cancelFriendRequest,
+  fetchFriendsState,
+  removeFriendship,
+  respondFriendRequest,
+  sendFriendRequest,
+  type FriendUser,
+  type FriendsState,
+} from '@/lib/friends'
 
-type FriendLite = {
-  username: string
-  name: string
-  color: string
-  online: boolean
-  lastActive: string
-  level: number
-  common: number
-}
-
-const friends: FriendLite[] = []
+const DIRECTORY_PAGE_SIZE = 8
 
 export function Friends() {
+  const [state, setState] = useState<FriendsState | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
   const [query, setQuery] = useState('')
-  const [requestSent, setRequestSent] = useState(false)
+  const [page, setPage] = useState(1)
+  const [tab, setTab] = useState<'friends' | 'discover' | 'requests' | 'messages'>('friends')
+  const [unread, setUnread] = useState<Record<string, number>>({})
+  const [conversations, setConversations] = useState<Conversation[]>([])
   const showToast = useAppStore((s) => s.showToast)
-  const visible = friends.filter((f) => (f.name + f.username).toLowerCase().includes(query.toLowerCase()))
+
+  const load = useCallback(async () => {
+    const [next, counts] = await Promise.all([fetchFriendsState(), fetchUnreadCounts()])
+    setState(next)
+    setUnread(counts)
+    if (next.status === 'ready') setConversations(await fetchConversations(next.users))
+  }, [])
+  const meId = state?.status === 'ready' ? state.meId : null
+  useRealtimeRefresh(meId, load)
+  useEffect(() => { void load() }, [load])
+  useEffect(() => { setPage(1) }, [query])
+
+  const run = async (key: string, action: () => Promise<{ ok: boolean; message: string }>) => {
+    setBusy(key)
+    const result = await action()
+    setBusy(null)
+    showToast(result.message, result.ok ? 'success' : 'error')
+    if (result.ok) await load()
+  }
+
+  if (!state) return <div className="card animate-pulse p-6 text-sm font-semibold text-muted">Memuat daftar teman...</div>
+  if (state.status === 'unconfigured') {
+    return <EmptyState icon={<Users size={24} />} title="Supabase belum dikonfigurasi" description="Fitur teman memakai akun Supabase. Isi .env.local dan jalankan migrasi 0003_friends.sql dulu, ya." />
+  }
+  if (state.status === 'error') {
+    return <EmptyState icon={<ShieldCheck size={24} />} title="Daftar teman belum bisa dimuat" description={`${state.message}. Pastikan migrasi 0003_friends.sql sudah dijalankan.`} action={<button onClick={() => void load()} className="btn btn-primary !text-xs">Coba lagi</button>} />
+  }
+
+  const byId = new Map(state.users.map((user) => [user.id, user]))
+  const friends = state.friendIds.map((id) => byId.get(id)).filter((user): user is FriendUser => Boolean(user))
+  const incomingIds = new Set(state.incoming.map((request) => request.requesterId))
+  const outgoingIds = new Set(state.outgoing.map((request) => request.addresseeId))
+  const term = query.trim().toLowerCase()
+  const candidates = state.users.filter((user) => {
+    if (state.friendIds.includes(user.id) || incomingIds.has(user.id) || outgoingIds.has(user.id)) return false
+    return !term || `${user.name} ${user.username}`.toLowerCase().includes(term)
+  })
+  const totalPages = Math.max(1, Math.ceil(candidates.length / DIRECTORY_PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const pageUsers = candidates.slice((currentPage - 1) * DIRECTORY_PAGE_SIZE, currentPage * DIRECTORY_PAGE_SIZE)
+
+  const totalUnread = Object.values(unread).reduce((sum, value) => sum + value, 0)
+  const tabs = [
+    { id: 'friends' as const, label: 'Temanmu', icon: Users, count: friends.length },
+    { id: 'discover' as const, label: 'Cari teman', icon: Search, count: null },
+    { id: 'requests' as const, label: 'Permintaan', icon: UserPlus, count: state.incoming.length },
+    { id: 'messages' as const, label: 'Pesan', icon: MessageCircle, count: totalUnread },
+  ]
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-5">
       <div>
         <span className="pill"><Users size={13} /> Sosial</span>
         <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Friends</h1>
-        <p className="mt-1.5 text-sm text-muted">Belajar bersama teman membuat perjalanan lebih menyenangkan.</p>
+        <p className="mt-1.5 text-sm text-muted">{friends.length} teman terhubung · {state.incoming.length} permintaan masuk.</p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-5">
-          <form onSubmit={(e) => e.preventDefault()} className="relative">
-            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari teman berdasarkan username..." className="input !pl-10" />
-          </form>
+      <div className="grid w-full grid-cols-2 gap-2 rounded-2xl border border-line bg-surface p-1.5 shadow-card sm:grid-cols-4" role="tablist" aria-label="Menu teman">
+        {tabs.map((item) => {
+          const Icon = item.icon
+          const active = tab === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(item.id)}
+              className={cn(
+                'flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all',
+                active ? 'bg-gradient-to-r from-accent to-accent-hover text-accent-on shadow-sm' : 'text-muted hover:bg-accent-soft hover:text-accent',
+              )}
+            >
+              <Icon size={16} /> {item.label}
+              {item.count !== null && item.count > 0 && (
+                <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-extrabold', active ? 'bg-white/25 text-accent-on' : 'bg-accent-soft text-accent')}>{item.count}</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
 
-          <section>
-            <h2 className="section-title">Temanmu ({visible.length})</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {visible.map((f) => (
-                <div key={f.username} className="card">
-                  <div className="flex items-center gap-3">
-                    <Avatar name={f.name} color={f.color} size={44} />
+      {tab === 'friends' && (
+        friends.length === 0 ? (
+          <EmptyState
+            icon={<Users size={24} />}
+            title="Belum ada teman"
+            description="Belum ada permintaan yang diterima. Cari pengguna lalu kirim permintaan pertemanan."
+            action={<button onClick={() => setTab('discover')} className="btn btn-primary !text-xs"><UserPlus size={14} /> Cari teman</button>}
+          />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {friends.map((friend) => (
+              <div key={friend.id} className="card">
+                <div className="flex items-center gap-3">
+                  <Avatar name={friend.name} color={friend.avatar} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <Link to={`/app/friends/${friend.username}`} className="font-display text-sm font-extrabold hover:text-accent">{friend.name}</Link>
+                    <p className="text-xs text-muted">@{friend.username} · Lv {friend.level}</p>
+                    <p className="text-[11px] text-muted">{friend.streak} hari streak</p>
+                  </div>
+                  <button onClick={() => void run(friend.id, () => removeFriendship(friend.id))} disabled={busy === friend.id} className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-danger/10 hover:text-danger" aria-label={`Hapus ${friend.name} dari teman`} title="Hapus teman"><X size={16} /></button>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <Link to={`/app/messages/${friend.username}`} className="btn btn-soft relative flex-1 !py-2 !text-xs">
+                    <MessageCircle size={14} /> Chat
+                    {(unread[friend.id] ?? 0) > 0 && (
+                      <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-extrabold text-white ring-2 ring-surface">
+                        {unread[friend.id] > 9 ? '9+' : unread[friend.id]}
+                      </span>
+                    )}
+                  </Link>
+                  <Link to="/app/duel" className="btn btn-outline flex-1 !py-2 !text-xs"><Swords size={14} /> Tantang</Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      )}
+
+      {tab === 'discover' && (
+        <div className="space-y-3">
+          <div className="relative">
+            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama atau username..." aria-label="Cari pengguna" className="input !pl-10" />
+          </div>
+          {pageUsers.length === 0 ? (
+            <EmptyState icon={<Search size={24} />} title="Tidak ada pengguna" description="Coba kata kunci lain. Akun yang sudah berteman atau punya permintaan tidak ditampilkan di sini." />
+          ) : (
+            <div className="card !p-0">
+              <ul className="divide-y divide-line">
+                {pageUsers.map((user) => (
+                  <li key={user.id} className="flex items-center gap-3 px-4 py-3">
+                    <Avatar name={user.name} color={user.avatar} size={38} />
                     <div className="min-w-0 flex-1">
-                      <Link to={`/app/friends/${f.username}`} className="font-display text-sm font-extrabold hover:text-accent">{f.name}</Link>
-                      <p className="text-xs text-muted">@{f.username} · Lv {f.level}</p>
-                      <p className="text-[11px] text-muted">{f.online ? <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success" /> Online</span> : `Terakhir aktif ${f.lastActive}`}</p>
+                      <Link to={`/app/friends/${user.username}`} className="block truncate text-sm font-bold hover:text-accent">{user.name}</Link>
+                      <p className="truncate text-xs text-muted">@{user.username} · Lv {user.level}</p>
+                    </div>
+                    <button onClick={() => void run(user.id, () => sendFriendRequest(user.id))} disabled={busy === user.id} className="btn btn-primary shrink-0 !px-3 !py-1.5 !text-[11px]"><UserPlus size={14} /> Kirim</button>
+                  </li>
+                ))}
+              </ul>
+              <Pagination page={currentPage} totalPages={totalPages} total={candidates.length} pageSize={DIRECTORY_PAGE_SIZE} onChange={setPage} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'requests' && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <section className="card">
+            <h2 className="section-title">Permintaan masuk</h2>
+            <div className="mt-3 space-y-3">
+              {state.incoming.length === 0 ? (
+                <p className="text-xs text-muted">Tidak ada permintaan masuk.</p>
+              ) : state.incoming.map((request) => {
+                const sender = byId.get(request.requesterId)
+                return (
+                  <div key={request.id} className="rounded-2xl border border-line p-3">
+                    <div className="flex items-center gap-2">
+                      <Avatar name={sender?.name ?? 'Pengguna'} color={sender?.avatar} size={34} />
+                      <div className="min-w-0"><p className="truncate text-xs font-bold">{sender?.name ?? 'Pengguna'}</p><p className="truncate text-[10px] text-muted">@{sender?.username ?? 'learner'}</p></div>
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <button onClick={() => void run(`accept-${request.id}`, () => respondFriendRequest(request.id, true))} disabled={busy === `accept-${request.id}`} className="btn btn-primary flex-1 !py-1.5 !text-[11px]"><Check size={13} /> Terima</button>
+                      <button onClick={() => void run(`decline-${request.id}`, () => respondFriendRequest(request.id, false))} disabled={busy === `decline-${request.id}`} className="btn btn-outline flex-1 !py-1.5 !text-[11px]"><X size={13} /> Tolak</button>
                     </div>
                   </div>
-                  <div className="mt-4 flex gap-2">
-                    <Link to={`/app/messages/${f.username}`} className="btn btn-soft flex-1 !py-2 !text-xs"><MessageCircle size={14} /> Chat</Link>
-                    <Link to="/app/duel" className="btn btn-outline flex-1 !py-2 !text-xs"><Swords size={14} /> Tantang</Link>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="card">
+            <h2 className="section-title">Permintaan terkirim</h2>
+            <div className="mt-3 space-y-2">
+              {state.outgoing.length === 0 ? (
+                <p className="text-xs text-muted">Belum ada permintaan terkirim.</p>
+              ) : state.outgoing.map((request) => {
+                const target = byId.get(request.addresseeId)
+                return (
+                  <div key={request.id} className="flex items-center gap-2 rounded-xl bg-bg px-3 py-2">
+                    <Clock3 size={14} className="text-warning" />
+                    <p className="min-w-0 flex-1 truncate text-xs font-semibold">{target?.name ?? 'Pengguna'}</p>
+                    <button onClick={() => void run(`cancel-${request.id}`, () => cancelFriendRequest(request.id))} disabled={busy === `cancel-${request.id}`} className="text-[11px] font-bold text-danger hover:underline">Batal</button>
                   </div>
-                </div>
+                )
+              })}
+            </div>
+            <p className="mt-4 rounded-xl bg-accent-soft p-3 text-[11px] leading-relaxed text-muted">Akun admin tidak muncul di daftar teman. Permintaan hanya bisa dikirim ke akun user terdaftar.</p>
+          </section>
+        </div>
+      )}
+
+      {tab === 'messages' && (
+        conversations.length === 0 ? (
+          <EmptyState
+            icon={<MessageCircle size={24} />}
+            title="Belum ada pesan"
+            description="Buka profil teman untuk memulai percakapan."
+            action={<Link className="btn btn-primary !text-xs" to="/app/messages">Buka Chat</Link>}
+          />
+        ) : (
+          <div className="card !p-0">
+            <ul className="divide-y divide-line">
+              {conversations.map((conversation) => (
+                <li key={conversation.user.id}>
+                  <Link to={`/app/messages/${conversation.user.username}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
+                    <Avatar name={conversation.user.name} color={conversation.user.avatar} size={40} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold">{conversation.user.name}</p>
+                      <p className="truncate text-xs text-muted">{conversation.lastMessage}</p>
+                    </div>
+                    {(unread[conversation.user.id] ?? 0) > 0 && (
+                      <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-[10px] font-extrabold text-white">
+                        {unread[conversation.user.id] > 9 ? '9+' : unread[conversation.user.id]}
+                      </span>
+                    )}
+                    <p className="shrink-0 text-[11px] text-muted">{relativeTime(conversation.lastAt)}</p>
+                  </Link>
+                </li>
               ))}
-            </div>
-            {visible.length === 0 && <div className="mt-4"><EmptyState icon={<Users size={24} />} title="Teman tidak ditemukan" description="Coba username lain atau kirim permintaan pertemanan." /></div>}
-          </section>
-        </div>
-
-        <div className="space-y-5">
-          <section className="card">
-            <h2 className="font-display text-base font-extrabold">Tambah teman</h2>
-            <p className="mt-1 text-xs text-muted">Cari berdasarkan username atau friend code.</p>
-            {requestSent ? (
-              <div className="mt-4 rounded-2xl bg-success/10 p-4 text-center text-sm font-bold text-success"><Check size={20} className="mx-auto" /> Permintaan terkirim</div>
-            ) : (
-              <button onClick={() => { setRequestSent(true); showToast('Permintaan pertemanan dikirim', 'success') }} className="btn btn-primary mt-4 w-full !text-xs"><Plus size={14} /> Kirim permintaan</button>
-            )}
-          </section>
-
-          <section className="card">
-            <h2 className="font-display text-base font-extrabold">Permintaan masuk</h2>
-            <div className="mt-3 space-y-3">
-              <p className="text-xs text-muted">Tidak ada permintaan masuk.</p>
-            </div>
-          </section>
-
-          <div className="card bg-accent-soft">
-            <ShieldCheck size={20} className="text-accent" />
-            <p className="mt-2 text-xs leading-relaxed text-muted">Kamu dapat memblokir atau melaporkan pengguna dari halaman profil mereka. Privasimu tetap terjaga.</p>
+            </ul>
           </div>
-        </div>
-      </div>
+        )
+      )}
     </div>
   )
 }
 
 export function FriendProfile() {
   const { username } = useParams()
-  const friend = friends.find((f) => f.username === username)
+  const [state, setState] = useState<FriendsState | null>(null)
+  const [busy, setBusy] = useState(false)
   const showToast = useAppStore((s) => s.showToast)
-  if (!friend) return <EmptyState title="Pengguna tidak ditemukan" description="Profil ini tidak tersedia." action={<Link className="btn btn-primary" to="/app/friends">Kembali</Link>} />
+
+  const load = useCallback(async () => { setState(await fetchFriendsState()) }, [])
+  useEffect(() => { void load() }, [load, username])
+
+  if (!state) return <div className="card animate-pulse p-6 text-sm font-semibold text-muted">Memuat profil...</div>
+  if (state.status !== 'ready') {
+    return <EmptyState title="Profil tidak tersedia" description="Daftar pengguna belum bisa dimuat. Periksa koneksi dan migrasi 0003_friends.sql." action={<Link className="btn btn-primary" to="/app/friends">Kembali</Link>} />
+  }
+
+  const friend = state.users.find((user) => user.username === username)
+  if (!friend) {
+    return <EmptyState title="Pengguna tidak ditemukan" description="Profil ini tidak tersedia." action={<Link className="btn btn-primary" to="/app/friends">Kembali</Link>} />
+  }
+
+  const isFriend = state.friendIds.includes(friend.id)
+  const incoming = state.incoming.find((request) => request.requesterId === friend.id)
+  const outgoing = state.outgoing.find((request) => request.addresseeId === friend.id)
+
+  const act = async (action: () => Promise<{ ok: boolean; message: string }>) => {
+    setBusy(true)
+    const result = await action()
+    setBusy(false)
+    showToast(result.message, result.ok ? 'success' : 'error')
+    if (result.ok) await load()
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <Link to="/app/friends" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-accent"><ArrowLeft size={15} /> Kembali ke Friends</Link>
       <div className="card overflow-hidden !p-0">
-        <div className="h-24" style={{ background: friend.color }} />
+        <div className="h-24" style={{ background: friend.avatar }} />
         <div className="px-5 pb-5">
-          <div className="-mt-9 w-fit rounded-full border-4 border-surface"><Avatar name={friend.name} color={friend.color} size={72} /></div>
+          <div className="-mt-9 w-fit rounded-full border-4 border-surface"><Avatar name={friend.name} color={friend.avatar} size={72} /></div>
           <h1 className="mt-3 font-display text-2xl font-extrabold">{friend.name}</h1>
-          <p className="text-sm text-muted">@{friend.username} · Level {friend.level}</p>
-          <p className="mt-3 text-sm text-muted">Suka menjelajahi topik logika dan sains. Selalu siap belajar bersama.</p>
+          <p className="text-sm text-muted">@{friend.username}</p>
           <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-            {[['Streak', '12'], ['Pelajaran', '24'], ['Achievement', '8']].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-bg p-3"><p className="font-display text-lg font-extrabold">{value}</p><p className="text-[11px] text-muted">{label}</p></div>
-            ))}
+            <div className="rounded-2xl bg-bg p-3"><p className="font-display text-lg font-extrabold">{friend.streak}</p><p className="text-[11px] text-muted">Streak</p></div>
+            <div className="rounded-2xl bg-bg p-3"><p className="font-display text-lg font-extrabold">{friend.level}</p><p className="text-[11px] text-muted">Level</p></div>
+            <div className="rounded-2xl bg-bg p-3"><p className="font-display text-lg font-extrabold">{friend.xp.toLocaleString('id-ID')}</p><p className="text-[11px] text-muted">XP</p></div>
           </div>
-          <div className="mt-5 flex gap-2">
-            <Link to={`/app/messages/${friend.username}`} className="btn btn-primary flex-1"><MessageCircle size={15} /> Chat</Link>
-            <Link to="/app/duel" className="btn btn-outline flex-1"><Swords size={15} /> Challenge</Link>
-          </div>
-          <div className="mt-4 flex gap-2 border-t border-line pt-4">
-            <button onClick={() => showToast(`${friend.name} diblokir`, 'info')} className="btn btn-outline flex-1 !text-xs">Blokir</button>
-            <button onClick={() => showToast(`Laporan untuk ${friend.name} dikirim`, 'success')} className="btn btn-outline flex-1 !text-xs !text-danger">Laporkan</button>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {isFriend ? (
+              <>
+                <Link to={`/app/messages/${friend.username}`} className="btn btn-primary flex-1"><MessageCircle size={15} /> Chat</Link>
+                <Link to="/app/duel" className="btn btn-outline flex-1"><Swords size={15} /> Tantang</Link>
+                <button onClick={() => void act(() => removeFriendship(friend.id))} disabled={busy} className="btn btn-outline !text-danger">Hapus teman</button>
+              </>
+            ) : incoming ? (
+              <>
+                <button onClick={() => void act(() => respondFriendRequest(incoming.id, true))} disabled={busy} className="btn btn-primary flex-1"><Check size={15} /> Terima permintaan</button>
+                <button onClick={() => void act(() => respondFriendRequest(incoming.id, false))} disabled={busy} className="btn btn-outline flex-1"><X size={15} /> Tolak</button>
+              </>
+            ) : outgoing ? (
+              <button onClick={() => void act(() => cancelFriendRequest(outgoing.id))} disabled={busy} className="btn btn-outline w-full"><Clock3 size={15} /> Menunggu konfirmasi · Batalkan</button>
+            ) : (
+              <button onClick={() => void act(() => sendFriendRequest(friend.id))} disabled={busy} className="btn btn-primary w-full"><UserPlus size={15} /> Kirim permintaan pertemanan</button>
+            )}
           </div>
           <p className="mt-3 text-[11px] text-muted">Hanya statistik yang diizinkan pengguna yang ditampilkan.</p>
         </div>
@@ -126,49 +330,112 @@ export function FriendProfile() {
   )
 }
 
-const conversations: { id: string; name: string; color: string; last: string; time: string; unread: number }[] = []
-
 export function Messages() {
   const { conversationId } = useParams()
-  const [messages, setMessages] = useState<{ from: string; text: string; time: string }[]>([])
+  const [state, setState] = useState<FriendsState | null>(null)
+  const [conversations, setConversations] = useState<Conversation[]>([])
+  const [thread, setThread] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
-  const conversation = conversations.find((c) => c.id === conversationId)
+  const [sending, setSending] = useState(false)
+  const [unread, setUnread] = useState<Record<string, number>>({})
+  const showToast = useAppStore((s) => s.showToast)
 
-  const send = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!input.trim()) return
-    setMessages([...messages, { from: 'me', text: input.trim(), time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) }])
+  const users = state?.status === 'ready' ? state.users : []
+  const meId = state?.status === 'ready' ? state.meId : null
+  const target = conversationId ? users.find((user) => user.username === conversationId) : undefined
+
+  const refresh = useCallback(async () => {
+    const [next, counts] = await Promise.all([fetchFriendsState(), fetchUnreadCounts()])
+    setState(next)
+    setUnread(counts)
+    if (next.status === 'ready') setConversations(await fetchConversations(next.users))
+  }, [])
+
+  const handleRealtime = useCallback(() => { void refresh() }, [refresh])
+  useRealtimeRefresh(meId, handleRealtime)
+  useEffect(() => { void refresh() }, [refresh])
+
+  const loadThread = useCallback(async (otherId: string) => {
+    setThread(await fetchThread(otherId))
+    await markThreadRead(otherId)
+    await refresh()
+  }, [refresh])
+
+  useEffect(() => { if (target) void loadThread(target.id) }, [target?.id, loadThread])
+
+  useEffect(() => {
+    if (!supabase || !target || !meId) return
+    const channel = supabase
+      .channel(`chat-${[meId, target.id].sort().join('-')}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+        const row = payload.new as { sender_id: string; recipient_id: string }
+        const related = (row.sender_id === target.id && row.recipient_id === meId)
+          || (row.sender_id === meId && row.recipient_id === target.id)
+        if (!related) return
+        void loadThread(target.id)
+        void refresh()
+      })
+      .subscribe()
+    return () => { if (supabase) void supabase.removeChannel(channel) }
+  }, [target?.id, meId, loadThread, refresh])
+
+  const send = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!target || !input.trim() || sending) return
+    setSending(true)
+    const result = await sendMessage(target.id, input)
+    setSending(false)
+    if (!result.ok) {
+      showToast(result.message, 'error')
+      return
+    }
     setInput('')
+    await loadThread(target.id)
+    await refresh()
   }
 
-  if (conversationId && !conversation) {
-    return <EmptyState title="Percakapan tidak tersedia" description="Chat belum tersimpan untuk akun ini." action={<Link className="btn btn-primary" to="/app/messages">Kembali ke pesan</Link>} />
+  if (!state) return <div className="card animate-pulse p-6 text-sm font-semibold text-muted">Memuat pesan...</div>
+
+  if (state.status !== 'ready') {
+    return <EmptyState title="Chat belum tersedia" description="Isi .env.local dan jalankan migrasi 0004_messages.sql untuk mengaktifkan pesan." action={<Link className="btn btn-primary" to="/app/friends">Kembali ke Friends</Link>} />
   }
 
-  if (conversationId) {
+  if (conversationId && !target) {
+    return <EmptyState title="Pengguna tidak ditemukan" description="Percakapan ini tidak tersedia." action={<Link className="btn btn-primary" to="/app/messages">Kembali ke pesan</Link>} />
+  }
+
+  if (target) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <Link to="/app/messages" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-accent"><ArrowLeft size={15} /> Daftar chat</Link>
         <div className="card overflow-hidden !p-0">
           <div className="flex items-center gap-3 border-b border-line p-4">
-            <Avatar name={conversation?.name ?? conversationId} color={conversation?.color} size={38} />
-            <div><p className="font-display text-sm font-extrabold">{conversation?.name ?? conversationId}</p><p className="text-xs text-muted">Percakapan privat</p></div>
-            <Link to="/app/friends" className="ml-auto text-xs font-bold text-accent">Profil</Link>
+            <Avatar name={target.name} color={target.avatar} size={38} />
+            <div><p className="font-display text-sm font-extrabold">{target.name}</p><p className="text-xs text-muted">@{target.username} · percakapan privat</p></div>
+            <Link to={`/app/friends/${target.username}`} className="ml-auto text-xs font-bold text-accent">Profil</Link>
           </div>
-          <div className="space-y-3 bg-bg p-4 min-h-80">
-            {messages.map((m, i) => (
-              <div key={i} className={cn('flex', m.from === 'me' ? 'justify-end' : 'justify-start')}>
-                <div className={cn('max-w-[80%] rounded-2xl px-4 py-2.5 text-sm', m.from === 'me' ? 'rounded-br-md bg-accent text-white' : 'rounded-bl-md bg-surface')}>
-                  {m.text}<span className={cn('mt-1 block text-[10px]', m.from === 'me' ? 'text-white/70' : 'text-muted')}>{m.time}</span>
+          <div className="min-h-80 space-y-3 bg-bg p-4">
+            {thread.length === 0 ? (
+              <p className="py-16 text-center text-xs text-muted">Belum ada pesan. Mulai percakapan dengan salam sederhana.</p>
+            ) : thread.map((message) => {
+              const mine = message.senderId === meId
+              return (
+                <div key={message.id} className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
+                  <div className={cn('max-w-[80%] rounded-2xl px-4 py-2.5 text-sm', mine ? 'rounded-br-md bg-accent text-accent-on' : 'rounded-bl-md bg-surface')}>
+                    {message.body}
+                    <span className={cn('mt-1 block text-[10px]', mine ? 'opacity-70' : 'text-muted')}>
+                      {new Date(message.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
-          <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
-            <input className="input" placeholder="Tulis pesan..." value={input} onChange={(e) => setInput(e.target.value)} aria-label="Pesan" />
-            <button className="btn btn-primary !px-4" disabled={!input.trim()} aria-label="Kirim"><Send size={16} /></button>
+          <form onSubmit={(event) => void send(event)} className="flex gap-2 border-t border-line p-3">
+            <input className="input" placeholder="Tulis pesan..." value={input} onChange={(event) => setInput(event.target.value)} aria-label="Pesan" maxLength={2000} />
+            <button className="btn btn-primary !px-4" disabled={!input.trim() || sending} aria-label="Kirim"><Send size={16} /></button>
           </form>
-          <p className="px-4 pb-3 text-[11px] text-muted">Hanya teman yang terhubung yang dapat memulai percakapan. Block dan report tersedia di profil.</p>
+          <p className="px-4 pb-3 text-[11px] text-muted">Pesan tersimpan di akun kamu dan penerima.</p>
         </div>
       </div>
     )
@@ -176,16 +443,28 @@ export function Messages() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div><span className="pill"><MessageCircle size={13} /> Messages</span><h1 className="mt-3 font-display text-2xl font-extrabold">Chat</h1></div>
-      <div className="space-y-2.5">
-        {conversations.map((c) => (
-          <Link key={c.id} to={`/app/messages/${c.id}`} className="card flex items-center gap-3 hover:shadow-hover">
-            <Avatar name={c.name} color={c.color} size={44} />
-            <div className="min-w-0 flex-1"><p className="font-display text-sm font-extrabold">{c.name}</p><p className="truncate text-xs text-muted">{c.last}</p></div>
-            <div className="text-right"><p className="text-[11px] text-muted">{c.time}</p>{c.unread > 0 && <span className="mt-1 inline-grid h-5 w-5 place-items-center rounded-full bg-accent text-[10px] font-bold text-white">{c.unread}</span>}</div>
-          </Link>
-        ))}
-      </div>
+      <div><span className="pill"><MessageCircle size={13} /> Messages</span><h1 className="mt-3 font-display text-2xl font-extrabold">Chat</h1><p className="mt-1.5 text-sm text-muted">Lanjutkan percakapan dengan temanmu.</p></div>
+      {conversations.length === 0 ? (
+        <EmptyState icon={<MessageCircle size={24} />} title="Belum ada percakapan" description="Buka Friends, pilih teman, lalu mulai chat dari profilnya." action={<Link className="btn btn-primary !text-xs" to="/app/friends">Cari teman</Link>} />
+      ) : (
+        <div className="space-y-2.5">
+          {conversations.map((conversation) => (
+            <Link key={conversation.user.id} to={`/app/messages/${conversation.user.username}`} className="card flex items-center gap-3 hover:shadow-hover">
+              <Avatar name={conversation.user.name} color={conversation.user.avatar} size={44} />
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-sm font-extrabold">{conversation.user.name}</p>
+                <p className="truncate text-xs text-muted">{conversation.lastMessage}</p>
+              </div>
+              {(unread[conversation.user.id] ?? 0) > 0 && (
+                <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-[10px] font-extrabold text-white">
+                  {unread[conversation.user.id] > 9 ? '9+' : unread[conversation.user.id]}
+                </span>
+              )}
+              <p className="shrink-0 text-[11px] text-muted">{relativeTime(conversation.lastAt)}</p>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -223,7 +502,17 @@ export function Duel() {
   const [started, setStarted] = useState(false)
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
+  const [duelFriends, setDuelFriends] = useState<FriendUser[]>([])
   const awardXp = useAppStore((s) => s.awardXp)
+
+  useEffect(() => {
+    void fetchFriendsState().then((result) => {
+      if (result.status !== 'ready') return
+      const byId = new Map(result.users.map((user) => [user.id, user]))
+      setDuelFriends(result.friendIds.map((id) => byId.get(id)).filter((user): user is FriendUser => Boolean(user)))
+    })
+  }, [])
+
   const questions = [
     { q: 'Manakah bilangan prima?', options: ['12', '17', '20', '25'], correct: 1 },
     { q: 'Singkatan dari CPU adalah...', options: ['Central Process Unit', 'Central Processing Unit', 'Computer Process Unit', 'Central Program Unit'], correct: 1 },
@@ -244,12 +533,13 @@ export function Duel() {
         <div className="card">
           <h2 className="font-display text-base font-extrabold">1. Pilih teman</h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {friends.map((f) => (
-              <button key={f.username} onClick={() => setFriend(f.username)} className={cn('flex items-center gap-3 rounded-2xl border p-3 text-left', friend === f.username ? 'border-accent bg-accent-soft' : 'border-line')}>
-                <Avatar name={f.name} color={f.color} size={34} /><span className="text-sm font-bold">{f.name}</span>
+            {duelFriends.map((f) => (
+              <button key={f.id} onClick={() => setFriend(f.username)} className={cn('flex items-center gap-3 rounded-2xl border p-3 text-left', friend === f.username ? 'border-accent bg-accent-soft' : 'border-line')}>
+                <Avatar name={f.name} color={f.avatar} size={34} /><span className="text-sm font-bold">{f.name}</span>
                 {friend === f.username && <Check size={16} className="ml-auto text-accent" />}
               </button>
             ))}
+            {duelFriends.length === 0 && <p className="col-span-full text-xs text-muted">Belum ada teman yang bisa diajak duel. Tambahkan teman di halaman Friends dulu.</p>}
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div><label className="label">Kategori</label><select className="input"><option>Logika</option><option>Pengetahuan Umum</option><option>Sains</option></select></div>

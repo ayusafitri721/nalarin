@@ -139,12 +139,13 @@ Teman, profil teman, pesan, study room, duel pengetahuan, dan leaderboard.
 
 ### Admin / CMS Konten
 
-Area admin dipisah dari akun user dan punya dashboard sendiri.
+Area admin dipisah dari akun user dan punya dashboard sendiri. Sesi login admin disimpan terpisah (`nalarin-admin-auth`) sehingga login admin tidak membuat akun user ikut masuk; email admin juga ditolak di halaman masuk/daftar user.
 
 - **Login admin**: `/admin/login` dengan email/password Supabase. Hanya email dalam daftar `VITE_ADMIN_EMAILS` yang bisa masuk.
 - **Dashboard admin**: `/admin` berisi ringkasan pengguna, topik, kuis, dan pertanyaan.
 - **Monitoring pengguna**: `/admin/users` menampilkan jumlah pengguna terdaftar, status onboarding, aktivitas tujuh hari terakhir, pencarian, dan filter pengguna.
-- **Pengaturan admin**: `/admin/settings` berisi Akun, Penampilan, Notifikasi, Privasi data, Keamanan, Aksesibilitas, Layanan Terhubung, dan Bantuan.
+- **Profil admin**: `/admin/profile` untuk mengubah nama, username, bio, dan foto profil; avatar gambar disimpan sebagai data URL base64 hasil kompresi kanvas (SVG ditolak).
+- **Pengaturan admin**: `/admin/settings` berisi Akun, Penampilan, Notifikasi, Privasi data, Keamanan, Aksesibilitas, Layanan Terhubung, dan Bantuan. Preferensi notifikasi admin tersimpan terpisah dari user.
 - Sidebar admin mengikuti pola sidebar pengguna: bagian yang bisa diciutkan, mode sidebar ringkas, drawer mobile, navigasi bawah, dan menu akun.
 - **Kelola konten**: `/admin/content` untuk mengelola topik, modul pembelajaran, dan kuis, lengkap dengan filter jalur, pencarian, pagination, ekspor soal ke XLSX, unduh template bergaya Nalarin, dan impor soal dari template tersebut.
 - Topik bisa ditambah, diubah, atau dihapus, termasuk jalur, kelas, kesulitan, durasi, dan daftar modul.
@@ -265,6 +266,10 @@ Tabel utama:
 Semua tabel menggunakan Row Level Security sehingga pengguna hanya mengakses data sendiri. Sinkronisasi terjadi saat login dan saat state berubah, dengan debounce untuk menulis ke database.
 
 Untuk halaman **Monitoring Pengguna**, jalankan juga `supabase/migrations/0002_admin_users.sql`. Migrasi ini membuat tabel `public.admin_emails` dan fungsi `public.admin_list_users()` yang hanya bisa dipanggil email admin; daftar pengguna tidak bisa dibaca akun biasa. Email admin harus ditambahkan ke `VITE_ADMIN_EMAILS` **dan** ke `public.admin_emails`. Tanpa Supabase, halaman pengguna menampilkan pesan bahwa backend belum dikonfigurasi (bukan data contoh).
+
+Untuk **Friends**, jalankan `supabase/migrations/0003_friends.sql`. Migrasi ini membuat `friend_requests`, `friends`, fungsi `list_friend_candidates()` (semua akun user tampil, akun admin disembunyikan), `accept_friend_request()`, dan `remove_friendship()`. Permintaan masuk tampil di akun tujuan **dan di Notification Center**; setelah diterima, kedua akun saling tersimpan sebagai teman. RLS membatasi setiap akun hanya melihat dan mengubah data yang berkaitan dengan dirinya.
+
+Untuk **Chat antar user**, jalankan `supabase/migrations/0004_messages.sql`. Tabel `messages` menyimpan pesan privat dengan RLS: hanya pengirim dan penerima yang bisa membaca, hanya pengirim yang bisa menulis. Daftar percakapan dan isi chat diambil langsung dari tabel tersebut, bukan data contoh.
 
 ---
 

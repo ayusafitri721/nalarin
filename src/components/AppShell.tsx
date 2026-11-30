@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { cn, formatNumber } from '@/lib/utils'
 import { useActiveTrack } from '@/lib/activeTrack'
+import { useNotificationFeed } from '@/lib/useNotificationFeed'
 import { useAppStore } from '@/store/useAppStore'
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
@@ -96,6 +97,7 @@ export function AppShell() {
   const navigate = useNavigate()
   const user = useAppStore((s) => s.user)
   const signOut = useAppStore((s) => s.signOut)
+  const { unread } = useNotificationFeed()
 
   useEffect(() => {
     try { localStorage.setItem('nalarin:sidebar-collapsed', collapsed ? '1' : '0') } catch { /* storage opsional */ }
@@ -349,9 +351,17 @@ export function AppShell() {
                 <Zap size={15} /> {formatNumber(user?.xp ?? 0)}
               </span>
               <span className="hidden rounded-full bg-accent-soft px-3 py-1.5 text-xs font-extrabold text-accent md:inline-flex">Lv {user?.level ?? 1}</span>
-              <Link to="/app/notifications" className="relative grid h-9 w-9 place-items-center rounded-xl text-muted transition-colors hover:bg-accent-soft hover:text-accent" aria-label="Notifikasi">
+              <Link
+                to="/app/notifications"
+                className="relative grid h-9 w-9 place-items-center rounded-xl text-muted transition-colors hover:bg-accent-soft hover:text-accent"
+                aria-label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'}
+              >
                 <Bell size={19} />
-                <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-danger ring-2 ring-surface" />
+                {unread > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-extrabold text-white ring-2 ring-surface">
+                    {unread > 9 ? '9+' : unread}
+                  </span>
+                )}
               </Link>
               <Link to="/app/profile" aria-label="Profil"><Avatar name={user?.name ?? 'Learner'} color={user?.avatar} size={34} /></Link>
             </div>

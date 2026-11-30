@@ -7,6 +7,7 @@ import { Logo } from '@/components/Illustrations'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
+import { isAdmin } from '@/lib/adminAuth'
 import {
   loginSchema,
   registerSchema,
@@ -101,6 +102,12 @@ export function Login() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
 
   const onSubmit = async (data: LoginForm) => {
+    if (isAdmin(data.email)) {
+      const message = 'Email admin hanya bisa dipakai di area admin.'
+      setGoogleError(message)
+      showToast(message, 'error')
+      return
+    }
     if (isSupabaseConfigured && supabase && data.email.includes('@')) {
       const { error } = await supabase.auth.signInWithPassword({ email: data.email, password: data.password })
       if (error) {
@@ -184,6 +191,10 @@ export function Register() {
   }
 
   const onSubmit = async (data: RegisterForm) => {
+    if (isAdmin(data.email)) {
+      showToast('Email admin hanya bisa dipakai di area admin.', 'error')
+      return
+    }
     if (isSupabaseConfigured && supabase) {
       const { data: signUpData, error } = await supabase.auth.signUp({ email: data.email, password: data.password, options: { data: { full_name: data.name, username: data.username } } })
       if (error) {

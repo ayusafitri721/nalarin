@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { isAdmin } from './adminAuth'
 import { useAppStore, type AppUser } from '@/store/useAppStore'
 import type { OnboardingData, ThemeState } from '@/types'
 import {
@@ -127,6 +128,12 @@ async function hydrate(): Promise<void> {
   if (!authUser) {
     // Tidak ada sesi sah. User lokal yang tertinggal dari akun sebelumnya
     // tidak boleh dianggap masih login.
+    if (useAppStore.getState().user) useAppStore.getState().signOut()
+    ready = true
+    return
+  }
+  if (authUser.email && isAdmin(authUser.email)) {
+    await supabase.auth.signOut()
     if (useAppStore.getState().user) useAppStore.getState().signOut()
     ready = true
     return

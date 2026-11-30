@@ -44,9 +44,13 @@ export function EmptyState({ icon, title, description, action }: { icon?: React.
 
 export function Avatar({ color = '#7563E8', name, size = 36 }: { color?: string; name?: string; size?: number }) {
   const initials = (name ?? 'N').split(' ').map((s) => s[0]).slice(0, 2).join('').toUpperCase()
+  const isImage = typeof color === 'string' && color.startsWith('data:image/')
   return (
-    <span className="relative inline-grid shrink-0 place-items-center rounded-full font-display font-extrabold text-white" style={{ width: size, height: size, background: color, fontSize: size * 0.36 }}>
-      {initials}
+    <span
+      className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-extrabold text-white"
+      style={{ width: size, height: size, background: isImage ? 'var(--surface-2)' : color, fontSize: size * 0.36 }}
+    >
+      {isImage ? <img src={color} alt={`Avatar ${name ?? 'pengguna'}`} className="h-full w-full rounded-full object-cover" /> : initials}
       <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-surface bg-success" />
     </span>
   )

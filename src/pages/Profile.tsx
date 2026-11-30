@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, BookOpen, Brain, Check, Compass, Flame, Lightbulb, Pencil, Settings, Sparkles, Users, Zap } from 'lucide-react'
+import { Award, BookOpen, Brain, Check, Compass, Flame, ImagePlus, Lightbulb, Pencil, Settings, Sparkles, Trash2, Users, Zap } from 'lucide-react'
+import { ProfileBanner } from '@/components/ProfileBanner'
+import { Toggle } from '@/components/Toggle'
 import { Avatar, StatCard } from '@/components/ui'
 import { achievements, companionAssets } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
 import { cn, formatNumber } from '@/lib/utils'
+import { fileToAvatarDataUrl } from '@/lib/avatarImage'
 import { useAppStore } from '@/store/useAppStore'
 
 export default function Profile() {
@@ -18,8 +21,24 @@ export default function Profile() {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(user?.name ?? '')
   const [bio, setBio] = useState(user?.bio ?? '')
+  const [avatar, setAvatar] = useState(user?.avatar ?? '#7563E8')
+  const fileRef = useRef<HTMLInputElement>(null)
   const [publicStats, setPublicStats] = useState(true)
   const [publicAchievements, setPublicAchievements] = useState(true)
+
+  useEffect(() => { setAvatar(user?.avatar ?? '#7563E8') }, [user?.avatar])
+
+  const handleAvatarFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      setAvatar(await fileToAvatarDataUrl(file))
+      showToast('Avatar siap disimpan', 'success')
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Gagal memproses gambar', 'error')
+    }
+  }
 
   const unlockedAchievements: Record<string, boolean> = {
     a1: completed.length >= 1,
@@ -35,7 +54,7 @@ export default function Profile() {
   const topicsExplored = topics.filter((topic) => topic.lessons.some((lesson) => completed.includes(lesson.id))).length
 
   const save = () => {
-    updateProfile({ name: name.trim() || 'Learner', bio })
+    updateProfile({ name: name.trim() || 'Learner', bio, avatar })
     setEditing(false)
     showToast('Profil berhasil diperbarui', 'success')
   }
@@ -43,10 +62,7 @@ export default function Profile() {
   return (
     <div className="space-y-6">
       <section className="card overflow-hidden !p-0">
-        <div
-          className="relative flex h-32 items-center justify-between gap-3 px-5 md:px-7"
-          style={{ background: 'linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #25233A))' }}
-        >
+        <ProfileBanner>
           <div className="flex items-center gap-3">
             <div className="rounded-full border-4 border-white/40"><Avatar name={user?.name ?? 'Learner'} color={user?.avatar} size={68} /></div>
             <div>
@@ -59,15 +75,27 @@ export default function Profile() {
             <button onClick={() => setEditing(!editing)} className="btn !border-white/40 !bg-white/10 !py-2 !text-xs !text-white hover:!bg-white/20"><Pencil size={14} /> Edit Profil</button>
             <Link to="/app/settings" className="btn !border-white/40 !bg-white/10 !py-2 !text-xs !text-white hover:!bg-white/20"><Settings size={14} /> Pengaturan</Link>
           </div>
-        </div>
+        </ProfileBanner>
         <div className="relative px-5 pb-5 md:px-7">
           <p className="mt-5 max-w-xl text-sm text-muted">{user?.bio || 'Sedang membangun kebiasaan belajar yang konsisten, satu langkah kecil setiap hari.'}</p>
 
           {editing && (
-            <div className="mt-5 grid gap-3 rounded-2xl bg-bg p-4 sm:grid-cols-2">
-              <div><label className="label">Nama tampilan</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
-              <div><label className="label">Bio</label><input className="input" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Ceritakan sedikit tentang dirimu" /></div>
-              <div className="sm:col-span-2 flex gap-2 justify-end">
+            <div className="mt-5 grid gap-4 rounded-2xl bg-bg p-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="label">Foto profil</label>
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => void handleAvatarFile(event)} aria-label="Pilih foto profil" />
+                <div className="flex flex-wrap items-center gap-3">
+                  <Avatar name={name || 'Learner'} color={avatar} size={56} />
+                  <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-outline !py-2 !text-xs"><ImagePlus size={14} /> Pilih gambar</button>
+                  {avatar.startsWith('data:image/') && (
+                    <button type="button" onClick={() => setAvatar('#7563E8')} className="btn btn-outline !py-2 !text-xs !text-danger"><Trash2 size={14} /> Hapus foto</button>
+                  )}
+                </div>
+                <p className="mt-2 text-[11px] leading-relaxed text-muted">PNG, JPG, atau WebP maksimal 5 MB. Gambar dipangkas 256×256 dan disimpan sebagai data URL base64, bukan tautan eksternal.</p>
+              </div>
+              <div><label className="label">Nama tampilan</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama kamu" /></div>
+              <div className="sm:col-span-2"><label className="label">Bio</label><input className="input" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Ceritakan sedikit tentang dirimu" /></div>
+              <div className="sm:col-span-2 flex justify-end gap-2">
                 <button className="btn btn-outline !py-2 !text-xs" onClick={() => setEditing(false)}>Batal</button>
                 <button className="btn btn-primary !py-2 !text-xs" onClick={save}><Check size={14} /> Simpan</button>
               </div>
@@ -112,15 +140,7 @@ export default function Profile() {
               { label: 'Tampilkan statistik belajar', value: publicStats, set: setPublicStats, hint: 'Statistik publik terlihat teman.' },
               { label: 'Tampilkan achievement', value: publicAchievements, set: setPublicAchievements, hint: 'Badge yang sudah dibuka.' },
             ].map((row) => (
-              <div key={row.label} className="flex items-center justify-between gap-3">
-                <div><p className="text-sm font-bold">{row.label}</p><p className="text-xs text-muted">{row.hint}</p></div>
-                <button
-                  role="switch"
-                  aria-checked={row.value}
-                  onClick={() => row.set(!row.value)}
-                  className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', row.value ? 'bg-accent' : 'bg-line')}
-                ><span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform', row.value ? 'translate-x-[22px]' : 'translate-x-0.5')} /></button>
-              </div>
+              <Toggle key={row.label} checked={row.value} onChange={row.set} label={row.label} hint={row.hint} />
             ))}
             <p className="rounded-xl bg-bg p-3 text-xs leading-relaxed text-muted">Email dan kontak pribadi tidak pernah ditampilkan kepada pengguna lain.</p>
           </div>

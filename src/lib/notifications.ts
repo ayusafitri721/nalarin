@@ -8,7 +8,7 @@ type NotificationSource = {
   claimedRewards: string[]
 }
 
-function relativeTime(iso?: string): string {
+export function relativeTime(iso?: string): string {
   if (!iso) return 'Hari ini'
   const time = new Date(iso).getTime()
   if (!Number.isFinite(time)) return 'Hari ini'

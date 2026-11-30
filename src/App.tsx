@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui'
 import { useAppStore } from '@/store/useAppStore'
 import { useBackendReady } from '@/lib/useBackendReady'
 import { isAdmin } from '@/lib/adminAuth'
-import { supabase } from '@/lib/supabase'
+import { adminSupabase } from '@/lib/supabase'
 import Landing from '@/pages/Landing'
 
 const Login = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Login })))
@@ -46,6 +46,7 @@ const AdminDashboard = lazy(() => import('@/pages/AdminDashboard'))
 const AdminContent = lazy(() => import('@/pages/AdminContent'))
 const AdminUsers = lazy(() => import('@/pages/AdminUsers'))
 const AdminSettings = lazy(() => import('@/pages/AdminSettings'))
+const AdminProfile = lazy(() => import('@/pages/AdminProfile'))
 const Notifications = lazy(() => import('@/pages/Notifications'))
 const Personalization = lazy(() => import('@/pages/Personalization'))
 const Profile = lazy(() => import('@/pages/Profile'))
@@ -68,11 +69,11 @@ function AdminRoute() {
   const [checking, setChecking] = useState(true)
 
   useEffect(() => {
-    if (!supabase) {
+    if (!adminSupabase) {
       setChecking(false)
       return
     }
-    supabase.auth.getUser().then(({ data }) => {
+    adminSupabase.auth.getUser().then(({ data }) => {
       setEmail(data.user?.email ?? null)
       setChecking(false)
     })
@@ -141,6 +142,7 @@ export default function App() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/content" element={<AdminContent />} />
           <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/profile" element={<AdminProfile />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/admin/help" element={<AdminSettings initial="bantuan" />} />
         </Route>
