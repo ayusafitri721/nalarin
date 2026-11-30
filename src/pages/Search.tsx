@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Clock, Gamepad2, Search, Target, Trash2, X } from 'lucide-react'
 import { EmptyState } from '@/components/ui'
 import { games, quests } from '@/data/content'
+import { fetchFriendsState, type FriendUser } from '@/lib/friends'
 import { useTopics } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 
@@ -19,7 +20,15 @@ export default function SearchPage() {
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
   const [input, setInput] = useState(query)
+  const [users, setUsers] = useState<FriendUser[]>([])
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('all')
+
+  useEffect(() => { setInput(query) }, [query])
+  useEffect(() => {
+    void fetchFriendsState().then((state) => {
+      if (state.status === 'ready') setUsers(state.users)
+    })
+  }, [])
   const [history, setHistory] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('nalarin-search-history') ?? '[]') } catch { return [] }
   })
@@ -38,7 +47,7 @@ export default function SearchPage() {
   const matchedTopics = q ? topics.filter((t) => (t.title + t.description).toLowerCase().includes(q)) : []
   const matchedGames = q ? games.filter((g) => (g.title + g.description).toLowerCase().includes(q)) : []
   const matchedQuests = q ? quests.filter((s) => (s.title + s.description).toLowerCase().includes(q)) : []
-  const matchedUsers = q ? [{ username: 'luna', name: 'Luna', color: '#E58AB6' }, { username: 'raka', name: 'Raka', color: '#5C8DF6' }].filter((u) => (u.name + u.username).toLowerCase().includes(q)) : []
+  const matchedUsers = q ? users.filter((user) => (user.name + user.username).toLowerCase().includes(q)) : []
   const total = matchedTopics.length + matchedGames.length + matchedQuests.length + matchedUsers.length
 
   return (
@@ -92,7 +101,9 @@ export default function SearchPage() {
               ))}
               {(tab === 'all' || tab === 'users') && matchedUsers.map((u) => (
                 <Link key={u.username} to={`/app/friends/${u.username}`} className="card flex items-center gap-3 hover:shadow-hover">
-                  <span className="grid h-11 w-11 place-items-center rounded-full font-display font-extrabold text-white" style={{ background: u.color }}>{u.name[0]}</span>
+                  <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-full font-display font-extrabold text-white" style={{ background: u.avatar.startsWith('data:image/') ? undefined : u.avatar }}>
+                    {u.avatar.startsWith('data:image/') ? <img src={u.avatar} alt="" className="h-full w-full object-cover" /> : u.name[0]}
+                  </span>
                   <div><p className="font-display text-sm font-extrabold">{u.name}</p><p className="text-xs text-muted">@{u.username}</p></div>
                 </Link>
               ))}

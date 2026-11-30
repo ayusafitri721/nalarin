@@ -215,13 +215,6 @@ export default function AdminShell() {
       <div className={cn('transition-[padding] duration-300 ease-in-out', collapsed ? 'lg:pl-20' : 'lg:pl-60')}>
         <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-[1100px] items-center gap-3 px-4 md:px-6">
-            <button
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink transition-colors hover:bg-accent-soft lg:hidden"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Buka menu"
-            >
-              <Menu size={20} />
-            </button>
             {collapsed && (
               <button
                 className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-accent-soft hover:text-accent lg:grid"
@@ -232,6 +225,13 @@ export default function AdminShell() {
                 <PanelLeftOpen size={19} />
               </button>
             )}
+            <button
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink transition-colors hover:bg-accent-soft lg:hidden"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Buka menu"
+            >
+              <Menu size={20} />
+            </button>
             <p className="text-sm font-bold text-muted">Panel Pengelola Nalarin</p>
             <Link to="/admin/profile" className="ml-auto rounded-full transition-transform hover:scale-105" aria-label="Profil admin">
               <Avatar name={adminName} color={adminAvatar} size={34} />

@@ -338,7 +338,9 @@ export function AppShell() {
               </button>
             )}
             <form onSubmit={submitSearch} className="relative min-w-0 flex-1 md:max-w-sm">
-              <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+              <button type="submit" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-accent" aria-label="Cari">
+                <Search size={17} />
+              </button>
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

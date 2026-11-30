@@ -40,6 +40,7 @@ export default function Onboarding() {
   const setAccent = useAppStore((s) => s.setAccent)
   const setThemeMode = useAppStore((s) => s.setThemeMode)
   const applyTheme = useAppStore((s) => s.applyTheme)
+  const showToast = useAppStore((s) => s.showToast)
 
   const [step, setStep] = useState(1)
   const registeredName = (location.state as { name?: string } | null)?.name ?? ''
@@ -58,8 +59,16 @@ export default function Onboarding() {
     applyTheme()
   }, [saved?.theme, applyTheme])
 
-  const toggle = (list: string[], set: (v: string[]) => void, id: string) => {
-    set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+  const toggleGoal = (id: string) => {
+    if (selectedGoals.includes(id)) {
+      setSelectedGoals(selectedGoals.filter((item) => item !== id))
+      return
+    }
+    if (selectedGoals.length >= 3) {
+      showToast('Maksimal 3 tujuan belajar yang bisa dipilih.', 'info')
+      return
+    }
+    setSelectedGoals([...selectedGoals, id])
   }
 
   const applyTrackFromInterests = () => {
@@ -187,13 +196,14 @@ export default function Onboarding() {
             {step === 3 && (
               <div className="relative">
                 <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Apa tujuan belajarmu?</h1>
-                <p className="mt-2 text-sm text-muted">Pilih satu atau lebih tujuan agar rekomendasi lebih sesuai.</p>
+                <p className="mt-2 text-sm text-muted">Pilih satu sampai tiga tujuan agar rekomendasi lebih sesuai.</p>
+                <p className="mt-1 text-[11px] font-bold text-accent">Maksimal 3 tujuan · {selectedGoals.length}/3 dipilih</p>
                 <div className="mt-6 space-y-2.5">
                   {goals.map((g) => {
                     const Icon = g.icon
                     const active = selectedGoals.includes(g.id)
                     return (
-                      <button key={g.id} onClick={() => toggle(selectedGoals, setSelectedGoals, g.id)} className={cn('flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition-all', active ? 'border-accent bg-accent-soft' : 'border-line hover:border-accent/50')} aria-pressed={active}>
+                      <button key={g.id} onClick={() => toggleGoal(g.id)} className={cn('flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition-all', active ? 'border-accent bg-accent-soft' : 'border-line hover:border-accent/50')} aria-pressed={active}>
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-accent shadow-card"><Icon size={18} /></span>
                         <span className="flex-1 text-sm font-semibold">{g.label}</span>
                         <span className={cn('grid h-5 w-5 place-items-center rounded-full border-2', active ? 'border-accent bg-accent text-white' : 'border-line')}>{active && <Check size={12} />}</span>

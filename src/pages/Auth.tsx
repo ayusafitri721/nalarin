@@ -172,6 +172,8 @@ export function Login() {
   )
 }
 
+const REGISTER_DRAFT_KEY = 'nalarin-register-draft'
+
 export function Register() {
   const navigate = useNavigate()
   const signIn = useAppStore((s) => s.signIn)
@@ -179,7 +181,19 @@ export function Register() {
   const [googleError, setGoogleError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RegisterForm>({ resolver: zodResolver(registerSchema) })
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: (() => {
+      try { return JSON.parse(sessionStorage.getItem(REGISTER_DRAFT_KEY) ?? '{}') as Partial<RegisterForm> } catch { return {} }
+    })(),
+  })
+
+  useEffect(() => {
+    const subscription = watch((values) => {
+      try { sessionStorage.setItem(REGISTER_DRAFT_KEY, JSON.stringify(values)) } catch { /* opsional */ }
+    })
+    return () => subscription.unsubscribe()
+  }, [watch])
 
   const signUpWithGoogle = async () => {
     if (!supabase) {
@@ -220,6 +234,7 @@ export function Register() {
     // Mulai dari akun bersih: jangan bawa nama/email/progres akun sebelumnya.
     // Onboarding sengaja belum diselesaikan di sini, supaya guard /app tetap
     // menahan user sampai 7 langkah onboarding benar-benar selesai.
+    try { sessionStorage.removeItem(REGISTER_DRAFT_KEY) } catch { /* opsional */ }
     signIn(data.email)
     navigate('/onboarding', { state: { name: data.name } })
   }
@@ -273,7 +288,7 @@ export function Register() {
           <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
             <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]" {...register('agree')} />
             <span>
-              Saya menyetujui <Link to="/ketentuan" className="font-bold text-accent hover:underline">Ketentuan Layanan</Link> dan <Link to="/privasi" className="font-bold text-accent hover:underline">Kebijakan Privasi</Link>.
+              Saya menyetujui <Link to="/ketentuan" target="_blank" rel="noopener noreferrer" className="font-bold text-accent hover:underline">Ketentuan Layanan</Link> dan <Link to="/privasi" target="_blank" rel="noopener noreferrer" className="font-bold text-accent hover:underline">Kebijakan Privasi</Link>.
             </span>
           </label>
           {errors.agree && <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">{errors.agree.message}</p>}

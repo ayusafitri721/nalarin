@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Lock, Mail, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
 import { adminSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { isAdmin } from '@/lib/adminAuth'
@@ -9,6 +9,7 @@ export default function AdminLogin() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -66,7 +67,10 @@ export default function AdminLogin() {
             <label className="label">Password</label>
             <div className="relative">
               <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-              <input className="input !pl-11" type="password" placeholder="Password akun" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
+              <input className="input !pl-11 !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Password akun" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
+              <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
           </div>
           {error && <p className="rounded-xl bg-danger/10 p-3 text-xs font-semibold text-danger" role="alert">{error}</p>}
