@@ -110,7 +110,8 @@ Delapan jalur tersedia di dropdown sidebar: TK, SD, SMP, SMA, SNBT, SKD, TKA, da
 
 - **Explore**: filter jalur, kelas, kesulitan, dan status; kategori serta kartu topik memakai SVG sesuai judul.
 - **Universe dan Topic Detail**: deskripsi dunia, subkategori, objektif, dan modul.
-- **Learning**: pembacaan materi per lesson dengan progres yang tersimpan.
+- **Learning**: pembacaan materi per lesson dengan progres yang tersimpan, catatan lapang dengan alat bantu poin/pertanyaan/ringkasan, dan ekspor materi/kuis/catatan dengan filter cakupan. Cakupan "Semua" menghasilkan berkas ZIP berisi PDF per topik; cakupan lainnya menghasilkan satu PDF yang ditata rapi.
+- **Koleksi** (`/app/koleksi`): kumpulan catatan dan modul yang disimpan, lengkap dengan pencarian dan ekspor catatan ke PDF.
 - **Quiz & Result**: soal, pembahasan, skor, dan riwayat hasil.
 - **Journey**: peta perjalanan belajar yang bisa difilter per jalur dengan avatar companion yang dipilih.
 - **Games Center**: tujuh game edukatif dengan skor tersimpan.

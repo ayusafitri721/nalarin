@@ -20,6 +20,7 @@ const Explore = lazy(() => import('@/pages/Explore'))
 const UniverseDetail = lazy(() => import('@/pages/UniverseDetail'))
 const TopicDetail = lazy(() => import('@/pages/TopicDetail'))
 const Learning = lazy(() => import('@/pages/Learning'))
+const Collection = lazy(() => import('@/pages/Collection'))
 const QuizPage = lazy(() => import('@/pages/Quiz').then((m) => ({ default: m.QuizPage })))
 const QuizResultPage = lazy(() => import('@/pages/Quiz').then((m) => ({ default: m.QuizResultPage })))
 const Journey = lazy(() => import('@/pages/Journey'))
@@ -158,6 +159,7 @@ export default function App() {
             <Route path="/app/universe/:slug" element={<UniverseDetail />} />
             <Route path="/app/topic/:slug" element={<TopicDetail />} />
             <Route path="/app/learn/:lessonId" element={<Learning />} />
+            <Route path="/app/koleksi" element={<Collection />} />
             <Route path="/app/quiz/:quizId" element={<QuizPage />} />
             <Route path="/app/quiz/:quizId/result" element={<QuizResultPage />} />
             <Route path="/app/journey" element={<Journey />} />

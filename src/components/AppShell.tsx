@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  Bell, Check, ChevronDown, CircleHelp, Compass, Flame, Gamepad2, Home,
+  Bell, Bookmark, Check, ChevronDown, CircleHelp, Compass, Flame, Gamepad2, Home,
   Menu, PanelLeftClose, PanelLeftOpen, Route, ScrollText, Search, Settings,
   Sparkles, Timer, UserRound, Users, X, Zap,
 } from 'lucide-react'
@@ -24,6 +24,7 @@ const mainNav: NavEntry[] = [
   { to: '/app/games', label: 'Games', icon: Gamepad2 },
   { to: '/app/quest', label: 'Quest', icon: ScrollText },
   { to: '/app/focus', label: 'Fokus', icon: Timer },
+  { to: '/app/koleksi', label: 'Koleksi', icon: Bookmark },
   { to: '/app/friends', label: 'Friends', icon: Users },
 ]
 
