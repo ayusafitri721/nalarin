@@ -137,6 +137,21 @@ Teman, profil teman, pesan, study room, duel pengetahuan, dan leaderboard.
 - **Notifikasi browser**: pengguna bisa memberi izin dari Settings; pengingat muncul saat ada kemajuan belajar meski aplikasi tertutup. Klik notifikasi membuka halaman terkait.
 - Preferensi notifikasi per kategori tersimpan di perangkat.
 
+### Admin / CMS Konten
+
+Area admin dipisah dari akun user dan punya dashboard sendiri.
+
+- **Login admin**: `/admin/login` dengan email/password Supabase. Hanya email dalam daftar `VITE_ADMIN_EMAILS` yang bisa masuk.
+- **Dashboard admin**: `/admin` berisi ringkasan pengguna, topik, kuis, dan pertanyaan.
+- **Monitoring pengguna**: `/admin/users` menampilkan jumlah pengguna terdaftar, status onboarding, aktivitas tujuh hari terakhir, pencarian, dan filter pengguna.
+- **Pengaturan admin**: `/admin/settings` berisi Akun, Penampilan, Notifikasi, Privasi data, Keamanan, Aksesibilitas, Layanan Terhubung, dan Bantuan.
+- Sidebar admin mengikuti pola sidebar pengguna: bagian yang bisa diciutkan, mode sidebar ringkas, drawer mobile, navigasi bawah, dan menu akun.
+- **Kelola konten**: `/admin/content` untuk mengelola topik, modul pembelajaran, dan kuis, lengkap dengan filter jalur, pencarian, pagination, ekspor soal ke XLSX, unduh template bergaya Nalarin, dan impor soal dari template tersebut.
+- Topik bisa ditambah, diubah, atau dihapus, termasuk jalur, kelas, kesulitan, durasi, dan daftar modul.
+- Kuis bisa ditambah, diubah, atau dihapus, termasuk pertanyaan, empat pilihan jawaban, kunci jawaban, dan pembahasan.
+- Perubahan langsung dipakai Explore, Dashboard, Journey, Learning, Quiz, Search, Topic Detail, Universe Detail, Profile, dan Growth.
+- Tombol **Kembalikan bawaan** mengembalikan seluruh konten ke versi awal.
+
 ---
 
 ## Sistem Tema dan Identitas Visual
@@ -249,6 +264,8 @@ Tabel utama:
 
 Semua tabel menggunakan Row Level Security sehingga pengguna hanya mengakses data sendiri. Sinkronisasi terjadi saat login dan saat state berubah, dengan debounce untuk menulis ke database.
 
+Untuk halaman **Monitoring Pengguna**, jalankan juga `supabase/migrations/0002_admin_users.sql`. Migrasi ini membuat tabel `public.admin_emails` dan fungsi `public.admin_list_users()` yang hanya bisa dipanggil email admin; daftar pengguna tidak bisa dibaca akun biasa. Email admin harus ditambahkan ke `VITE_ADMIN_EMAILS` **dan** ke `public.admin_emails`. Tanpa Supabase, halaman pengguna menampilkan pesan bahwa backend belum dikonfigurasi (bukan data contoh).
+
 ---
 
 ## Pengujian dan Kualitas
@@ -287,8 +304,7 @@ Konfigurasi `vercel.json` sudah menyiapkan rewrite SPA ke `index.html` dan heade
 
 ## Keterbatasan dan Pengembangan Lanjutan
 
-- Konten katalog masih berupa data statik di `src/data/content.ts` dan `topicContent.ts`; CMS belum tersedia.
 - Fitur sosial masih memakai data contoh untuk beberapa entitas pendukung.
-- Halaman administrasi belum dibuat.
+- Kuis dan modul hasil CMS masih disimpan di perangkat yang mengedit, belum tersinkron lintas akun.
 
 Nalarin dirancang modular sehingga bagian-bagian tersebut dapat ditambahkan tanpa mengubah fondasi aplikasi.

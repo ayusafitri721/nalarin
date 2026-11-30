@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Zap } from 'lucide-react'
 import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
-import { companionAssets, companions, quests, topics } from '@/data/content'
+import { companionAssets, companions, quests } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { useAppStore } from '@/store/useAppStore'
 import { hueFromHex } from '@/lib/utils'
 import { useActiveTrack } from '@/lib/activeTrack'
@@ -41,6 +42,7 @@ export default function Dashboard() {
   const onboarding = useAppStore((s) => s.onboarding)
   const accent = useAppStore((s) => s.theme.accent)
   const [activeTrack] = useActiveTrack()
+  const topics = useTopics()
 
   const scopedTopics = activeTrack === 'semua' ? topics : topics.filter((topic) => topic.track === activeTrack)
 

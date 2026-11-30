@@ -1,11 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Check, Clock, Lock, Map, Trophy } from 'lucide-react'
 import { ProgressBar } from '@/components/ui'
-import { companionAssets, topics } from '@/data/content'
+import { companionAssets } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { cn, hueFromHex } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 export default function Journey() {
+  const topics = useTopics()
   const completed = useAppStore((s) => s.completedLessons)
   const quizResults = useAppStore((s) => s.quizResults)
   const companion = useAppStore((s) => s.user?.companion ?? 'nori')

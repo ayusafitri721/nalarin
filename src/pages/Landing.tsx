@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, ArrowUp, Award, BookOpen, Compass, Facebook, Gamepad2, Instagram, ListChecks,
-  Menu, Palette, Route, ScrollText, Sparkles, Swords, Trophy, Twitter, Users, X,
+  Menu, Palette, Route, ScrollText, Sparkles, Swords, Trophy, Twitter, X,
 } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
 import { games, quests, universes as universeCatalog } from '@/data/content'
@@ -54,11 +54,6 @@ const features = [
     icon: Sparkles,
     title: 'Companion',
     text: 'Pilih karakter pendamping dan sesuaikan tampilannya.',
-  },
-  {
-    icon: Users,
-    title: 'Teman dan pesan',
-    text: 'Tambah teman, kirim pesan, dan gabung study room.',
   },
   {
     icon: Swords,

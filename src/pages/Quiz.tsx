@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowRight, Check, Clock, Lightbulb, PartyPopper, RotateCcw, X } from 'lucide-react'
 import { EmptyState, ProgressBar } from '@/components/ui'
-import { getQuiz, quizzes } from '@/data/content'
+import { useQuizzes } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 import type { QuizResult } from '@/store/useAppStore'
 
 export function QuizPage() {
+  const quizzes = useQuizzes()
   const { quizId } = useParams()
   const navigate = useNavigate()
-  const quiz = getQuiz(quizId ?? '')
+  const quiz = quizzes.find((item) => item.id === quizId) ?? quizzes[0]
   const submitQuiz = useAppStore((s) => s.submitQuiz)
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
@@ -18,8 +19,8 @@ export function QuizPage() {
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null)
   const [seconds, setSeconds] = useState(45)
 
-  const question = quiz.questions[index]
-  const score = quiz.questions.filter((q) => answers[q.id] === q.correctId).length
+  const question = quiz?.questions[index]
+  const score = quiz?.questions.filter((q) => answers[q.id] === q.correctId).length ?? 0
 
   useEffect(() => {
     setSeconds(45)
@@ -33,6 +34,10 @@ export function QuizPage() {
     setFeedback(choice === question.correctId ? 'correct' : 'wrong')
     setAnswers((prev) => ({ ...prev, [question.id]: choice }))
   }, [seconds, feedback, selected, question])
+
+  if (!quiz || quiz.questions.length === 0) {
+    return <EmptyState title="Kuis belum tersedia" description="Admin belum menambahkan pertanyaan untuk kuis ini." action={<Link className="btn btn-primary" to="/app/explore">Kembali ke Explore</Link>} />
+  }
 
   const confirm = () => {
     if (!selected || feedback) return
@@ -121,6 +126,7 @@ export function QuizPage() {
 }
 
 export function QuizResultPage() {
+  const quizzes = useQuizzes()
   const { quizId } = useParams()
   const result = useAppStore((s) => s.quizResults.find((r) => r.quizId === quizId))
   const stored = result ?? (() => {
@@ -129,7 +135,7 @@ export function QuizResultPage() {
       return raw ? (JSON.parse(raw) as QuizResult) : null
     } catch { return null }
   })()
-  const quiz = quizzes.find((q) => q.id === quizId) ?? quizzes[0]
+  const quiz = quizzes.find((item) => item.id === quizId) ?? quizzes[0]
 
   if (!stored) return <EmptyState title="Belum ada hasil kuis" description="Selesaikan kuis terlebih dahulu untuk melihat hasilnya." action={<Link className="btn btn-primary" to="/app/explore">Cari materi</Link>} />
 

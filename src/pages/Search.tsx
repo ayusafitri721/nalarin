@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Clock, Gamepad2, Search, Target, Trash2, X } from 'lucide-react'
 import { EmptyState } from '@/components/ui'
-import { games, quests, topics } from '@/data/content'
+import { games, quests } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 
 const tabs = [
@@ -14,6 +15,7 @@ const tabs = [
 ] as const
 
 export default function SearchPage() {
+  const topics = useTopics()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
   const [input, setInput] = useState(query)

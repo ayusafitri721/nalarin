@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, BookOpen, Brain, Check, Compass, Flame, Lightbulb, Pencil, Settings, Sparkles, Users, Zap } from 'lucide-react'
 import { Avatar, StatCard } from '@/components/ui'
-import { achievements, companionAssets, topics } from '@/data/content'
+import { achievements, companionAssets } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { cn, formatNumber } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 export default function Profile() {
+  const topics = useTopics()
   const user = useAppStore((s) => s.user)
   const updateProfile = useAppStore((s) => s.updateProfile)
   const completed = useAppStore((s) => s.completedLessons)

@@ -2,14 +2,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Bookmark, Check, Clock, Play, Target } from 'lucide-react'
 import { UniverseArt } from '@/components/Illustrations'
 import { EmptyState, ProgressBar } from '@/components/ui'
-import { getTopic } from '@/data/content'
+import { useTopic } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 export default function TopicDetail() {
   const { slug } = useParams()
   const navigate = useNavigate()
-  const topic = getTopic(slug ?? '')
+  const topic = useTopic(slug ?? '')
   const completed = useAppStore((s) => s.completedLessons)
   const bookmarks = useAppStore((s) => s.bookmarks)
   const toggleBookmark = useAppStore((s) => s.toggleBookmark)

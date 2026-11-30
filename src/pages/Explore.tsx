@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Clock, Compass, Filter, Search, SlidersHorizontal } from 'lucide-react'
 import { EmptyState, ProgressBar, SectionHeader } from '@/components/ui'
-import { topics, universes } from '@/data/content'
+import { universes } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { cn, hueFromHex } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 import { useActiveTrack } from '@/lib/activeTrack'
@@ -29,6 +30,7 @@ function topicArt(title: string): string {
 }
 
 export default function Explore() {
+  const topics = useTopics()
   const [query, setQuery] = useState('')
   const [difficulty, setDifficulty] = useState('Semua')
   const [status, setStatus] = useState('Semua')

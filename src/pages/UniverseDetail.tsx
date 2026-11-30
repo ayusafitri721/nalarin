@@ -2,10 +2,13 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, Clock, Gamepad2, ScrollText, Sparkles } from 'lucide-react'
 import { UniverseArt } from '@/components/Illustrations'
 import { EmptyState, ProgressBar, SectionHeader } from '@/components/ui'
-import { games, getUniverse, quests, topics } from '@/data/content'
+import { games, getUniverse, quests } from '@/data/content'
 import { useAppStore } from '@/store/useAppStore'
+import { useTopics } from '@/store/useContentStore'
+import type { Topic } from '@/types'
 
 export default function UniverseDetail() {
+  const topics = useTopics()
   const { slug } = useParams()
   const universe = getUniverse(slug ?? '')
   const completed = useAppStore((s) => s.completedLessons)
@@ -13,7 +16,7 @@ export default function UniverseDetail() {
   if (!universe) return <EmptyState title="Universe tidak ditemukan" description="Dunia pengetahuan yang kamu cari belum tersedia." action={<Link className="btn btn-primary" to="/app/explore">Kembali ke Explore</Link>} />
 
   const universeTopics = topics.filter((t) => t.universeSlug === universe.slug)
-  const progressOf = (topic: (typeof topics)[number]) => {
+  const progressOf = (topic: Topic) => {
     const done = topic.lessons.filter((lesson) => completed.includes(lesson.id)).length
     const lessonValue = topic.lessons.length ? Math.round((done / topic.lessons.length) * 100) : 0
     const quiz = quizResults.find((result) => result.quizId === topic.quizId)

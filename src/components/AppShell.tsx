@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   Bell, Check, ChevronDown, CircleHelp, Compass, Flame, Gamepad2, Home,
-  LogOut, Menu, PanelLeftClose, PanelLeftOpen, Route, ScrollText, Search, Settings,
+  Menu, PanelLeftClose, PanelLeftOpen, Route, ScrollText, Search, Settings,
   Sparkles, UserRound, Users, X, Zap,
 } from 'lucide-react'
 import { cn, formatNumber } from '@/lib/utils'
@@ -10,6 +10,7 @@ import { useActiveTrack } from '@/lib/activeTrack'
 import { useAppStore } from '@/store/useAppStore'
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
+import { AccountMenu } from '@/components/AccountMenu'
 import { universes } from '@/data/content'
 
 type NavEntry = { to: string; label: string; icon: typeof Home; end?: boolean }
@@ -90,8 +91,6 @@ export function AppShell() {
   const [activeTrack, setActiveTrack] = useActiveTrack()
   const [trackOpen, setTrackOpen] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)
-  const [accountOpen, setAccountOpen] = useState(false)
-  const accountRef = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(true)
   const [akunOpen, setAkunOpen] = useState(true)
   const navigate = useNavigate()
@@ -119,22 +118,6 @@ export function AppShell() {
   }, [trackOpen])
 
   useEffect(() => {
-    if (!accountOpen) return
-    const onPointerDown = (event: MouseEvent) => {
-      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false)
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAccountOpen(false)
-    }
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [accountOpen])
-
-  useEffect(() => {
     if (!drawerOpen) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setDrawerOpen(false)
@@ -147,7 +130,6 @@ export function AppShell() {
     const { supabase } = await import('@/lib/supabase')
     if (supabase) await supabase.auth.signOut({ scope: 'global' })
     signOut()
-    setAccountOpen(false)
     navigate('/masuk')
   }
 
@@ -288,74 +270,23 @@ export function AppShell() {
         </>
       )}
 
-      <div className={cn('relative mt-auto shrink-0', compact ? 'pt-4' : 'pt-5')} ref={accountRef}>
-        {accountOpen && (
-          <div
-            role="menu"
-            className={cn(
-              'absolute z-40 rounded-2xl border border-line bg-surface p-1.5 shadow-card',
-              compact ? 'bottom-0 left-full ml-2 w-56' : 'bottom-full left-0 right-0 mb-2',
-            )}
-          >
-            <Link
-              to="/app/profile"
-              role="menuitem"
-              onClick={() => { setAccountOpen(false); onClose?.() }}
-              className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-muted hover:bg-accent-soft/60 hover:text-ink"
-            >
-              <UserRound size={15} /> Profil
-            </Link>
-            <Link
-              to="/app/settings"
-              role="menuitem"
-              onClick={() => { setAccountOpen(false); onClose?.() }}
-              className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-muted hover:bg-accent-soft/60 hover:text-ink"
-            >
-              <Settings size={15} /> Pengaturan
-            </Link>
-            <Link
-              to="/app/help"
-              role="menuitem"
-              onClick={() => { setAccountOpen(false); onClose?.() }}
-              className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-muted hover:bg-accent-soft/60 hover:text-ink"
-            >
-              <CircleHelp size={15} /> Bantuan
-            </Link>
-            <div className="h-1" />
-            <button
-              type="button"
-              role="menuitem"
-              onClick={handleLogout}
-              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
-            >
-              <LogOut size={15} /> Keluar
-            </button>
-            <p className="px-2.5 pb-1 pt-1.5 text-[10px] text-muted">Nalarin v1.0</p>
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={() => setAccountOpen((open) => !open)}
-          aria-haspopup="menu"
-          aria-expanded={accountOpen}
-          title={compact ? 'Akun' : undefined}
-          aria-label={compact ? 'Akun' : undefined}
-          className={cn(
-            'flex w-full items-center rounded-xl border border-line bg-bg p-2 text-left transition-colors hover:bg-surface',
-            compact ? 'justify-center' : 'gap-2.5',
-          )}
-        >
-          <Avatar name={user?.name ?? 'Learner'} color={user?.avatar} size={34} />
-          {!compact && (
-            <>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-sm font-extrabold">{user?.name ?? 'Learner'}</span>
-                <span className="block truncate text-xs text-muted">{user?.email ?? ''}</span>
-              </span>
-              <ChevronDown size={14} className={cn('shrink-0 text-muted transition-transform', accountOpen && 'rotate-180')} />
-            </>
-          )}
-        </button>
+      <div className={cn('mt-auto shrink-0', compact ? 'pt-4' : 'pt-5')}>
+        <AccountMenu
+          name={user?.name ?? 'Learner'}
+          email={user?.email ?? ''}
+          color={user?.avatar}
+          size={34}
+          compact={compact}
+          placement={compact ? 'right' : 'above'}
+          items={[
+            { to: '/app/profile', label: 'Profil', icon: UserRound },
+            { to: '/app/settings', label: 'Pengaturan', icon: Settings },
+            { to: '/app/help', label: 'Bantuan', icon: CircleHelp },
+          ]}
+          onLogout={() => void handleLogout()}
+          onNavigate={onClose}
+          footer="Nalarin v1.0"
+        />
       </div>
     </div>
   )

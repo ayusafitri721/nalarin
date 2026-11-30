@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts'
 import { Award, BookOpen, Brain, Check, Compass, Flame, Heart, Lightbulb, Sparkles, Star, Sunset, Users } from 'lucide-react'
 import { ProgressBar, SectionHeader } from '@/components/ui'
-import { achievements, companionAssets, companions, topics } from '@/data/content'
+import { achievements, companionAssets, companions } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
@@ -68,6 +69,7 @@ export function CompanionPage() {
 }
 
 export function SkillPassport() {
+  const topics = useTopics()
   const completed = useAppStore((s) => s.completedLessons)
   const quizResults = useAppStore((s) => s.quizResults)
   const activeDates = useAppStore((s) => s.activeDates)

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bookmark, Check, ChevronLeft, Minus, Plus, StickyNote } from 'lucide-react'
 import { EmptyState, ProgressBar } from '@/components/ui'
-import { topics } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 export default function Learning() {
+  const topics = useTopics()
   const { lessonId } = useParams()
   const navigate = useNavigate()
   const [fontSize, setFontSize] = useState(16)

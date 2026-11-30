@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Check, Clock, Gift, ScrollText, Sparkles } from 'lucide-react'
 import { ProgressBar } from '@/components/ui'
-import { quests, topics } from '@/data/content'
+import { quests } from '@/data/content'
+import { useTopics } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
@@ -18,6 +19,7 @@ const questLinks: Record<string, string> = {
 }
 
 export default function Quest() {
+  const topics = useTopics()
   const [tab, setTab] = useState<(typeof tabs)[number]>('Semua')
   const claimed = useAppStore((s) => s.claimedRewards)
   const claimReward = useAppStore((s) => s.claimReward)

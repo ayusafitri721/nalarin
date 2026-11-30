@@ -1,10 +1,13 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { CheckCircle2 } from 'lucide-react'
 import { AppShell } from '@/components/AppShell'
+import AdminShell from '@/components/AdminShell'
 import { EmptyState } from '@/components/ui'
 import { useAppStore } from '@/store/useAppStore'
 import { useBackendReady } from '@/lib/useBackendReady'
+import { isAdmin } from '@/lib/adminAuth'
+import { supabase } from '@/lib/supabase'
 import Landing from '@/pages/Landing'
 
 const Login = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Login })))
@@ -38,6 +41,11 @@ const Wrapped = lazy(() => import('@/pages/Growth').then((m) => ({ default: m.Wr
 const Help = lazy(() => import('@/pages/Misc').then((m) => ({ default: m.Help })))
 const Legal = lazy(() => import('@/pages/Misc').then((m) => ({ default: m.Legal })))
 const NotFound = lazy(() => import('@/pages/Misc').then((m) => ({ default: m.NotFound })))
+const AdminLogin = lazy(() => import('@/pages/AdminLogin'))
+const AdminDashboard = lazy(() => import('@/pages/AdminDashboard'))
+const AdminContent = lazy(() => import('@/pages/AdminContent'))
+const AdminUsers = lazy(() => import('@/pages/AdminUsers'))
+const AdminSettings = lazy(() => import('@/pages/AdminSettings'))
 const Notifications = lazy(() => import('@/pages/Notifications'))
 const Personalization = lazy(() => import('@/pages/Personalization'))
 const Profile = lazy(() => import('@/pages/Profile'))
@@ -53,6 +61,28 @@ function ProtectedRoute() {
 function GuestRoute() {
   const user = useAppStore((s) => s.user)
   return user ? <Navigate to="/app" replace /> : <Outlet />
+}
+
+function AdminRoute() {
+  const [email, setEmail] = useState<string | null>(null)
+  const [checking, setChecking] = useState(true)
+
+  useEffect(() => {
+    if (!supabase) {
+      setChecking(false)
+      return
+    }
+    supabase.auth.getUser().then(({ data }) => {
+      setEmail(data.user?.email ?? null)
+      setChecking(false)
+    })
+  }, [])
+
+  if (checking) {
+    return <div className="grid min-h-screen place-items-center bg-bg"><span className="animate-pulse font-display font-extrabold text-accent">Memuat area admin...</span></div>
+  }
+  if (!isAdmin(email)) return <Navigate to="/admin/login" replace />
+  return <Outlet />
 }
 
 /** User baru wajib menyelesaikan onboarding sebelum masuk dashboard. */
@@ -104,6 +134,17 @@ export default function App() {
       </Route>
       <Route path="/privasi" element={<Legal type="privacy" />} />
       <Route path="/ketentuan" element={<Legal type="terms" />} />
+
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route element={<AdminRoute />}>
+        <Route element={<AdminShell />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/content" element={<AdminContent />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route path="/admin/help" element={<AdminSettings initial="bantuan" />} />
+        </Route>
+      </Route>
 
       <Route element={<ProtectedRoute />}>
         <Route path="/onboarding" element={<Onboarding />} />
