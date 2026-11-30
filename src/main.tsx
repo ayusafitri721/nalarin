@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '@/App'
 import { ToastHost } from '@/components/ui'
 import { StreakPopup } from '@/components/StreakPopup'
+import { InstallPrompt } from '@/components/InstallPrompt'
+import { NotificationBridge } from '@/components/NotificationBridge'
+import { registerServiceWorker } from '@/lib/pwa'
 import { useAppStore } from '@/store/useAppStore'
 import '@/index.css'
 
@@ -25,6 +28,8 @@ function ThemeSync() {
   return null
 }
 
+registerServiceWorker()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
@@ -33,6 +38,8 @@ createRoot(document.getElementById('root')!).render(
         <App />
         <ToastHost />
         <StreakPopup />
+        <NotificationBridge />
+        <InstallPrompt />
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

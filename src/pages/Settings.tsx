@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, Eye, KeyRound, Link2, LogOut, Palette, ShieldCheck, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
 import { useAppStore } from '@/store/useAppStore'
+import { readNotificationPrefs, writeNotificationPrefs } from '@/lib/notificationPrefs'
+import { requestNotificationPermission, showBrowserNotification } from '@/lib/notifications'
 
 const sections = [
   { id: 'account', label: 'Akun', icon: UserRound },
@@ -21,15 +23,46 @@ export default function Settings() {
   const [onlineVisible, setOnlineVisible] = useState(false)
   const [leaderboardVisible, setLeaderboardVisible] = useState(true)
   const [friendRequests, setFriendRequests] = useState('semua')
-  const [learningNotif, setLearningNotif] = useState(true)
-  const [socialNotif, setSocialNotif] = useState(true)
-  const [achievementNotif, setAchievementNotif] = useState(true)
+  const [learningNotif, setLearningNotif] = useState(() => readNotificationPrefs().learning)
+  const [socialNotif, setSocialNotif] = useState(() => readNotificationPrefs().social)
+  const [achievementNotif, setAchievementNotif] = useState(() => readNotificationPrefs().achievement)
+  const [browserNotif, setBrowserNotif] = useState(() => readNotificationPrefs().browser)
   const [reducedMotion, setReducedMotion] = useState(false)
   const navigate = useNavigate()
   const user = useAppStore((s) => s.user)
   const signOut = useAppStore((s) => s.signOut)
   const theme = useAppStore((s) => s.theme)
   const setThemeMode = useAppStore((s) => s.setThemeMode)
+  const showToast = useAppStore((s) => s.showToast)
+
+  useEffect(() => {
+    writeNotificationPrefs({
+      learning: learningNotif,
+      social: socialNotif,
+      achievement: achievementNotif,
+      browser: browserNotif,
+    })
+  }, [learningNotif, socialNotif, achievementNotif, browserNotif])
+
+  const toggleBrowserNotif = async (value: boolean) => {
+    if (!value) {
+      setBrowserNotif(false)
+      return
+    }
+    const permission = await requestNotificationPermission()
+    if (permission === 'granted') {
+      setBrowserNotif(true)
+      showToast('Notifikasi browser diaktifkan', 'success')
+      void showBrowserNotification({
+        title: 'Notifikasi Nalarin aktif',
+        body: 'Kamu akan mendapat pengingat saat ada kemajuan belajar.',
+        tag: 'notifikasi-aktif',
+      })
+    } else {
+      setBrowserNotif(false)
+      showToast('Izin notifikasi ditolak browser', 'error')
+    }
+  }
 
   const logout = async () => {
     if (supabase) await supabase.auth.signOut({ scope: 'global' })
@@ -96,10 +129,12 @@ export default function Settings() {
             <div>
               <h2 className="section-title">Notifikasi</h2>
               <div className="mt-3 divide-y divide-line">
-                <Toggle value={learningNotif} onChange={setLearningNotif} label="Pembelajaran" hint="Pengingat lesson dan quest" />
+                <Toggle value={learningNotif} onChange={setLearningNotif} label="Pembelajaran" hint="Pengingat lesson, modul, dan kuis" />
                 <Toggle value={socialNotif} onChange={setSocialNotif} label="Sosial" hint="Pesan dan permintaan teman" />
-                <Toggle value={achievementNotif} onChange={setAchievementNotif} label="Achievement" hint="Badge yang baru dibuka" />
+                <Toggle value={achievementNotif} onChange={setAchievementNotif} label="Achievement" hint="Streak, badge, dan reward" />
+                <Toggle value={browserNotif} onChange={toggleBrowserNotif} label="Notifikasi browser" hint="Tampilkan pengingat meski aplikasi tertutup" />
               </div>
+              <Link to="/app/notifications" className="btn btn-outline mt-4 !text-xs"><Bell size={15} /> Lihat semua notifikasi</Link>
               <p className="mt-3 text-xs text-muted">Notifikasi dirancang mendukung, bukan memaksa kamu membuka aplikasi.</p>
             </div>
           )}

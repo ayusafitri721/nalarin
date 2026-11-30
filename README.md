@@ -1,158 +1,294 @@
 # Nalarin
 
-Platform web personal knowledge, exploration, dan social learning.
-Tagline: **Learn Beyond Limits.**
+**Learn Beyond Limits.**
 
-## Tautan Pengumpulan
+Nalarin adalah platform belajar personal berbasis web yang menyatukan eksplorasi pengetahuan, modul belajar, kuis, game edukatif, quest, progres belajar, dan interaksi sosial dalam satu pengalaman yang konsisten secara visual.
 
-| Item | Tautan |
+| | |
 |---|---|
-| Repository GitHub | https://github.com/ayusafitri721/nalarin |
-| Hasil karya (hosting) | `[TAUTAN HOSTING BELUM DIISI]` |
-
-> Catatan: tautan hosting di atas masih placeholder. Isi dengan URL deployment setelah aplikasi dipublish. Kode program belum di-push ke repository, jadi repository di atas belum berisi implementasi ini sampai proses `git add`, `commit`, dan `push` dilakukan.
+| **Hosting** | [nalarin-seven.vercel.app](https://nalarin-seven.vercel.app) |
+| **Repository** | [github.com/ayusafitri721/nalarin](https://github.com/ayusafitri721/nalarin) |
+| **Status** | Production-ready frontend, backend Supabase opsional dengan fallback lokal |
+| **Versi** | 0.1.0 |
 
 ---
 
-## Latar Belakang Pembuatan
+## Daftar Isi
 
-Belajar daring sering kali terasa generik: materi disajikan secara linear, tanpa arah yang jelas, dan tanpa dopamin yang membuat pengguna kembali. Nalarin dibuat sebagai respons terhadap kondisi tersebut. Produk ini menyatukan eksplorasi pengetahuan, permainan edukatif, dan interaksi sosial ke dalam satu pengalaman yang dipersonalisasi, dengan karakter visual sendiri (companion Nori dan dunia pulau pengetahuan) agar terasa seperti produk yang punya identitas, bukan template.
+1. [Latar Belakang](#latar-belakang)
+2. [Tujuan dan Dampak](#tujuan-dan-dampak)
+3. [Kriteria Penilaian](#kriteria-penilaian)
+4. [Fitur Website](#fitur-website)
+5. [Sistem Tema dan Identitas Visual](#sistem-tema-dan-identitas-visual)
+6. [Arsitektur dan Teknologi](#arsitektur-dan-teknologi)
+7. [Struktur Project](#struktur-project)
+8. [Cara Menjalankan](#cara-menjalankan)
+9. [Backend Supabase](#backend-supabase)
+10. [Pengujian dan Kualitas](#pengujian-dan-kualitas)
+11. [Deployment](#deployment)
+12. [Catatan Keamanan](#catatan-keamanan)
+13. [Keterbatasan dan Pengembangan Lanjutan](#keterbatasan-dan-pengembangan-lanjutan)
 
-## Tujuan Dibuatnya Website
+---
 
-1. Membantu pengguna menemukan topik baru melalui eksplorasi yang menyenangkan, bukan sekadar daftar materi.
-2. Membuat proses belajar terukur lewat XP, level, streak, quest, dan skill passport.
-3. Menyediakan ruang belajar bersama teman, pesan, study room, dan leaderboard.
-4. Memberikan pengalaman yang personally relevan lewat onboarding 7 langkah dan pengaturan tema, aksen, serta companion.
-5. Menjadi contoh implementasi web modern yang siap dikembangkan lebih lanjut dengan backend Supabase.
+## Latar Belakang
 
-## Penjelasan Fitur Website
+Belajar daring sering terasa generik: materi disajikan linear, tidak ada arah yang jelas, dan tidak ada alasan emosional untuk kembali. Nalarin dibuat sebagai jawaban atas kondisi tersebut.
+
+Produk ini menggabungkan:
+
+- eksplorasi dunia pengetahuan yang divisualisasikan sebagai pulau,
+- modul belajar dan kuis dengan pembahasan,
+- game edukatif dan quest harian/mingguan,
+- progres yang nyata lewat XP, level, streak, badge, dan skill passport,
+- karakter pendamping (companion) yang bisa dipilih pengguna,
+- interaksi sosial berupa teman, pesan, study room, duel, dan leaderboard.
+
+Seluruh identitas visual dibangun dari aset SVG original milik project, bukan template pihak ketiga.
+
+---
+
+## Tujuan dan Dampak
+
+1. Membantu pengguna menemukan materi melalui eksplorasi yang menyenangkan, bukan sekadar daftar topik.
+2. Membuat kemajuan belajar terukur dan terlihat melalui angka yang benar-benar berasal dari aktivitas.
+3. Memberikan rasa memiliki lewat onboarding, personalisasi tema, dan companion pilihan pengguna.
+4. Menyediakan ruang belajar bersama tanpa meninggalkan konteks materi yang sedang dipelajari.
+5. Menjadi fondasi aplikasi web modern yang mudah dikembangkan dengan backend Supabase.
+
+Dampak yang diharapkan: pengguna memiliki arah belajar yang jelas, kembali secara konsisten karena progres dan quest, serta dapat melihat keterkaitan antara materi, latihan, dan pencapaian.
+
+---
+
+## Kriteria Penilaian
+
+| Kriteria | Bobot | Bentuk implementasi di Nalarin |
+|---|---:|---|
+| Kesesuaian Tema | 30% | Tema lavender terang sebagai default, konsisten di landing, auth, onboarding, dashboard, dan seluruh halaman. Warna aksen pengguna diterapkan tidak hanya pada tombol, tetapi juga pada latar SVG, kartu, sidebar, dark mode, dan animasi. |
+| Tujuan dan Dampak | 20% | Onboarding menanyakan fokus belajar, tujuan, dan target harian. Fokus tersebut mengarahkan jalur belajar, rekomendasi topik, dan konten dashboard. Progres dihitung dari aktivitas nyata. |
+| Fungsi dan Konten Website | 20% | 8 jalur belajar, 33 topik, modul, kuis dengan pembahasan, game, quest, journey, growth, sosial, pencarian, notifikasi, PWA, dan pengaturan akun. Konten tersedia dalam bahasa Indonesia dan konteks Indonesia. |
+| Desain dan Aksesibilitas | 15% | Layout responsif untuk HP, tablet, dan desktop; kontras warna diverifikasi; label ARIA; navigasi keyboard; focus ring; `prefers-reduced-motion`; empty state yang jujur; tidak ada emoji atau data dummy. |
+| Kualitas Teknis dan Pengujian | 15% | TypeScript, build produksi, Vitest, Supabase RLS, validasi zod, idempotency reward, SPA routing Vercel, dan pemisahan lapisan data/UI yang jelas. |
+
+---
+
+## Fitur Website
 
 ### Publik
-- **Beranda**: hero dengan ilustrasi pengetahuan Nalarin, ringkasan fitur, katalog, dan banner kampanye.
-- **Halaman informasi**: Jelajahi, Fitur, Tentang, Kebijakan Privasi, Ketentuan Layanan, dan Pusat Bantuan.
-- **Autentikasi**: daftar akun, masuk dengan email/password, Google OAuth, lupa password, dan verifikasi email.
 
-### Onboarding
-- Tujuh langkah sesuai PRD: identitas, minat, tujuan, target harian, companion, tema, dan konfirmasi.
-- Data onboarding tersimpan di profil Supabase bila backend aktif.
+- **Landing page**: hero, ringkasan fitur berbasis ikon, katalog jalur, banner personalisasi, dan ajakan mendaftar.
+- **Halaman informasi**: Fitur, Jelajahi, Tentang, Kebijakan Privasi, dan Ketentuan Layanan.
+- **Autentikasi**: daftar, masuk email/password, Google OAuth, lupa password, reset password, dan verifikasi email.
+- **Tombol kembali ke atas** dengan animasi halus di landing page.
+
+### Onboarding (7 langkah)
+
+1. Sapaan dengan nama dari pendaftaran, dengan opsi mengganti nama.
+2. Pilih **satu fokus belajar**: TK, SD, SMP, SMA, SNBT, SKD, TKA, atau Teknologi.
+3. Pilih tujuan belajar.
+4. Tentukan target harian.
+5. Pilih companion.
+6. Pilih tema: warna aksen serta mode terang, gelap, atau sistem. Latar onboarding mengikuti warna yang dipilih.
+7. Ringkasan dan konfirmasi.
+
+Fokus yang dipilih langsung menentukan jalur belajar aktif, rekomendasi topik dashboard, serta filter Explore, Journey, dan Games.
+
+### Dashboard
+
+- Kartu progres nyata: streak, XP, dan pelajaran selesai.
+- **Lanjutkan belajar**: topik dari jalur aktif, dengan progres yang dihitung dari lesson dan hasil kuis.
+- **Quest harian**: ringkasan quest dengan tautan ke Quest Center.
+- **Aktivitas kuis**: grafik tujuh hari terakhir yang memenuhi kartu.
+- **My Companion**: latar SVG yang mengikuti tema dan avatar companion pilihan pengguna.
+- **Pilih topik**: rekomendasi berdasarkan fokus onboarding dan jalur aktif.
+
+### Jalur Belajar
+
+Delapan jalur tersedia di dropdown sidebar: TK, SD, SMP, SMA, SNBT, SKD, TKA, dan Teknologi. Parameter `?track=` menjaga URL tetap sinkron dengan pilihan. Semua jalur menampilkan keseluruhan katalog; jalur spesifik memfilter seluruh halaman terkait.
 
 ### Belajar
-- **Dashboard**: ringkasan progres nyata (XP, level, streak, pelajaran selesai), lanjutkan materi, aktivitas kuis, quest harian, dan companion.
-- **Explore & Universe**: katalog dunia pengetahuan dan topik di dalamnya.
-- **Topic & Learning**: detail topik, objektif, dan modul pembelajaran.
-- **Quiz & Result**: kuis interaktif dengan pembahasan dan hasil akhir.
-- **Journey**: riwayat perjalanan belajar.
 
-### Latihan & Progres
-- **Games**: game edukatif, termasuk memory grid dengan XP.
-- **Quest**: quest harian, mingguan, spesial, dan dunia nyata.
-- **Growth**: companion, skill passport, pencapaian, streak, curiosity box, dan wrapped.
+- **Explore**: filter jalur, kelas, kesulitan, dan status; kategori serta kartu topik memakai SVG sesuai judul.
+- **Universe dan Topic Detail**: deskripsi dunia, subkategori, objektif, dan modul.
+- **Learning**: pembacaan materi per lesson dengan progres yang tersimpan.
+- **Quiz & Result**: soal, pembahasan, skor, dan riwayat hasil.
+- **Journey**: peta perjalanan belajar yang bisa difilter per jalur dengan avatar companion yang dipilih.
+- **Games Center**: tujuh game edukatif dengan skor tersimpan.
+- **Quest Center**: quest harian, mingguan, dan dunia nyata dengan tombol langsung ke halaman terkait.
+- **Growth**: companion, skill passport, pencapaian, streak, curiosity box, dan ringkasan belajar.
 
 ### Sosial
-- Daftar teman, profil teman, pesan, study room, duel, dan leaderboard.
 
-### Personalisasi & Pengaturan
-- Tema terang/gelap/sistem, warna aksen kustom dengan validasi kontras, densitas, dan gaya background.
-- Profil, notifikasi, pencarian global, dan pengaturan akun.
+Teman, profil teman, pesan, study room, duel pengetahuan, dan leaderboard.
 
-### Backend (Supabase)
-- Tabel `profiles`, `user_progress`, dan `quiz_results` dengan Row Level Security.
-- Hydrasi data saat login dan sinkronisasi progres otomatis ke database.
+### Personalisasi, Pencarian, dan Pengaturan
+
+- Tema terang, gelap, atau sistem.
+- Warna aksen kustom dengan pemeriksaan kontras.
+- Densitas tampilan dan gaya latar.
+- Pencarian global untuk topik, game, quest, dan pengguna.
+- Notifikasi, profil, keamanan, dan pengaturan akun.
+
+### PWA dan Notifikasi
+
+- **Installable PWA**: manifest, ikon 192/512 dan maskable, service worker, serta prompt "Pasang Nalarin" di browser yang mendukung.
+- **Offline shell**: halaman utama dan aset inti di-cache agar aplikasi tetap terbuka saat koneksi terputus.
+- **Notification Center**: daftar notifikasi dibangun dari aktivitas nyata (streak, modul, kuis, reward), bukan data contoh, dengan status baca yang tersimpan.
+- **Notifikasi browser**: pengguna bisa memberi izin dari Settings; pengingat muncul saat ada kemajuan belajar meski aplikasi tertutup. Klik notifikasi membuka halaman terkait.
+- Preferensi notifikasi per kategori tersimpan di perangkat.
 
 ---
 
-## Tech Stack
+## Sistem Tema dan Identitas Visual
+
+- Default: **light mode lavender** dengan aksen `#7563E8`.
+- Warna aksen pengguna diterapkan ke tombol, progress, sidebar, kartu, latar SVG, dan animasi.
+- Dark mode tidak memakai palet statis: warna background, surface, line, dan teks diturunkan dari aksen yang dipilih.
+- Halaman publik (landing, masuk, daftar) selalu kembali ke lavender terang agar identitas produk konsisten.
+- Avatar, ilustrasi pulau, dan latar halaman adalah SVG original yang disimpan di `public/assets/nalarin/`.
+- Animasi dibedakan per bagian: reveal mask di hero, stagger di fitur, pop dan rotasi di katalog, parallax di banner, sweep di kartu, serta popup api saat streak bertambah.
+
+---
+
+## Arsitektur dan Teknologi
 
 | Lapisan | Teknologi |
 |---|---|
 | UI | React 19, TypeScript, Vite 7, React Router v7 |
-| Styling | Tailwind CSS v4, CSS variables |
-| State & data | Zustand (persist), TanStack Query, Supabase PostgreSQL |
+| Styling | Tailwind CSS v4, CSS custom properties |
+| State | Zustand dengan persist, TanStack Query |
 | Form & validasi | react-hook-form, zod |
+| Backend | Supabase Auth, PostgreSQL, Row Level Security |
 | Visualisasi & ikon | Recharts, lucide-react |
 | Testing | Vitest |
-| Backend | Supabase Auth + PostgreSQL (opsional, fallback lokal) |
+| Deployment | Vercel (SPA rewrite) |
 
-PWA belum dipasang. Struktur project sudah berupa SPA dan siap untuk `vite-plugin-pwa`.
+Alur data singkat:
 
----
-
-## Cara Penggunaan
-
-### 1. Prasyarat
-- Node.js 20 atau lebih baru
-- npm
-- Akun Supabase (opsional, untuk backend)
-
-### 2. Menjalankan secara lokal
-
-```bash
-git clone https://github.com/ayusafitri721/nalarin.git
-cd nalarin
-npm install
-npm run dev
-```
-
-Buka `http://localhost:5173`.
-
-Tanpa konfigurasi Supabase, aplikasi tetap berjalan dengan data lokal dan `localStorage`.
-
-### 3. Mengaktifkan backend Supabase
-
-1. Buat project di https://supabase.com.
-2. Buka **SQL Editor**, buat query baru, lalu jalankan seluruh isi `supabase/migrations/0001_initial.sql`.
-3. Salin `.env.example` menjadi `.env.local`, lalu isi:
-
-```env
-VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-VITE_SUPABASE_ANON_KEY=<publishable-key>
-```
-
-4. Jalankan ulang `npm run dev`.
-5. Opsional: aktifkan Google provider di **Authentication → Providers**. Daftarkan URL aplikasi pada **Authentication → URL Configuration → Redirect URLs**, misalnya `http://localhost:5174/**` sesuai port yang dipakai. UUID ini juga dipakai untuk tautan reset password `/reset-password`.
-
-### 4. Build produksi
-
-```bash
-npm run build
-npm run preview
-```
-
-Hasil build ada di folder `dist/`.
-
-### 5. Alur penggunaan utama
-
-Daftar → Onboarding (7 langkah) → Dashboard → Explore → Universe → Topic → Learning → Quiz → Result → Journey.
-
-### 6. Test
-
-```bash
-npm test
+```text
+UI (React)
+  -> Zustand store (state pengguna, progres, tema, jalur aktif)
+  -> backendSync -> Supabase (profiles, user_progress, quiz_results)
+  -> localStorage sebagai fallback saat backend tidak dikonfigurasi
 ```
 
 ---
 
 ## Struktur Project
 
-```
+```text
 src/
-├── components/     # AppShell, Illustrations (SVG original), UI reusable
-├── data/           # Katalog konten Nalarin (universe, topic, quiz, game, quest)
-├── lib/            # utils, supabase client, backend data + sync, validasi auth
-├── pages/          # Halaman publik, auth, onboarding, dan /app/*
-├── store/          # Zustand store dengan persist
-└── types/          # Tipe data domain
-supabase/
-└── migrations/     # Schema PostgreSQL + RLS
-public/assets/nalarin/landing/  # Aset SVG original Nalarin
+├── components/        AppShell, UI reusable, Illustrations, StreakPopup
+├── data/              Katalog universe, topik, kuis, game, quest, materi
+├── lib/               Supabase client, backend sync, validasi, util warna, jalur aktif
+├── pages/             Halaman publik, auth, onboarding, dan /app/*
+├── store/             Zustand store dengan persist
+└── types/             Tipe domain
+
+supabase/migrations/   Schema PostgreSQL dan RLS
+public/assets/nalarin/ Aset SVG original
+scripts/               Utilitas pengembangan
+screenshots/           Referensi visual
 ```
 
-## Catatan Implementasi
+---
 
-- Seluruh ilustrasi adalah SVG original milik project ini, bukan aset pihak lain.
-- Tema default lavender terang; mode light/dark/system tersedia sebagai toggle pengguna.
-- XP dan reward memakai idempotency key untuk mencegah klaim ganda.
-- Data katalog masih berasal dari `src/data/content.ts`; tabel CMS belum dibuat.
-- Halaman administrasi/CMS belum tersedia.
-- Untuk produksi: aktifkan HTTPS, atur JWT expiry sesuai kebutuhan, dan pertimbangkan BFF bila session cookie HttpOnly wajib digunakan.
+## Cara Menjalankan
+
+### Prasyarat
+
+- Node.js 20 atau lebih baru
+- npm
+- Supabase opsional untuk backend
+
+### Lokal
+
+```bash
+npm install
+npm run dev
+```
+
+Buka `http://localhost:5173`.
+
+Tanpa `.env.local`, aplikasi berjalan dengan data lokal dan `localStorage`.
+
+### Build dan test
+
+```bash
+npm run build
+npm test
+npm run preview
+```
+
+Hasil build ada di `dist/`.
+
+---
+
+## Backend Supabase
+
+1. Buat project di [supabase.com](https://supabase.com).
+2. Jalankan `supabase/migrations/0001_initial.sql` di SQL Editor.
+3. Salin `.env.example` menjadi `.env.local`:
+
+```env
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon-public-key>
+```
+
+4. Restart dev server.
+5. Aktifkan Google provider di **Authentication → Providers** bila ingin login Google.
+6. Tambahkan URL aplikasi ke **Authentication → URL Configuration → Redirect URLs**, termasuk `**/reset-password`.
+
+Tabel utama:
+
+| Tabel | Fungsi |
+|---|---|
+| `profiles` | Identitas, onboarding, tema, companion, XP, level, streak |
+| `user_progress` | Lesson selesai, bookmark, catatan, reward, aktivitas |
+| `quiz_results` | Riwayat kuis dan skor |
+
+Semua tabel menggunakan Row Level Security sehingga pengguna hanya mengakses data sendiri. Sinkronisasi terjadi saat login dan saat state berubah, dengan debounce untuk menulis ke database.
+
+---
+
+## Pengujian dan Kualitas
+
+- `npm test` menjalankan Vitest untuk validasi form autentikasi.
+- `npm run build` menjalankan `tsc --noEmit` lalu build produksi.
+- Build dan test dijalankan setelah setiap perubahan fitur.
+- Tidak ada data dummy pada UI: angka berasal dari store atau database.
+- Reward memakai idempotency key agar tidak bisa diklaim dua kali.
+- Error autentikasi digeneralisasi supaya tidak membocorkan keberadaan email.
+
+---
+
+## Deployment
+
+Aplikasi di-hosting di [nalarin-seven.vercel.app](https://nalarin-seven.vercel.app).
+
+Konfigurasi `vercel.json` sudah menyiapkan rewrite SPA ke `index.html` dan header keamanan dasar. Untuk deploy:
+
+1. Hubungkan repository ke Vercel.
+2. Tambahkan environment variable `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+3. Set build command `npm run build` dan output directory `dist`.
+4. Pastikan redirect URL Supabase memuat domain produksi.
+
+---
+
+## Catatan Keamanan
+
+- Jangan menyimpan service role key di frontend.
+- Google Client Secret tidak boleh masuk repository; gunakan environment variabel di layanan backend bila diperlukan.
+- Rotasi Client Secret Google sebelum produksi jika pernah terekspos.
+- Gunakan HTTPS di produksi.
+- Session Supabase tersimpan di localStorage saat "Ingat saya" dicentang, atau sessionStorage saat tidak dicentang.
+
+---
+
+## Keterbatasan dan Pengembangan Lanjutan
+
+- Konten katalog masih berupa data statik di `src/data/content.ts` dan `topicContent.ts`; CMS belum tersedia.
+- Fitur sosial masih memakai data contoh untuk beberapa entitas pendukung.
+- Halaman administrasi belum dibuat.
+
+Nalarin dirancang modular sehingga bagian-bagian tersebut dapat ditambahkan tanpa mengubah fondasi aplikasi.

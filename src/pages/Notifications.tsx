@@ -1,18 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, Bell, CheckCheck, Info, MessageCircle, BookOpen } from 'lucide-react'
 import { EmptyState } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
-import type { NotificationItem } from '@/types'
-
-const items: NotificationItem[] = [
-  { id: 'n1', type: 'achievement', title: 'Achievement berhasil dibuka!', body: 'Kamu mendapat badge Consistency Master.', time: '5 menit lalu', read: false, href: '/app/achievements' },
-  { id: 'n2', type: 'learning', title: 'Quest harian menunggu', body: 'Selesaikan 1 lesson untuk mendapatkan 50 XP.', time: '1 jam lalu', read: false, href: '/app/quest' },
-  { id: 'n3', type: 'social', title: 'Luna mengajakmu belajar', body: 'Kamu diundang ke ruang belajar Logika.', time: '3 jam lalu', read: false, href: '/app/friends' },
-  { id: 'n4', type: 'learning', title: 'Materi baru tersedia', body: 'Topik “Berpikir Kreatif” sudah bisa dipelajari.', time: 'Kemarin', read: true, href: '/app/explore' },
-  { id: 'n5', type: 'system', title: 'Tema disimpan', body: 'Preferensi tampilanmu berlaku di semua perangkat.', time: '2 hari lalu', read: true, href: '/app/personalization' },
-]
+import { buildNotifications } from '@/lib/notifications'
 
 const tabs = [
   { id: 'all', label: 'Semua' },
@@ -29,6 +21,20 @@ export default function Notifications() {
   const readIds = useAppStore((s) => s.notificationsRead)
   const markRead = useAppStore((s) => s.markNotificationRead)
   const markAllRead = useAppStore((s) => s.markAllNotificationsRead)
+  const streak = useAppStore((s) => s.user?.streak ?? 0)
+  const activeDates = useAppStore((s) => s.activeDates)
+  const completedLessons = useAppStore((s) => s.completedLessons)
+  const quizResults = useAppStore((s) => s.quizResults)
+  const claimedRewards = useAppStore((s) => s.claimedRewards)
+
+  const items = useMemo(() => buildNotifications({
+    streak,
+    activeDates,
+    completedLessons,
+    quizResults,
+    claimedRewards,
+  }), [streak, activeDates, completedLessons, quizResults, claimedRewards])
+
   const visible = items.filter((n) => tab === 'all' || n.type === tab)
   const unread = items.filter((n) => !readIds.includes(n.id)).length
 
