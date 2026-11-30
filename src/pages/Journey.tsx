@@ -1,15 +1,22 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Check, Clock, Lock, Map, Trophy } from 'lucide-react'
-import { Mascot } from '@/components/Illustrations'
 import { ProgressBar } from '@/components/ui'
-import { topics } from '@/data/content'
-import { cn } from '@/lib/utils'
+import { companionAssets, topics } from '@/data/content'
+import { cn, hueFromHex } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 export default function Journey() {
   const completed = useAppStore((s) => s.completedLessons)
   const quizResults = useAppStore((s) => s.quizResults)
   const companion = useAppStore((s) => s.user?.companion ?? 'nori')
+  const accent = useAppStore((s) => s.theme.accent)
+  const [params] = useSearchParams()
+  const track = params.get('track')
+  const visibleTopics = track && track !== 'semua' ? topics.filter((topic) => topic.track === track) : topics
+
+  let backgroundHue = hueFromHex(accent) - 250
+  if (backgroundHue > 180) backgroundHue -= 360
+  if (backgroundHue < -180) backgroundHue += 360
 
   const progressOf = (topic: (typeof topics)[number]) => {
     const done = topic.lessons.filter((lesson) => completed.includes(lesson.id)).length
@@ -18,7 +25,7 @@ export default function Journey() {
     const quizValue = quiz ? Math.round((quiz.score / quiz.total) * 100) : 0
     return Math.round((lessonValue + quizValue) / 2)
   }
-  const doneCount = topics.filter((topic) => progressOf(topic) === 100).length
+  const doneCount = visibleTopics.filter((topic) => progressOf(topic) === 100).length
   const overall = Math.round((doneCount / topics.length) * 100)
   const currentId = topics.find((topic) => progressOf(topic) < 100)?.id
 
@@ -40,6 +47,7 @@ export default function Journey() {
           backgroundImage: "url('/assets/nalarin/journey-bg.svg')",
           backgroundRepeat: 'repeat',
           backgroundSize: '480px 480px',
+          filter: `hue-rotate(${backgroundHue}deg)`,
         }}
         aria-hidden="true"
       />
@@ -76,7 +84,7 @@ export default function Journey() {
           </svg>
 
           <div className="space-y-6 md:mx-auto md:max-w-3xl">
-            {topics.map((topic, i) => {
+            {visibleTopics.map((topic, i) => {
               const progress = progressOf(topic)
               const isDone = progress === 100
               const isCurrent = topic.id === currentId
@@ -92,12 +100,12 @@ export default function Journey() {
                       {isDone ? <Check size={22} /> : isCurrent ? <BookOpen size={22} /> : <Lock size={19} />}
                     </div>
                     {isCurrent && (
-                      <Mascot
-                        id={companion}
-                        size={62}
-                        mood="curious"
+                      <img
+                        src={companionAssets[companion]}
+                        alt=""
+                        aria-hidden="true"
                         className={cn(
-                          'pointer-events-none absolute top-1/2 hidden -translate-y-1/2 md:block',
+                          'pointer-events-none absolute top-1/2 hidden h-[62px] w-[62px] -translate-y-1/2 object-contain md:block',
                           i % 2 === 1 ? 'left-full ml-2' : 'right-full mr-2',
                         )}
                       />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, CheckCircle2, Clock, Compass, Gamepad2, HelpCircle, KeyRound, Languages, Puzzle, Rocket, RotateCcw, Target, Trophy } from 'lucide-react'
 import { EmptyState, ProgressBar } from '@/components/ui'
 import { games } from '@/data/content'
@@ -59,8 +59,17 @@ const questionBank: Record<string, GameQuestion[]> = {
   'memory-grid': [],
 }
 
+const trackCategory: Record<string, (typeof categories)[number]> = {
+  tk: 'Brain', sd: 'Brain', smp: 'Puzzle', sma: 'Fact',
+  snbt: 'Decision', skd: 'Fact', tka: 'Word', teknologi: 'Puzzle',
+}
+
 export function Games() {
-  const [category, setCategory] = useState<(typeof categories)[number]>('Semua')
+  const [params] = useSearchParams()
+  const track = params.get('track')
+  const [category, setCategory] = useState<(typeof categories)[number]>(() =>
+    track && trackCategory[track] ? trackCategory[track] : 'Semua',
+  )
   const gameScores = useAppStore((s) => s.gameScores)
   const visible = category === 'Semua' ? games : games.filter((g) => g.category === category)
 

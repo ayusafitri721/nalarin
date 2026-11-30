@@ -6,19 +6,19 @@ import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
 import { companionAssets, companions, quests, topics } from '@/data/content'
 import { useAppStore } from '@/store/useAppStore'
 import { hueFromHex } from '@/lib/utils'
+import { useActiveTrack } from '@/lib/activeTrack'
 
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
 const interestTopics: Record<string, string[]> = {
-  science: ['smp-8-ipa', 'sma-11-fisika', 'tka-biologi', 'tka-fisika', 'sd-3-alam'],
-  technology: ['internet-works', 'teknologi-ai', 'teknologi-keamanan'],
-  psychology: ['skd-tkp', 'snbt-pemahaman-bacaan'],
-  finance: ['tka-matematika', 'sd-6-pecahan'],
-  history: ['smp-9-ips', 'skd-twk'],
-  creativity: ['tk-warna-bentuk', 'tka-bahasa-indonesia'],
-  language: ['tka-bahasa-inggris', 'snbt-literasi-indonesia', 'sma-12-literasi'],
-  logic: ['snbt-penalaran-umum', 'smp-7-matematika', 'snbt-penalaran-matematika'],
-  general: ['snbt-pengetahuan-umum', 'sd-1-berhitung'],
+  tk: ['tk-warna-bentuk', 'tk-angka-huruf', 'tk-hewan-tumbuhan'],
+  sd: ['sd-1-berhitung', 'sd-2-membaca', 'sd-3-alam'],
+  smp: ['smp-7-matematika', 'smp-8-ipa', 'smp-9-ips'],
+  sma: ['sma-10-matematika', 'sma-11-fisika', 'sma-12-literasi'],
+  snbt: ['snbt-penalaran-umum', 'snbt-pengetahuan-umum', 'snbt-literasi-indonesia'],
+  skd: ['skd-twk', 'skd-tiu', 'skd-tkp'],
+  tka: ['tka-bahasa-indonesia', 'tka-matematika', 'tka-bahasa-inggris'],
+  teknologi: ['internet-works', 'teknologi-ai', 'teknologi-keamanan'],
 }
 
 function localDateKey(date: Date) {
@@ -40,14 +40,21 @@ export default function Dashboard() {
   const quizResults = useAppStore((s) => s.quizResults)
   const onboarding = useAppStore((s) => s.onboarding)
   const accent = useAppStore((s) => s.theme.accent)
+  const [activeTrack] = useActiveTrack()
+
+  const scopedTopics = activeTrack === 'semua' ? topics : topics.filter((topic) => topic.track === activeTrack)
 
   const recommendedTopics = useMemo(() => {
     const interests = onboarding?.interests ?? []
-    if (!interests.length) return []
+    const fallback = scopedTopics.slice(0, 3)
+    if (!interests.length) return fallback
     const slugs = interests.flatMap((id) => interestTopics[id] ?? [])
-    const picked = slugs.map((slug) => topics.find((topic) => topic.slug === slug)).filter((topic): topic is (typeof topics)[number] => Boolean(topic))
-    return Array.from(new Set(picked)).slice(0, 3)
-  }, [onboarding?.interests])
+    const picked = slugs
+      .map((slug) => scopedTopics.find((topic) => topic.slug === slug))
+      .filter((topic): topic is (typeof topics)[number] => Boolean(topic))
+    const unique = Array.from(new Set(picked))
+    return unique.length ? unique.slice(0, 3) : fallback
+  }, [onboarding?.interests, activeTrack])
   const companion = user?.companion ?? 'nori'
 
   let backgroundHue = hueFromHex(accent) - 250
@@ -57,17 +64,24 @@ export default function Dashboard() {
   const hour = new Date().getHours()
   const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam'
 
-  const topicStates = topics.map((topic) => {
+  const topicStates = scopedTopics.map((topic) => {
     const lessonIds = topic.lessons.map((lesson) => lesson.id)
     const done = lessonIds.filter((id) => completed.includes(id)).length
-    return { topic, done, total: lessonIds.length, percent: lessonIds.length ? Math.round((done / lessonIds.length) * 100) : 0 }
+    const lessonValue = lessonIds.length ? Math.round((done / lessonIds.length) * 100) : 0
+    const quiz = quizResults.find((result) => result.quizId === topic.quizId)
+    const quizValue = quiz ? Math.round((quiz.score / quiz.total) * 100) : 0
+    return { topic, done, total: lessonIds.length, percent: Math.round((lessonValue + quizValue) / 2) }
   })
   const recommendedIds = new Set(recommendedTopics.map((topic) => topic.id))
-  const active = topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done > 0 && t.done < t.total)
-    ?? topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done < t.total)
-    ?? topicStates.find((t) => t.done > 0 && t.done < t.total)
-    ?? topicStates.find((t) => t.done < t.total)
-    ?? topicStates[0]
+  const active = activeTrack === 'semua'
+    ? topicStates.find((t) => t.done > 0 && t.done < t.total)
+      ?? topicStates.find((t) => t.done < t.total)
+      ?? topicStates[0]
+    : topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done > 0 && t.done < t.total)
+      ?? topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done < t.total)
+      ?? topicStates.find((t) => t.done > 0 && t.done < t.total)
+      ?? topicStates.find((t) => t.done < t.total)
+      ?? topicStates[0]
 
   const activity = lastSevenDays().map((day) => ({
     day: day.label,
@@ -238,7 +252,7 @@ export default function Dashboard() {
           linkLabel="Jelajahi"
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          {(recommendedTopics.length ? recommendedTopics : topics.slice(1, 3)).map((topic) => (
+          {(recommendedTopics.length ? recommendedTopics : scopedTopics.slice(0, 3)).map((topic) => (
             <Link key={topic.id} to={`/app/topic/${topic.slug}`} className="card group flex items-center gap-3 transition-transform hover:-translate-y-0.5 hover:shadow-hover">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-accent" style={{ background: topic.soft }}><BookOpen size={20} /></span>
               <div className="min-w-0">

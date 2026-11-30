@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  Bell, BookOpen, Check, ChevronDown, CircleHelp, Compass, Flame, Gamepad2, Home,
+  Bell, Check, ChevronDown, CircleHelp, Compass, Flame, Gamepad2, Home,
   LogOut, Menu, PanelLeftClose, PanelLeftOpen, Route, ScrollText, Search, Settings,
   Sparkles, UserRound, Users, X, Zap,
 } from 'lucide-react'
 import { cn, formatNumber } from '@/lib/utils'
+import { useActiveTrack } from '@/lib/activeTrack'
 import { useAppStore } from '@/store/useAppStore'
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
-import { topics, universes } from '@/data/content'
-import type { LearningTrack } from '@/types'
+import { universes } from '@/data/content'
 
 type NavEntry = { to: string; label: string; icon: typeof Home; end?: boolean }
 
@@ -87,9 +87,7 @@ export function AppShell() {
     try { return localStorage.getItem('nalarin:sidebar-collapsed') === '1' } catch { return false }
   })
   const [query, setQuery] = useState('')
-  const [activeTrack, setActiveTrack] = useState<'semua' | LearningTrack>(() => {
-    try { return (localStorage.getItem('nalarin:active-track') as 'semua' | LearningTrack) || 'semua' } catch { return 'semua' }
-  })
+  const [activeTrack, setActiveTrack] = useActiveTrack()
   const [trackOpen, setTrackOpen] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)
   const [accountOpen, setAccountOpen] = useState(false)
@@ -103,10 +101,6 @@ export function AppShell() {
   useEffect(() => {
     try { localStorage.setItem('nalarin:sidebar-collapsed', collapsed ? '1' : '0') } catch { /* storage opsional */ }
   }, [collapsed])
-
-  useEffect(() => {
-    try { localStorage.setItem('nalarin:active-track', activeTrack) } catch { /* storage opsional */ }
-  }, [activeTrack])
 
   useEffect(() => {
     if (!trackOpen) return
@@ -166,19 +160,13 @@ export function AppShell() {
   }
 
   const currentUniverse = universes.find((u) => u.track === activeTrack)
-  const trackTopics = activeTrack === 'semua' ? [] : topics.filter((topic) => topic.track === activeTrack)
-  const hasGrades = trackTopics.some((topic) => topic.grade !== undefined)
-  const topicGroups = hasGrades
-    ? [...new Set(trackTopics.map((topic) => topic.grade).filter((grade): grade is number => grade !== undefined))]
-        .sort((a, b) => a - b)
-        .map((grade) => ({ label: `Kelas ${grade}`, items: trackTopics.filter((topic) => topic.grade === grade) }))
-    : [{ label: 'Topik', items: trackTopics }]
 
-  const topicNav = (topic: (typeof topics)[number]): NavEntry => ({
-    to: `/app/topic/${topic.slug}`,
-    label: topic.title,
-    icon: BookOpen,
-  })
+  const withTrack = (item: NavEntry): NavEntry => {
+    const scoped = ['/app/explore', '/app/journey', '/app/games', '/app/quest']
+    return activeTrack !== 'semua' && scoped.includes(item.to)
+      ? { ...item, to: `${item.to}?track=${activeTrack}` }
+      : item
+  }
 
   const renderSidebar = (compact: boolean, onClose?: () => void) => (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto px-3 py-5">
@@ -268,37 +256,17 @@ export function AppShell() {
 
       {compact ? (
         <nav className="flex flex-col gap-1" aria-label="Navigasi utama">
-          {(activeTrack === 'semua' ? mainNav : trackTopics.map(topicNav)).map((item) => (
-            <NavItem key={item.to} item={item} onClick={onClose} compact />
-          ))}
+          {mainNav.map((item) => <NavItem key={item.to} item={withTrack(item)} onClick={onClose} compact />)}
         </nav>
       ) : (
         <>
           <SectionToggle label="Menu utama" open={menuOpen} onToggle={() => setMenuOpen((v) => !v)} />
           {menuOpen && (
-            activeTrack === 'semua' ? (
+            <>
               <nav className="flex flex-col gap-1" aria-label="Navigasi utama">
-                {mainNav.map((item) => <NavItem key={item.to} item={item} onClick={onClose} />)}
+                {mainNav.map((item) => <NavItem key={item.to} item={withTrack(item)} onClick={onClose} />)}
               </nav>
-            ) : (
-              <div className="space-y-4">
-                <Link
-                  to={`/app/universe/${currentUniverse?.slug ?? activeTrack}`}
-                  onClick={onClose}
-                  className="flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2.5 text-xs font-extrabold text-accent"
-                >
-                  {currentUniverse?.title ?? activeTrack}
-                </Link>
-                {topicGroups.map((group) => (
-                  <div key={group.label}>
-                    <SectionLabel>{group.label}</SectionLabel>
-                    <nav className="flex flex-col gap-1" aria-label={`Topik ${group.label}`}>
-                      {group.items.map((topic) => <NavItem key={topic.id} item={topicNav(topic)} onClick={onClose} />)}
-                    </nav>
-                  </div>
-                ))}
-              </div>
-            )
+            </>
           )}
         </>
       )}

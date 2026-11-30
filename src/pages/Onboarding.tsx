@@ -6,19 +6,19 @@ import {
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets, companions, interestTrack } from '@/data/content'
 import { defaultTheme, useAppStore } from '@/store/useAppStore'
-import { cn } from '@/lib/utils'
+import { cn, hueFromHex } from '@/lib/utils'
+import { writeActiveTrack } from '@/lib/activeTrack'
 import type { ThemeState } from '@/types'
 
 const interests = [
-  { id: 'science', label: 'Science', image: 'topic-science', color: '#5C8DF6' },
-  { id: 'technology', label: 'Teknologi', image: 'topic-digital', color: '#7C6CF0' },
-  { id: 'psychology', label: 'Psikologi', image: 'topic-mind', color: '#E58AB6' },
-  { id: 'finance', label: 'Finansial', image: 'topic-digital', color: '#4FB992' },
-  { id: 'history', label: 'Sejarah', image: 'topic-history', color: '#D9A25B' },
-  { id: 'creativity', label: 'Kreativitas', image: 'topic-creative', color: '#E5806C' },
-  { id: 'language', label: 'Bahasa', image: 'topic-creative', color: '#59A6C9' },
-  { id: 'logic', label: 'Logika', image: 'topic-mind', color: '#8E82E8' },
-  { id: 'general', label: 'Pengetahuan Umum', image: 'topic-history', color: '#8C8AA0' },
+  { id: 'tk', label: 'TK', image: 'topic-creative', color: '#E58AB6' },
+  { id: 'sd', label: 'SD', image: 'topic-science', color: '#4FB992' },
+  { id: 'smp', label: 'SMP', image: 'topic-science', color: '#5C8DF6' },
+  { id: 'sma', label: 'SMA', image: 'topic-mind', color: '#7C6CF0' },
+  { id: 'snbt', label: 'SNBT', image: 'topic-mind', color: '#3F7FD6' },
+  { id: 'skd', label: 'SKD', image: 'topic-history', color: '#3FA380' },
+  { id: 'tka', label: 'TKA', image: 'topic-digital', color: '#D9A25B' },
+  { id: 'teknologi', label: 'Teknologi', image: 'topic-digital', color: '#59A6C9' },
 ]
 
 const goals = [
@@ -64,7 +64,7 @@ export default function Onboarding() {
 
   const applyTrackFromInterests = () => {
     const track = selectedInterests.map((id) => interestTrack[id]).find(Boolean) ?? 'semua'
-    try { localStorage.setItem('nalarin:active-track', track) } catch { /* storage opsional */ }
+    writeActiveTrack(track)
   }
 
   const next = () => {
@@ -95,6 +95,10 @@ export default function Onboarding() {
     step === 3 ? selectedGoals.length > 0 :
     true
 
+  let backgroundHue = hueFromHex(accent.accent) - 250
+  if (backgroundHue > 180) backgroundHue -= 360
+  if (backgroundHue < -180) backgroundHue += 360
+
   const applyPreview = (nextTheme: ThemeState) => {
     setAccentLocal(nextTheme)
     setAccent(nextTheme.accent)
@@ -102,14 +106,18 @@ export default function Onboarding() {
   }
 
   return (
-    <div
-      className="min-h-screen bg-bg bg-cover bg-center"
-      style={{
-        backgroundImage: "url('/assets/nalarin/onboarding-bg.svg')",
-        backgroundAttachment: 'fixed',
-      }}
-    >
-      <header className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4">
+    <div className="min-h-screen bg-bg">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-cover bg-center"
+        style={{
+          backgroundImage: "url('/assets/nalarin/onboarding-bg.svg')",
+          backgroundAttachment: 'fixed',
+          filter: `hue-rotate(${backgroundHue}deg)`,
+        }}
+      />
+      <div className="relative z-10">
+        <header className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4">
         <Logo />
         <button onClick={skip} className="text-sm font-bold text-muted hover:text-accent">Lewati</button>
       </header>
@@ -157,13 +165,13 @@ export default function Onboarding() {
 
             {step === 2 && (
               <div className="relative">
-                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Apa yang kamu sukai?</h1>
-                <p className="mt-2 text-sm text-muted">Pilih minat favoritmu (bisa lebih dari satu).</p>
+                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Mau fokus belajar ke mana?</h1>
+                <p className="mt-2 text-sm text-muted">Pilih satu jalur yang ingin kamu tekuni dulu.</p>
                 <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {interests.map((it) => {
                     const active = selectedInterests.includes(it.id)
                     return (
-                      <button key={it.id} onClick={() => toggle(selectedInterests, setSelectedInterests, it.id)} className={cn('relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all', active ? 'border-accent bg-accent-soft shadow-card' : 'border-line bg-surface hover:border-accent/50')} aria-pressed={active}>
+                      <button key={it.id} onClick={() => setSelectedInterests([it.id])} className={cn('relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all', active ? 'border-accent bg-accent-soft shadow-card' : 'border-line bg-surface hover:border-accent/50')} aria-pressed={active}>
                         {active && <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-accent text-white"><Check size={12} /></span>}
                         <span className="grid h-12 w-14 place-items-center rounded-xl" style={{ background: `${it.color}22` }}>
                           <img src={`/assets/nalarin/landing/${it.image}.svg`} alt="" aria-hidden="true" className="h-11 w-12 object-contain" />
@@ -235,8 +243,8 @@ export default function Onboarding() {
 
             {step === 6 && (
               <div className="relative">
-                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Pilih warna favoritmu!</h1>
-                <p className="mt-2 text-sm text-muted">Tampilan ini akan diterapkan ke seluruh Nalarin.</p>
+                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Pilih tema belajarmu</h1>
+                <p className="mt-2 text-sm text-muted">Tema ini dipakai ke seluruh Nalarin, termasuk latar halaman ini.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   {accentPresets.map((p) => (
                     <button key={p.name} onClick={() => applyPreview({ ...accent, accent: p.value })} className={cn('grid h-9 w-9 place-items-center rounded-full border-2 transition-transform hover:scale-110', accent.accent === p.value ? 'border-ink' : 'border-transparent')} style={{ background: p.value }} aria-label={`Tema ${p.name}`} aria-pressed={accent.accent === p.value}>
@@ -292,6 +300,7 @@ export default function Onboarding() {
           </div>
         </div>
       </main>
+      </div>
     </div>
   )
 }

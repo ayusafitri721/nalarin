@@ -1,26 +1,54 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Clock, Compass, Filter, Search, SlidersHorizontal } from 'lucide-react'
-import { UniverseArt } from '@/components/Illustrations'
 import { EmptyState, ProgressBar, SectionHeader } from '@/components/ui'
 import { topics, universes } from '@/data/content'
 import { cn, hueFromHex } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
+import { useActiveTrack } from '@/lib/activeTrack'
 
 type TrackFilter = 'Semua' | (typeof universes)[number]['track']
+
+const categoryArt: Record<string, string> = {
+  TK: 'topic-creative',
+  SD: 'topic-science',
+  SMP: 'topic-science',
+  SMA: 'topic-mind',
+  SNBT: 'topic-history',
+  SKD: 'topic-history',
+  TKA: 'topic-digital',
+  Teknologi: 'topic-digital',
+}
+
+function topicArt(title: string): string {
+  if (/warna|bentuk|kreativ|literasi|bahasa|membaca|seni|penulisan/i.test(title)) return 'topic-creative'
+  if (/fisika|biologi|alam|ipa|sains|science|hewan|tumbuhan|lingkungan/i.test(title)) return 'topic-science'
+  if (/matematika|angka|berhitung|operasi|pecahan|kuantitatif|logika|penalaran/i.test(title)) return 'topic-digital'
+  if (/sejarah|ips|wawasan|geografi|ekonomi|kebangsaan/i.test(title)) return 'topic-history'
+  return 'topic-mind'
+}
 
 export default function Explore() {
   const [query, setQuery] = useState('')
   const [difficulty, setDifficulty] = useState('Semua')
   const [status, setStatus] = useState('Semua')
-  const [track, setTrack] = useState<TrackFilter>(() => {
-    try {
-      const saved = localStorage.getItem('nalarin:active-track')
-      return saved && universes.some((universe) => universe.track === saved) ? (saved as TrackFilter) : 'Semua'
-    } catch {
-      return 'Semua'
-    }
-  })
+  const [activeTrack, setActiveTrack] = useActiveTrack()
+  const [params] = useSearchParams()
+  const [track, setTrackState] = useState<TrackFilter>(activeTrack === 'semua' ? 'Semua' : activeTrack)
+
+  useEffect(() => {
+    setTrackState(activeTrack === 'semua' ? 'Semua' : activeTrack)
+  }, [activeTrack])
+
+  useEffect(() => {
+    const value = params.get('track')
+    if (value && universes.some((universe) => universe.track === value)) setTrackState(value as TrackFilter)
+  }, [params])
+
+  const setTrack = (value: TrackFilter) => {
+    setTrackState(value)
+    setActiveTrack(value === 'Semua' ? 'semua' : value)
+  }
   const [grade, setGrade] = useState('Semua')
   const [showFilters, setShowFilters] = useState(false)
   const completed = useAppStore((s) => s.completedLessons)
@@ -137,8 +165,10 @@ export default function Explore() {
         <SectionHeader title="Kategori Populer" subtitle="Pilih dunia yang ingin kamu jelajahi." />
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           {universes.map((u) => (
-            <Link key={u.id} to={`/app/universe/${u.slug}`} className="card group flex flex-col items-center gap-2 !p-3 text-center transition-transform hover:-translate-y-1 hover:shadow-hover">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl" style={{ background: u.soft, color: u.accent }}><Compass size={22} /></span>
+            <Link key={u.id} to={`/app/explore?track=${u.track}`} className="card group flex flex-col items-center gap-2 !p-3 text-center transition-transform hover:-translate-y-1 hover:shadow-hover">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl" style={{ background: u.soft }}>
+                <img src={`/assets/nalarin/landing/${categoryArt[u.title]}.svg`} alt="" aria-hidden="true" className="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110" />
+              </span>
               <span className="text-[11px] font-bold leading-tight">{u.title}</span>
             </Link>
           ))}
@@ -154,7 +184,7 @@ export default function Explore() {
             {filtered.map((t) => (
               <Link key={t.id} to={`/app/topic/${t.slug}`} className="card group overflow-hidden !p-0 transition-all hover:-translate-y-1 hover:shadow-hover">
                 <div className="relative h-28 overflow-hidden" style={{ background: t.soft }}>
-                  <UniverseArt art={t.art} accent={t.accent} soft={t.soft} label={t.title} />
+                  <img src={`/assets/nalarin/landing/${topicArt(t.title)}.svg`} alt="" aria-hidden="true" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110" />
                   <span className="absolute left-3 top-3 rounded-full bg-surface/85 px-2.5 py-1 text-[10px] font-bold text-ink">{t.grade ? `Kelas ${t.grade}` : universes.find((u) => u.track === t.track)?.title ?? t.difficulty}</span>
                 </div>
                 <div className="p-4">

@@ -10,15 +10,14 @@ export interface ThemeState {
 }
 
 export interface Interests {
-  science: boolean
-  technology: boolean
-  psychology: boolean
-  finance: boolean
-  history: boolean
-  creativity: boolean
-  language: boolean
-  logic: boolean
-  general: boolean
+  tk: boolean
+  sd: boolean
+  smp: boolean
+  sma: boolean
+  snbt: boolean
+  skd: boolean
+  tka: boolean
+  teknologi: boolean
 }
 
 export interface OnboardingData {

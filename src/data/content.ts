@@ -277,15 +277,14 @@ const topicSeeds: TopicSeed[] = [
 ]
 
 export const interestTrack: Record<string, LearningTrack> = {
-  science: 'sma',
-  technology: 'teknologi',
-  psychology: 'skd',
-  finance: 'tka',
-  history: 'skd',
-  creativity: 'tk',
-  language: 'snbt',
-  logic: 'snbt',
-  general: 'sd',
+  tk: 'tk',
+  sd: 'sd',
+  smp: 'smp',
+  sma: 'sma',
+  snbt: 'snbt',
+  skd: 'skd',
+  tka: 'tka',
+  teknologi: 'teknologi',
 }
 
 export const topics: Topic[] = topicSeeds.map((seed, index) => ({
