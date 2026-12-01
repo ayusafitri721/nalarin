@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, ArrowUp, Award, Bell, BookOpen, Bookmark, CalendarDays, Compass, Download,
-  Facebook, Flame, Gamepad2, Instagram, Lightbulb, ListChecks, Menu, MessageCircle, Palette,
+  Flame, Gamepad2, Github, Lightbulb, ListChecks, Menu, MessageCircle, Palette,
   Route, ScrollText, Search, ShieldCheck, Smartphone, Sparkles, Swords, Target, Timer, Trophy,
-  Twitter, Users, X,
+  Users, X,
 } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
 import { games, quests, universes as universeCatalog } from '@/data/content'
@@ -358,20 +358,22 @@ export default function Landing() {
             src={asset('hero-banner', 'svg')}
             alt="Knowledge Universe: pulau apung dengan kastil, awan, planet, mascot astronaut, dan ponsel Nalarin"
             data-parallax="0.12"
-            className="block aspect-[9/4] h-[600px] w-full object-cover object-[72%_center] md:h-auto md:object-fill"
+            className="block aspect-[9/4] h-[520px] w-full object-cover object-[96%_center] md:h-auto md:object-fill"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#F6F2FF]/95 via-[#F6F2FF]/75 to-[#F6F2FF]/10 md:bg-none" aria-hidden="true" />
-          <div className="absolute inset-0 flex items-center px-6 md:px-12 lg:px-20">
-            <div className="min-w-0 max-w-md">
-              <h1 data-anim className="anim anim-hero-title font-display text-[30px] font-extrabold leading-[1.06] tracking-tight text-[#25233A] sm:text-[40px] md:text-[48px]">
-                Your Curiosity<br />Deserves a<br /><span className="text-accent">Universe.</span>
-              </h1>
-              <p data-anim className="anim anim-hero-copy mt-4 max-w-md text-[13px] leading-relaxed text-[#5B5875]">
-                Explore knowledge, discover new skills, and grow together through a learning experience designed around you.
-              </p>
-              <div data-anim className="anim anim-hero-cta mt-6 flex flex-wrap gap-3">
-                <Link to="/daftar" className="btn btn-primary group min-h-11 !px-5 !py-2.5 !text-xs">Mulai Perjalanan <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></Link>
-                <Link to="/fitur" className="btn btn-outline min-h-11 !px-5 !py-2.5 !text-xs">Jelajahi Nalarin</Link>
+          <div className="absolute inset-0 flex items-center">
+            <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6">
+              <div className="min-w-0 max-w-md md:max-w-[560px] lg:max-w-[640px]">
+                <h1 data-anim className="anim anim-hero-title font-display text-[30px] font-extrabold leading-[1.06] tracking-tight text-[#25233A] sm:text-[40px] md:text-[clamp(48px,3.6vw,72px)]">
+                  Your Curiosity<br />Deserves a<br /><span className="text-accent">Universe.</span>
+                </h1>
+                <p data-anim className="anim anim-hero-copy mt-4 max-w-md text-[13px] leading-relaxed text-[#5B5875] md:text-[clamp(13px,0.95vw,16px)]">
+                  Explore knowledge, discover new skills, and grow together through a learning experience designed around you.
+                </p>
+                <div data-anim className="anim anim-hero-cta mt-6 flex flex-wrap gap-3">
+                  <Link to="/daftar" className="btn btn-primary group min-h-11 !px-5 !py-2.5 !text-xs">Mulai Perjalanan <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></Link>
+                  <Link to="/fitur" className="btn btn-outline min-h-11 !px-5 !py-2.5 !text-xs">Jelajahi Nalarin</Link>
+                </div>
               </div>
             </div>
           </div>
@@ -445,7 +447,8 @@ export default function Landing() {
 
         <section className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-10">
           <div data-anim className="anim anim-slide-right relative h-[300px] overflow-hidden rounded-card border border-line md:h-[330px] lg:h-auto lg:aspect-[4/1]">
-            <img data-parallax="0.08" src={asset('banner-learning-space', 'svg')} alt="Companion Nalarin dan ponsel yang menampilkan aplikasi Nalarin" className="absolute inset-0 h-full w-full object-cover object-[28%_center] md:object-center" />
+            <img data-parallax="0.08" src={asset('banner-learning-space', 'svg')} alt="Companion Nalarin dan ponsel yang menampilkan aplikasi Nalarin" className="absolute inset-0 h-full w-full object-cover object-[95%_center] md:object-center" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F1ECFF]/95 via-[#F1ECFF]/75 to-[#F1ECFF]/20 md:hidden" aria-hidden="true" />
             <div className="relative z-10 flex h-full max-w-md flex-col justify-center px-6 py-8 md:px-12">
               <h2 className="font-display text-[22px] font-extrabold leading-snug text-[#25233A] md:text-[28px]">Make Your Learning Space Yours.</h2>
               <p className="mt-3 text-xs leading-relaxed text-[#5B5875] md:text-sm">
@@ -470,8 +473,8 @@ export default function Landing() {
             </div>
           </div>
           <div data-anim className="anim anim-cta-title relative h-[330px] overflow-hidden rounded-card md:h-[370px] lg:h-auto lg:aspect-[4/1]">
-            <img data-parallax="0.08" src={asset('cta-banner', 'svg')} alt="Pulau pengetahuan mengambang dengan gerbang cahaya di latar ungu" className="absolute inset-0 h-full w-full object-cover object-[28%_center] md:object-center" />
-            <div className="absolute inset-0 bg-[#7563E8]/20 md:hidden" aria-hidden="true" />
+            <img data-parallax="0.08" src={asset('cta-banner', 'svg')} alt="Pulau pengetahuan mengambang dengan gerbang cahaya di latar ungu" className="absolute inset-0 h-full w-full object-cover object-[81%_center] md:object-center" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#5B45C8]/90 via-[#7563E8]/60 to-[#7563E8]/25 md:hidden" aria-hidden="true" />
             <div className="relative z-10 flex h-full max-w-lg flex-col justify-center px-6 py-10 md:px-12">
               <h2 className="font-display text-[24px] font-extrabold leading-tight text-white md:text-[34px]">
                 Every Great Discovery<br />Starts with Curiosity.
@@ -536,16 +539,13 @@ export default function Landing() {
             <Logo />
             <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted">Learn Beyond Limits. Jelajahi pengetahuan, belajar sambil bermain, dan bertumbuh bersama Nalarin.</p>
             <div className="mt-4 flex gap-2">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="Instagram"><Instagram size={15} /></a>
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="Facebook"><Facebook size={15} /></a>
-              <a href="https://x.com" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="X"><Twitter size={15} /></a>
+              <a href="https://github.com/ayusafitri721/nalarin" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="GitHub Nalarin"><Github size={15} /></a>
             </div>
           </div>
           <div>
             <p className="font-display text-xs font-extrabold">Navigasi</p>
             <div className="mt-3 flex flex-col gap-2 text-xs text-muted">
               {navLinks.map((l) => <a key={l.href} className="hover:text-accent" href={l.href}>{l.label}</a>)}
-              <a className="hover:text-accent" href="#tentang">Tentang Kami</a>
             </div>
           </div>
           <div>

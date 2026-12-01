@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Zap } from 'lucide-react'
 import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
 import { companionAssets, companions, quests } from '@/data/content'
@@ -108,6 +108,13 @@ export default function Dashboard() {
   }, [quizResults])
   const hasScores = scoreBuckets.some((bucket) => bucket.value > 0)
   const scoreChartData = scoreBuckets.filter((bucket) => bucket.value > 0)
+
+  const weekTotal = activity.reduce((sum, day) => sum + day.quizzes, 0)
+  const activeDays = activity.filter((day) => day.quizzes > 0).length
+  const avgPerDay = (weekTotal / 7).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+  const avgScore = quizResults.length
+    ? Math.round(quizResults.reduce((sum, result) => sum + (result.total ? (result.score / result.total) * 100 : 0), 0) / quizResults.length)
+    : 0
 
   const dailyQuest = quests.find((quest) => quest.id === 'qd1')
   const questDone = Math.min(completed.length, dailyQuest?.target ?? 1)
@@ -244,25 +251,43 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="mt-3 grid flex-1 gap-3 sm:grid-cols-2">
-                <div className="min-w-0 rounded-2xl border border-line p-3">
-                  <p className="text-[11px] font-extrabold text-muted">Kuis per hari</p>
-                  <div className="mt-2 h-36">
+                <div className="flex min-w-0 flex-col rounded-2xl border border-line p-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-[11px] font-extrabold text-muted">Kuis per hari</p>
+                    <p className="text-[11px] font-extrabold text-accent">{weekTotal} kuis</p>
+                  </div>
+                  <div className="mt-3 min-h-44 flex-1">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={activity} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
-                        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--muted)' }} />
+                      <BarChart data={activity} margin={{ top: 20, right: 8, left: -24, bottom: 0 }}>
+                        <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="4 6" />
+                        <XAxis dataKey="day" axisLine={false} tickLine={false} interval={0} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
+                        <YAxis allowDecimals={false} axisLine={false} tickLine={false} width={44} tick={{ fontSize: 10, fill: 'var(--muted)' }} domain={[0, (dataMax: number) => Math.max(1, dataMax)]} />
                         <Tooltip cursor={{ fill: 'var(--accent-soft)' }} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, fontSize: 12 }} />
-                        <Bar dataKey="quizzes" fill="var(--accent)" radius={[8, 8, 4, 4]} maxBarSize={20} />
+                        <Bar
+                          dataKey="quizzes"
+                          name="Kuis"
+                          fill="var(--accent)"
+                          radius={[8, 8, 4, 4]}
+                          maxBarSize={36}
+                          label={{ position: 'top', fontSize: 11, fontWeight: 700, fill: 'var(--muted)', formatter: (value) => (Number(value) > 0 ? value : '') }}
+                        />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
+                  <p className="mt-3 border-t border-line pt-2.5 text-[11px] font-bold text-muted">
+                    Rata-rata {avgPerDay} kuis per hari · {activeDays} hari aktif
+                  </p>
                 </div>
 
-                <div className="min-w-0 rounded-2xl border border-line p-3">
-                  <p className="text-[11px] font-extrabold text-muted">Distribusi skor</p>
-                  <div className="relative mt-1 h-36">
+                <div className="flex min-w-0 flex-col rounded-2xl border border-line p-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-[11px] font-extrabold text-muted">Distribusi skor</p>
+                    <p className="text-[11px] font-extrabold text-accent">Rata-rata {avgScore}%</p>
+                  </div>
+                  <div className="relative mt-3 flex min-h-44 flex-1 items-center justify-center">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={scoreChartData} dataKey="value" innerRadius={34} outerRadius={54} paddingAngle={3} stroke="none">
+                        <Pie data={scoreChartData} dataKey="value" innerRadius="36%" outerRadius="78%" paddingAngle={4} stroke="none">
                           {scoreChartData.map((bucket) => <Cell key={bucket.label} fill={bucket.color} />)}
                         </Pie>
                         <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, fontSize: 12 }} />
@@ -270,16 +295,21 @@ export default function Dashboard() {
                     </ResponsiveContainer>
                     <div className="pointer-events-none absolute inset-0 grid place-items-center">
                       <div className="text-center">
-                        <p className="font-display text-lg font-extrabold leading-none">{quizResults.length}</p>
-                        <p className="text-[9px] text-muted">kuis</p>
+                        <p className="font-display text-2xl font-extrabold leading-none">{quizResults.length}</p>
+                        <p className="mt-1 text-[10px] text-muted">kuis selesai</p>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1">
+                  <div className="mt-3 space-y-1.5 border-t border-line pt-2.5">
                     {scoreBuckets.map((bucket) => (
-                      <span key={bucket.label} className="inline-flex items-center gap-1 text-[10px] text-muted">
-                        <span className="h-2 w-2 rounded-full" style={{ background: bucket.color }} /> {bucket.label} {bucket.value}
-                      </span>
+                      <div key={bucket.label} className="flex items-center gap-2 text-[11px]">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: bucket.color }} />
+                        <span className="font-semibold text-muted">{bucket.label}</span>
+                        <span className="ml-auto font-extrabold">{bucket.value}</span>
+                        <span className="w-10 text-right font-bold text-muted">
+                          {quizResults.length ? Math.round((bucket.value / quizResults.length) * 100) : 0}%
+                        </span>
+                      </div>
                     ))}
                   </div>
                 </div>
