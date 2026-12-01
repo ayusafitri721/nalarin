@@ -13,12 +13,14 @@ import {
   registerSchema,
   forgotSchema,
   resetSchema,
+  resolveLoginEmail,
   type LoginForm,
   type RegisterForm,
   type ForgotForm,
   type ResetForm,
 } from '@/lib/authValidation'
 import { mapGoogleError, mapLoginError, mapSignupError } from '@/lib/authErrors'
+import { hydrateAfterSignIn } from '@/lib/backendSync'
 
 function AuthLayout({ title, subtitle, tabs, children }: { title: string; subtitle: string; tabs: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -102,22 +104,30 @@ export function Login() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
 
   const onSubmit = async (data: LoginForm) => {
-    if (isAdmin(data.email)) {
+    const loginEmail = resolveLoginEmail(data.email, useAppStore.getState().usernameEmails)
+    if (!loginEmail) {
+      const message = 'Username ini belum terhubung di perangkat ini. Masuk dengan email satu kali untuk menghubungkannya.'
+      setGoogleError(message)
+      showToast(message, 'error')
+      return
+    }
+    if (isAdmin(loginEmail)) {
       const message = 'Email admin hanya bisa dipakai di area admin.'
       setGoogleError(message)
       showToast(message, 'error')
       return
     }
-    if (isSupabaseConfigured && supabase && data.email.includes('@')) {
-      const { error } = await supabase.auth.signInWithPassword({ email: data.email, password: data.password })
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password: data.password })
       if (error) {
         const message = mapLoginError(error.message)
         setGoogleError(message)
         showToast(message, 'error')
         return
       }
+      await hydrateAfterSignIn()
     }
-    signIn(data.email)
+    signIn(loginEmail)
     const { user, onboarding } = useAppStore.getState()
     navigate(user && onboarding ? '/app' : '/onboarding')
   }
@@ -177,6 +187,8 @@ const REGISTER_DRAFT_KEY = 'nalarin-register-draft'
 export function Register() {
   const navigate = useNavigate()
   const signIn = useAppStore((s) => s.signIn)
+  const updateProfile = useAppStore((s) => s.updateProfile)
+  const rememberUsername = useAppStore((s) => s.rememberUsername)
   const showToast = useAppStore((s) => s.showToast)
   const [googleError, setGoogleError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -236,6 +248,8 @@ export function Register() {
     // menahan user sampai 7 langkah onboarding benar-benar selesai.
     try { sessionStorage.removeItem(REGISTER_DRAFT_KEY) } catch { /* opsional */ }
     signIn(data.email)
+    updateProfile({ name: data.name, username: data.username })
+    rememberUsername(data.username, data.email)
     navigate('/onboarding', { state: { name: data.name } })
   }
 

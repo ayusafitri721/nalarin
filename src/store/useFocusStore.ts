@@ -15,6 +15,7 @@ export interface FocusSession {
 interface FocusState {
   owner: string
   background: 'senja' | 'malam' | 'taman' | 'hujan'
+  topic: string
   mode: FocusMode
   durationSec: number
   remainingSec: number
@@ -25,6 +26,7 @@ interface FocusState {
   history: FocusSession[]
   bindOwner: (owner: string) => void
   setBackground: (background: FocusState['background']) => void
+  setTopic: (topic: string) => void
   setDuration: (minutes: number) => void
   start: (mode: FocusMode, minutes: number) => void
   pause: () => void
@@ -38,8 +40,10 @@ export const useFocusStore = create<FocusState>()(
     (set, get) => ({
       owner: '',
       background: 'senja',
+      topic: 'Belajar umum',
       bindOwner: (owner) => set({
         owner,
+        topic: 'Belajar umum',
         mode: 'focus',
         durationSec: 25 * 60,
         remainingSec: 25 * 60,
@@ -50,6 +54,7 @@ export const useFocusStore = create<FocusState>()(
         history: [],
       }),
       setBackground: (background) => set({ background }),
+      setTopic: (topic) => set({ topic }),
       setDuration: (minutes) => {
         const durationSec = Math.max(1, Math.round(minutes)) * 60
         set({ mode: 'focus', durationSec, remainingSec: durationSec, endsAt: null, running: false })

@@ -4,6 +4,7 @@ import { BrowserRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '@/App'
 import { ToastHost } from '@/components/ui'
+import { StreakPopup } from '@/components/StreakPopup'
 import { InstallPrompt } from '@/components/InstallPrompt'
 import { NotificationBridge } from '@/components/NotificationBridge'
 import { FriendNotificationBridge } from '@/components/FriendNotificationBridge'
@@ -43,6 +44,7 @@ createRoot(document.getElementById('root')!).render(
         <ThemeSync />
         <App />
         <ToastHost />
+        <StreakPopup />
         <NotificationBridge />
         <FriendNotificationBridge />
         <InstallPrompt />

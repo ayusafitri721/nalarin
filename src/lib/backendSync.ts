@@ -26,6 +26,24 @@ type SyncSlice = {
 }
 
 let ready = false
+const readyResolvers: Array<() => void> = []
+
+function setReady(value: boolean) {
+  ready = value
+  if (value) {
+    readyResolvers.splice(0).forEach((resolve) => resolve())
+  }
+}
+
+export function whenBackendReady(): Promise<void> {
+  if (ready) return Promise.resolve()
+  return new Promise<void>((resolve) => readyResolvers.push(resolve))
+}
+
+export async function hydrateAfterSignIn(): Promise<void> {
+  await hydrate()
+}
+
 let hydrating = false
 let timer: ReturnType<typeof setTimeout> | null = null
 let unsubStore: (() => void) | null = null
@@ -114,7 +132,7 @@ function schedulePush() {
 }
 
 async function hydrate(): Promise<void> {
-  if (!supabase) { ready = true; return }
+  if (!supabase) { setReady(true); return }
 
   // getSession() membaca sesi dari storage secara lokal. getUser() melakukan
   // request ke server dan bisa gagal sesaat setelah redirect OAuth. Pakai
@@ -129,13 +147,13 @@ async function hydrate(): Promise<void> {
     // Tidak ada sesi sah. User lokal yang tertinggal dari akun sebelumnya
     // tidak boleh dianggap masih login.
     if (useAppStore.getState().user) useAppStore.getState().signOut()
-    ready = true
+    setReady(true)
     return
   }
   if (authUser.email && isAdmin(authUser.email)) {
     await supabase.auth.signOut()
     if (useAppStore.getState().user) useAppStore.getState().signOut()
-    ready = true
+    setReady(true)
     return
   }
 
@@ -146,6 +164,11 @@ async function hydrate(): Promise<void> {
     if (authUser.email) useAppStore.getState().signIn(authUser.email)
     const remote = await fetchRemoteState(authUser.id)
     if (remote) applyRemote(remote)
+    const username = authUser.user_metadata?.username
+    if (authUser.email && typeof username === 'string') {
+      useAppStore.getState().rememberUsername(username, authUser.email)
+      useAppStore.getState().updateProfile({ username })
+    }
 
     // Google yang memakai email akun password akan di-link otomatis Supabase.
     // Kasih tahu sekali supaya user tidak mengira datanya berpindah akun.
@@ -167,7 +190,7 @@ async function hydrate(): Promise<void> {
     console.error('[backend] hydrate failed:', err)
   } finally {
     hydrating = false
-    ready = true
+    setReady(true)
   }
   schedulePush()
 }
@@ -196,7 +219,7 @@ export function startBackendSync(onReady?: () => void): () => void {
     // user lama dengan token baru.
     if (event === 'SIGNED_IN' || event === 'USER_UPDATED') void hydrate()
     if (event === 'SIGNED_OUT') {
-      ready = false
+      setReady(false)
       if (timer) { clearTimeout(timer); timer = null }
       // Pastikan sesi memang hilang sebelum menghapus user lokal. Hindari
       // signOut lokal kalau event ini diikuti sesi baru (ganti akun cepat).

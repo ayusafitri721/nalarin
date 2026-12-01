@@ -2,6 +2,8 @@
 
 **Learn Beyond Limits.**
 
+**Subtema:** Membangun Platform Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi.
+
 Nalarin adalah platform belajar personal berbasis web yang menyatukan eksplorasi pengetahuan, modul belajar, kuis, game edukatif, quest, progres belajar, dan interaksi sosial dalam satu pengalaman yang konsisten secara visual.
 
 | | |
@@ -46,6 +48,14 @@ Produk ini menggabungkan:
 
 Seluruh identitas visual dibangun dari aset SVG original milik project, bukan template pihak ketiga.
 
+### Kaitan dengan Subtema
+
+Subtema **“Membangun Platform Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi.”** diwujudkan secara konkret:
+
+- **Visualisasi**: pulau pengetahuan di Explore/Universe, peta Journey, skill passport, radar aktivitas di Growth, latar companion, grafik aktivitas kuis, dan empat latar Focus Timer — semuanya SVG/animasi original.
+- **Simulasi**: tujuh game edukatif, duel pengetahuan, quest interaktif, serta sesi fokus bertimer yang memberi umpan balik berupa XP dan streak.
+- **Interaktif**: onboarding tujuh langkah, teman & chat realtime, notifikasi, filter/pencarian, personalisasi tema, dan CMS admin.
+
 ---
 
 ## Tujuan dan Dampak
@@ -54,7 +64,8 @@ Seluruh identitas visual dibangun dari aset SVG original milik project, bukan te
 2. Membuat kemajuan belajar terukur dan terlihat melalui angka yang benar-benar berasal dari aktivitas.
 3. Memberikan rasa memiliki lewat onboarding, personalisasi tema, dan companion pilihan pengguna.
 4. Menyediakan ruang belajar bersama tanpa meninggalkan konteks materi yang sedang dipelajari.
-5. Menjadi fondasi aplikasi web modern yang mudah dikembangkan dengan backend Supabase.
+5. Menghadirkan simulasi belajar yang aman: pengguna bisa mencoba, salah, melihat pembahasan, lalu mengulang tanpa konsekuensi nyata.
+6. Menjadi fondasi aplikasi web modern yang mudah dikembangkan dengan backend Supabase.
 
 Dampak yang diharapkan: pengguna memiliki arah belajar yang jelas, kembali secara konsisten karena progres dan quest, serta dapat melihat keterkaitan antara materi, latihan, dan pencapaian.
 
@@ -64,7 +75,7 @@ Dampak yang diharapkan: pengguna memiliki arah belajar yang jelas, kembali secar
 
 | Kriteria | Bobot | Bentuk implementasi di Nalarin |
 |---|---:|---|
-| Kesesuaian Tema | 30% | Tema lavender terang sebagai default, konsisten di landing, auth, onboarding, dashboard, dan seluruh halaman. Warna aksen pengguna diterapkan tidak hanya pada tombol, tetapi juga pada latar SVG, kartu, sidebar, dark mode, dan animasi. |
+| Kesesuaian Tema | 30% | Subtema “Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi” diwujudkan lewat SVG original, peta Journey, game, duel, dan timer fokus. Tema lavender terang sebagai default, konsisten di landing, auth, onboarding, dashboard, dan seluruh halaman. Warna aksen pengguna diterapkan ke tombol, latar SVG, kartu, sidebar, dark mode, theme-color mobile/PWA, dan animasi. |
 | Tujuan dan Dampak | 20% | Onboarding menanyakan fokus belajar, tujuan, dan target harian. Fokus tersebut mengarahkan jalur belajar, rekomendasi topik, dan konten dashboard. Progres dihitung dari aktivitas nyata. |
 | Fungsi dan Konten Website | 20% | 8 jalur belajar, 33 topik, modul, kuis dengan pembahasan, game, quest, journey, growth, sosial, pencarian, notifikasi, PWA, dan pengaturan akun. Konten tersedia dalam bahasa Indonesia dan konteks Indonesia. |
 | Desain dan Aksesibilitas | 15% | Layout responsif untuk HP, tablet, dan desktop; kontras warna diverifikasi; label ARIA; navigasi keyboard; focus ring; `prefers-reduced-motion`; empty state yang jujur; tidak ada emoji atau data dummy. |
@@ -78,15 +89,15 @@ Dampak yang diharapkan: pengguna memiliki arah belajar yang jelas, kembali secar
 
 - **Landing page**: hero, ringkasan fitur berbasis ikon, katalog jalur, banner personalisasi, dan ajakan mendaftar.
 - **Halaman informasi**: Fitur, Jelajahi, Tentang, Kebijakan Privasi, dan Ketentuan Layanan.
-- **Autentikasi**: daftar, masuk email/password, Google OAuth, lupa password, reset password, dan verifikasi email.
+- **Autentikasi**: daftar, masuk email/password, Google OAuth, lupa password, reset password, dan verifikasi email. Form daftar menyimpan draf di `sessionStorage` sehingga isian tidak hilang saat membuka Ketentuan/Privasi di tab baru; tautan email reset memakai template HTML Nalarin (`supabase/email-templates/recovery.html`).
 - **Tombol kembali ke atas** dengan animasi halus di landing page.
 
 ### Onboarding (7 langkah)
 
 1. Sapaan dengan nama dari pendaftaran, dengan opsi mengganti nama.
 2. Pilih **satu fokus belajar**: TK, SD, SMP, SMA, SNBT, SKD, TKA, atau Teknologi.
-3. Pilih tujuan belajar.
-4. Tentukan target harian.
+3. Pilih **maksimal 3** tujuan belajar (ada keterangan `x/3 dipilih`).
+4. Tentukan target harian (5/10/20/30 menit). Target ini dipakai di Dashboard dan langsung menjadi durasi awal Focus Timer.
 5. Pilih companion.
 6. Pilih tema: warna aksen serta mode terang, gelap, atau sistem. Latar onboarding mengikuti warna yang dipilih.
 7. Ringkasan dan konfirmasi.
@@ -98,7 +109,9 @@ Fokus yang dipilih langsung menentukan jalur belajar aktif, rekomendasi topik da
 - Kartu progres nyata: streak, XP, dan pelajaran selesai.
 - **Lanjutkan belajar**: topik dari jalur aktif, dengan progres yang dihitung dari lesson dan hasil kuis.
 - **Quest harian**: ringkasan quest dengan tautan ke Quest Center.
-- **Aktivitas kuis**: grafik tujuh hari terakhir yang memenuhi kartu.
+- **Aktivitas kuis**: dua diagram dalam satu kartu (batang tujuh hari terakhir dan donat distribusi skor).
+- **Target belajar harian**: menampilkan target dari onboarding, progres menit fokus hari ini, status tercapai/kurang, dan tombol **Mulai fokus** yang membuka timer dengan durasi sesuai target (`?minutes=`).
+- **Animasi streak api**: muncul hanya di Dashboard saat streak benar-benar bertambah, bukan saat hidrasi data.
 - **My Companion**: latar SVG yang mengikuti tema dan avatar companion pilihan pengguna.
 - **Pilih topik**: rekomendasi berdasarkan fokus onboarding dan jalur aktif.
 
@@ -116,20 +129,26 @@ Delapan jalur tersedia di dropdown sidebar: TK, SD, SMP, SMA, SNBT, SKD, TKA, da
 - **Journey**: peta perjalanan belajar yang bisa difilter per jalur dengan avatar companion yang dipilih.
 - **Games Center**: tujuh game edukatif dengan skor tersimpan.
 - **Quest Center**: quest harian, mingguan, dan dunia nyata dengan tombol langsung ke halaman terkait.
-- **Focus Timer** (`/app/focus`): sesi fokus 25 menit, istirahat pendek/panjang, durasi kustom, pilihan topik, dan riwayat sesi. Timer memakai waktu berakhir sehingga tetap berjalan saat pindah halaman; sesi fokus selesai memberi +20 XP sekali per sesi.
+- **Focus Timer** (`/app/focus`): preset 25/5/15 menit, durasi kustom (langsung memperbarui tampilan), pilihan topik, riwayat sesi, empat latar SVG (Senja/Malam/Taman/Hujan) yang diwarnai sesuai aksen tema, serta mode **Fokus penuh** (timer saja, bisa keluar dengan Esc). Timer memakai waktu berakhir sehingga tetap berjalan saat pindah halaman; durasi awal mengikuti target harian. Sesi fokus selesai memberi +20 XP sekali per sesi, dan datanya terpisah per akun user.
 - **Growth**: companion, skill passport, pencapaian, streak, curiosity box, dan ringkasan belajar.
 
 ### Sosial
 
-Teman, profil teman, pesan, study room, duel pengetahuan, dan leaderboard.
+- **Friends** (`/app/friends`): direktori semua akun user (akun admin disembunyikan), kirim/batalkan permintaan, terima/tolak permintaan masuk, dan badge pesan belum dibaca di kartu teman. Tampilan memakai 4 tab penuh: **Temanmu, Cari teman, Permintaan, Pesan**.
+- **Chat user↔user** (`/app/messages`): percakapan dan pesan tersimpan di Supabase dengan RLS, update realtime, serta badge jumlah pesan belum dibaca.
+- Permintaan pertemanan dan pesan masuk memunculkan notifikasi aplikasi/browser dan memperbarui halaman otomatis.
+- Profil teman menampilkan statistik asli, profil study room, duel pengetahuan, dan leaderboard.
 
 ### Personalisasi, Pencarian, dan Pengaturan
 
 - Tema terang, gelap, atau sistem.
 - Warna aksen kustom dengan pemeriksaan kontras.
 - Densitas tampilan dan gaya latar.
-- Pencarian global untuk topik, game, quest, dan pengguna.
-- Notifikasi, profil, keamanan, dan pengaturan akun.
+- Pencarian global untuk topik, game, quest, dan **pengguna terdaftar**; ikon pencarian di navbar bisa diklik dan hasil mengikuti kata kunci di URL.
+- Semua dropdown bawaan diganti komponen select kustom bertema (popover, centang pilihan aktif, tutup dengan Esc/klik luar).
+- Tema user dan admin **terpisah** (`nalarin-store` vs `nalarin-admin-theme`), masing-masing menyimpan mode, aksen, densitas, dan gaya latar sendiri.
+- Warna bar atas browser/mobile dan judul PWA mengikuti aksen tema melalui `meta theme-color` dan manifest dinamis di service worker.
+- Notifikasi (lonceng menampilkan jumlah belum dibaca, hilang setelah ditandai dibaca), profil, keamanan, dan pengaturan akun. Form lupa password mengirim email yang sudah ditata.
 
 ### PWA dan Notifikasi
 
@@ -137,13 +156,15 @@ Teman, profil teman, pesan, study room, duel pengetahuan, dan leaderboard.
 - **Offline shell**: halaman utama dan aset inti di-cache agar aplikasi tetap terbuka saat koneksi terputus.
 - **Notification Center**: daftar notifikasi dibangun dari aktivitas nyata (streak, modul, kuis, reward), bukan data contoh, dengan status baca yang tersimpan.
 - **Notifikasi browser**: pengguna bisa memberi izin dari Settings; pengingat muncul saat ada kemajuan belajar meski aplikasi tertutup. Klik notifikasi membuka halaman terkait.
-- Preferensi notifikasi per kategori tersimpan di perangkat.
+- Preferensi notifikasi per kategori tersimpan di perangkat (scope admin terpisah dari user).
+- Notification Center dan halaman Friends auto-refresh via realtime dengan fallback polling 12 detik; badge merah hanya muncul jika ada notifikasi belum dibaca.
 
 ### Admin / CMS Konten
 
 Area admin dipisah dari akun user dan punya dashboard sendiri. Sesi login admin disimpan terpisah (`nalarin-admin-auth`) sehingga login admin tidak membuat akun user ikut masuk; email admin juga ditolak di halaman masuk/daftar user.
 
-- **Login admin**: `/admin/login` dengan email/password Supabase. Hanya email dalam daftar `VITE_ADMIN_EMAILS` yang bisa masuk.
+- **Login admin**: `/admin/login` dengan email/password Supabase (field password punya toggel mata seperti login user). Hanya email dalam daftar `VITE_ADMIN_EMAILS` yang bisa masuk.
+- Tema admin tersimpan terpisah dari user; mengubah tema di satu area tidak memengaruhi area lainnya.
 - **Dashboard admin**: `/admin` berisi ringkasan pengguna, topik, kuis, dan pertanyaan.
 - **Monitoring pengguna**: `/admin/users` menampilkan jumlah pengguna terdaftar, status onboarding, aktivitas tujuh hari terakhir, pencarian, dan filter pengguna.
 - **Profil admin**: `/admin/profile` untuk mengubah nama, username, bio, dan foto profil; avatar gambar disimpan sebagai data URL base64 hasil kompresi kanvas (SVG ditolak).
@@ -240,6 +261,15 @@ npm run preview
 
 Hasil build ada di `dist/`.
 
+### Cara Penggunaan (untuk pengguna)
+
+1. Daftar atau masuk (email/password atau Google), lalu cek email untuk verifikasi atau pemulihan kata sandi.
+2. Selesaikan 7 langkah onboarding: fokus belajar, tujuan (maksimal 3), target harian, companion, dan tema.
+3. Di Dashboard, lihat progres & target harian; klik **Mulai fokus** untuk membuka timer sesuai target, lalu lanjutkan materi dari kartu **Lanjutkan belajar**.
+4. Jelajahi materi lewat Explore/Universe/Topic, baca modul, tulis catatan, simpan ke koleksi, lalu kerjakan kuis.
+5. Gunakan game, quest, Journey, Growth, Friends/Chat, dan notifikasi untuk menjaga ritme belajar.
+6. Atur tema, warna aksen, densitas, dan preferensi notifikasi lewat Settings/Personalization; admin memakai area terpisah di `/admin`.
+
 ---
 
 ## Backend Supabase
@@ -272,7 +302,7 @@ Untuk halaman **Monitoring Pengguna**, jalankan juga `supabase/migrations/0002_a
 
 Untuk **Friends**, jalankan `supabase/migrations/0003_friends.sql`. Migrasi ini membuat `friend_requests`, `friends`, fungsi `list_friend_candidates()` (semua akun user tampil, akun admin disembunyikan), `accept_friend_request()`, dan `remove_friendship()`. Permintaan masuk tampil di akun tujuan **dan di Notification Center**; setelah diterima, kedua akun saling tersimpan sebagai teman. RLS membatasi setiap akun hanya melihat dan mengubah data yang berkaitan dengan dirinya.
 
-Untuk **Chat antar user**, jalankan `supabase/migrations/0004_messages.sql`. Tabel `messages` menyimpan pesan privat dengan RLS: hanya pengirim dan penerima yang bisa membaca, hanya pengirim yang bisa menulis. Daftar percakapan dan isi chat diambil langsung dari tabel tersebut, bukan data contoh.
+Untuk **Chat antar user**, jalankan `supabase/migrations/0004_messages.sql`. Tabel `messages` menyimpan pesan privat dengan RLS: hanya pengirim dan penerima yang bisa membaca, hanya pengirim yang bisa menulis. Daftar percakapan dan isi chat diambil langsung dari tabel tersebut, bukan data contoh. Migrasi 0004 juga menambahkan `friend_requests`, `friends`, dan `messages` ke publikasi `supabase_realtime`; jalankan ulang migrasi ini jika notifikasi realtime belum aktif.
 
 ---
 
@@ -312,7 +342,7 @@ Konfigurasi `vercel.json` sudah menyiapkan rewrite SPA ke `index.html` dan heade
 
 ## Keterbatasan dan Pengembangan Lanjutan
 
-- Fitur sosial masih memakai data contoh untuk beberapa entitas pendukung.
+- Friends dan chat sudah memakai data Supabase nyata, tetapi study room dan leaderboard masih memakai data contoh untuk entitas pendukungnya.
 - Kuis dan modul hasil CMS masih disimpan di perangkat yang mengedit, belum tersinkron lintas akun.
 
 Nalarin dirancang modular sehingga bagian-bagian tersebut dapat ditambahkan tanpa mengubah fondasi aplikasi.

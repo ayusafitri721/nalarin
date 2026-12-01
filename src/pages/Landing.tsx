@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowUp, Award, Bell, BookOpen, CalendarDays, Compass, Facebook, Gamepad2,
-  Instagram, Lightbulb, ListChecks, Menu, MessageCircle, Palette, Route, ScrollText, Search,
-  Smartphone, Sparkles, Swords, Trophy, Twitter, Users, X,
+  ArrowRight, ArrowUp, Award, Bell, BookOpen, Bookmark, CalendarDays, Compass, Download,
+  Facebook, Flame, Gamepad2, Instagram, Lightbulb, ListChecks, Menu, MessageCircle, Palette,
+  Route, ScrollText, Search, ShieldCheck, Smartphone, Sparkles, Swords, Target, Timer, Trophy,
+  Twitter, Users, X,
 } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
 import { games, quests, universes as universeCatalog } from '@/data/content'
@@ -110,6 +111,36 @@ const features = [
     icon: Smartphone,
     title: 'Pasang aplikasi',
     text: 'Install Nalarin di perangkatmu dan buka halaman utama meski sedang offline.',
+  },
+  {
+    icon: Flame,
+    title: 'Streak harian',
+    text: 'Streak hanya bertambah saat ada aktivitas belajar valid, dengan animasi api di dashboard saat naik.',
+  },
+  {
+    icon: Target,
+    title: 'Target belajar',
+    text: 'Tentukan 5–30 menit per hari saat onboarding; dashboard dan timer fokus mengikuti targetmu.',
+  },
+  {
+    icon: Timer,
+    title: 'Focus Timer',
+    text: 'Sesi fokus dan istirahat dengan empat suasana, mode layar penuh, serta +20 XP per sesi selesai.',
+  },
+  {
+    icon: Bookmark,
+    title: 'Koleksi catatan',
+    text: 'Simpan modul dan catatan pribadi, lalu baca kembali semuanya dari satu halaman.',
+  },
+  {
+    icon: Download,
+    title: 'Ekspor PDF',
+    text: 'Ekspor materi, kuis, dan catatan ke PDF; cakupan semua dikemas jadi ZIP per topik.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Keamanan akun',
+    text: 'Verifikasi email, pemulihan kata sandi lewat email, dan sesi user serta admin yang terpisah.',
   },
 ]
 

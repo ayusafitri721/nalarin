@@ -35,6 +35,12 @@ export const resetSchema = z.object({
   path: ['confirm'],
 })
 
+export function resolveLoginEmail(identifier: string, usernameEmails: Record<string, string>): string | null {
+  const normalized = identifier.trim().toLowerCase()
+  if (normalized.includes('@')) return normalized
+  return usernameEmails[normalized] ?? null
+}
+
 export type LoginForm = z.infer<typeof loginSchema>
 export type RegisterForm = z.infer<typeof registerSchema>
 export type ForgotForm = z.infer<typeof forgotSchema>

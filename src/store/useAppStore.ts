@@ -38,6 +38,7 @@ interface AppState {
   user: AppUser | null
   /** Email akun terakhir dipakai, tetap ada setelah logout untuk mengenali akun yang sama. */
   lastAccountEmail: string | null
+  usernameEmails: Record<string, string>
   onboarding: OnboardingData | null
   completedLessons: string[]
   quizResults: QuizResult[]
@@ -48,6 +49,7 @@ interface AppState {
   claimedRewards: string[]
   notificationsRead: string[]
   toast: Toast | null
+  streakCelebration: number | null
 
   setThemeMode: (mode: ThemeState['mode']) => void
   setAccent: (accent: string) => void
@@ -58,6 +60,7 @@ interface AppState {
 
   signIn: (email: string) => void
   signOut: () => void
+  rememberUsername: (username: string, email: string) => void
   updateProfile: (patch: Partial<AppUser>) => void
   finishOnboarding: (data: OnboardingData) => void
   completeLesson: (id: string) => void
@@ -71,6 +74,7 @@ interface AppState {
   markAllNotificationsRead: (ids: string[]) => void
   showToast: (message: string, tone?: Toast['tone']) => void
   clearToast: () => void
+  clearStreakCelebration: () => void
 }
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -85,6 +89,7 @@ function activityPatch(state: AppState) {
   const streak = state.activeDates.includes(dayKey(yesterday)) ? user.streak + 1 : 1
   return {
     activeDates,
+    streakCelebration: streak,
     user: {
       ...user,
       streak,
@@ -139,6 +144,7 @@ export const useAppStore = create<AppState>()(
       theme: defaultTheme,
       user: null,
       lastAccountEmail: null,
+      usernameEmails: {},
       onboarding: null,
       completedLessons: [],
       quizResults: [],
@@ -149,6 +155,7 @@ export const useAppStore = create<AppState>()(
       claimedRewards: [],
       notificationsRead: [],
       toast: null,
+      streakCelebration: null,
 
       setThemeMode: (mode) => {
         const theme = { ...get().theme, mode }
@@ -179,19 +186,27 @@ export const useAppStore = create<AppState>()(
 
       signIn: (email) => {
         const state = get()
+        const normalizedEmail = email.trim().toLowerCase()
         const sameAccount =
-          state.user?.email === email || state.lastAccountEmail === email
+          state.user?.email.toLowerCase() === normalizedEmail ||
+          state.lastAccountEmail?.toLowerCase() === normalizedEmail
         if (sameAccount) {
           // Login ulang ke akun yang sama: progres/onboarding tidak dihapus.
-          set({ user: state.user ?? userFromEmail(email), lastAccountEmail: email })
+          set({ user: state.user ?? userFromEmail(normalizedEmail), lastAccountEmail: normalizedEmail })
           applyThemeToDocument(state.theme, 'user')
           return
         }
         // Akun benar-benar berbeda: bersihkan semua data milik akun sebelumnya.
-        set({ ...emptyAccountData, user: userFromEmail(email), lastAccountEmail: email })
+        set({ ...emptyAccountData, user: userFromEmail(normalizedEmail), lastAccountEmail: normalizedEmail })
         applyThemeToDocument(defaultTheme, 'user')
       },
       signOut: () => set({ user: null }),
+      rememberUsername: (username, email) => {
+        const normalizedUsername = username.trim().toLowerCase()
+        const normalizedEmail = email.trim().toLowerCase()
+        if (!normalizedUsername || !normalizedEmail) return
+        set({ usernameEmails: { ...get().usernameEmails, [normalizedUsername]: normalizedEmail } })
+      },
       updateProfile: (patch) => {
         const user = get().user
         if (user) set({ user: { ...user, ...patch } })
@@ -277,6 +292,7 @@ export const useAppStore = create<AppState>()(
       markAllNotificationsRead: (ids) => set({ notificationsRead: ids }),
       showToast: (message, tone = 'success') => set({ toast: { id: Date.now(), message, tone } }),
       clearToast: () => set({ toast: null }),
+      clearStreakCelebration: () => set({ streakCelebration: null }),
     }),
     {
       name: 'nalarin-store',
@@ -297,6 +313,7 @@ export const useAppStore = create<AppState>()(
         theme: state.theme,
         user: state.user,
         lastAccountEmail: state.lastAccountEmail,
+        usernameEmails: state.usernameEmails,
         onboarding: state.onboarding,
         completedLessons: state.completedLessons,
         quizResults: state.quizResults,

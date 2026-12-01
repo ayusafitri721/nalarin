@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Zap } from 'lucide-react'
-import { StreakPopup } from '@/components/StreakPopup'
 import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
 import { companionAssets, companions, quests } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
@@ -123,7 +122,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-7">
-      <StreakPopup />
       <div>
         <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{greeting}{user?.name ? `, ${user.name.split(' ')[0]}` : ''}</h1>
         <p className="mt-1 text-sm text-muted">Lanjutkan dari tempat kamu berhenti terakhir kali.</p>

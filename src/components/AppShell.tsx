@@ -13,6 +13,7 @@ import { useAppStore } from '@/store/useAppStore'
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
 import { AccountMenu } from '@/components/AccountMenu'
+import { FocusTimerBridge } from '@/components/FocusTimerBridge'
 import { universes } from '@/data/content'
 
 type NavEntry = { to: string; label: string; icon: typeof Home; end?: boolean }
@@ -350,6 +351,7 @@ export function AppShell() {
               />
             </form>
             <div className="ml-auto flex items-center gap-2">
+              <FocusTimerBridge />
               <span className="hidden items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1.5 text-xs font-extrabold text-warning sm:inline-flex" title="Streak belajar">
                 <Flame size={15} /> {user?.streak ?? 0} Day
               </span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forgotSchema, loginSchema, registerSchema, resetSchema } from './authValidation'
+import { forgotSchema, loginSchema, registerSchema, resolveLoginEmail, resetSchema } from './authValidation'
 
 const validRegister = {
   name: 'Nalarin User',
@@ -13,6 +13,17 @@ const validRegister = {
 describe('loginSchema', () => {
   it('menerima email dan password yang valid', () => {
     expect(loginSchema.safeParse({ email: 'user@nalarin.id', password: 'rahasia123' }).success).toBe(true)
+  })
+
+  describe('resolveLoginEmail', () => {
+    it('resolves a saved username to its account email', () => {
+      expect(resolveLoginEmail('  Nalarin_User  ', { nalarin_user: 'user@nalarin.id' })).toBe('user@nalarin.id')
+    })
+
+    it('normalizes email identifiers and rejects unknown usernames', () => {
+      expect(resolveLoginEmail('USER@NALARIN.ID', {})).toBe('user@nalarin.id')
+      expect(resolveLoginEmail('unknown_user', {})).toBeNull()
+    })
   })
 
   it('menerima username minimal 3 karakter', () => {

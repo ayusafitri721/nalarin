@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Flame } from 'lucide-react'
 import { useAppStore } from '@/store/useAppStore'
 
@@ -10,18 +10,21 @@ const sparks = [
 ]
 
 export function StreakPopup() {
-  const streak = useAppStore((s) => s.user?.streak ?? 0)
-  const previous = useRef(streak)
+  const celebration = useAppStore((s) => s.streakCelebration)
+  const clear = useAppStore((s) => s.clearStreakCelebration)
   const [visibleStreak, setVisibleStreak] = useState<number | null>(null)
 
   useEffect(() => {
-    const before = previous.current
-    previous.current = streak
-    if (streak !== before + 1) return
-    setVisibleStreak(streak)
-    const timer = window.setTimeout(() => setVisibleStreak(null), 3400)
+    if (celebration === null) return
+    setVisibleStreak(celebration)
+    clear()
+  }, [celebration, clear])
+
+  useEffect(() => {
+    if (visibleStreak === null) return
+    const timer = window.setTimeout(() => setVisibleStreak(null), 3000)
     return () => window.clearTimeout(timer)
-  }, [streak])
+  }, [visibleStreak])
 
   if (visibleStreak === null) return null
 

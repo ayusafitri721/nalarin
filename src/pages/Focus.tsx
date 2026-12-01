@@ -6,6 +6,7 @@ import { FocusBackdrop, focusBackgrounds, focusBackgroundUrl, type FocusBackgrou
 import { Select } from '@/components/Select'
 import { useActiveTrack } from '@/lib/activeTrack'
 import { cn } from '@/lib/utils'
+import { prepareFocusAlarm } from '@/lib/focusAlarm'
 import { useAppStore } from '@/store/useAppStore'
 import { useTopics } from '@/store/useContentStore'
 import { useFocusStore, type FocusMode } from '@/store/useFocusStore'
@@ -25,14 +26,12 @@ const formatTime = (seconds: number) => {
 export default function Focus() {
   const [activeTrack] = useActiveTrack()
   const topics = useTopics()
-  const awardXp = useAppStore((s) => s.awardXp)
   const showToast = useAppStore((s) => s.showToast)
-  const { owner, background, setBackground, setDuration, mode, durationSec, remainingSec, endsAt, running, sessions, totalMinutes, history, start, pause, resume, reset, complete } = useFocusStore()
+  const { owner, background, topic, setBackground, setTopic, setDuration, mode, durationSec, remainingSec, endsAt, running, sessions, totalMinutes, history, start, pause, resume, reset } = useFocusStore()
   const [now, setNow] = useState(Date.now())
   const [custom, setCustom] = useState('25')
-  const [topic, setTopic] = useState('Belajar umum')
-  const [fullscreen, setFullscreen] = useState(false)
   const [searchParams] = useSearchParams()
+  const [fullscreen, setFullscreen] = useState(() => searchParams.get('full') === '1')
   const appliedGoal = useRef<string | null>(null)
   const dailyGoal = useAppStore((s) => s.onboarding?.dailyGoal ?? 10)
   const themeMode = useAppStore((s) => s.theme.mode)
@@ -58,13 +57,6 @@ export default function Focus() {
   const progress = durationSec > 0 ? Math.min(100, Math.max(0, ((durationSec - remaining) / durationSec) * 100)) : 0
   const current = presets.find((preset) => preset.mode === mode) ?? presets[0]
   const circumference = 2 * Math.PI * 88
-
-  useEffect(() => {
-    if (!running || !endsAt || now < endsAt) return
-    const result = complete(topic)
-    if (result.mode === 'focus') awardXp(20, `focus:${Date.now()}`)
-    else showToast('Istirahat selesai. Siap lanjut fokus?', 'info')
-  }, [now, running, endsAt, complete, awardXp, showToast, topic])
 
   useEffect(() => {
     if (topic !== 'Belajar umum' && !scopedTopics.some((item) => item.title === topic)) setTopic('Belajar umum')
@@ -93,7 +85,25 @@ export default function Focus() {
       showToast('Durasi harus antara 1 sampai 180 menit.', 'error')
       return
     }
-    start('focus', minutes)
+    void startTimer('focus', minutes)
+  }
+
+  const startTimer = async (targetMode: FocusMode, minutes: number) => {
+    try {
+      await prepareFocusAlarm()
+    } catch {
+      showToast('Timer dimulai, tetapi suara dering tidak dapat diaktifkan.', 'info')
+    }
+    start(targetMode, minutes)
+  }
+
+  const resumeTimer = async () => {
+    try {
+      await prepareFocusAlarm()
+    } catch {
+      showToast('Timer dilanjutkan, tetapi suara dering tidak dapat diaktifkan.', 'info')
+    }
+    resume()
   }
 
   return (
@@ -140,7 +150,7 @@ export default function Focus() {
               return (
                 <button
                   key={preset.mode}
-                  onClick={() => start(preset.mode, preset.minutes)}
+                  onClick={() => void startTimer(preset.mode, preset.minutes)}
                   className={cn(
                     'rounded-2xl border p-3 text-left transition-all',
                     active ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-accent/50 hover:text-accent',
@@ -206,12 +216,12 @@ export default function Focus() {
             {running ? (
               <button onClick={pause} className="btn btn-primary !px-6"><Pause size={16} /> Jeda</button>
             ) : remaining > 0 && remaining < durationSec ? (
-              <button onClick={resume} className="btn btn-primary !px-6"><Play size={16} /> Lanjut</button>
+              <button onClick={() => void resumeTimer()} className="btn btn-primary !px-6"><Play size={16} /> Lanjut</button>
             ) : (
-              <button onClick={() => start(mode, Math.max(1, Math.round(durationSec / 60)))} className="btn btn-primary !px-6"><Play size={16} /> Mulai</button>
+              <button onClick={() => void startTimer(mode, Math.max(1, Math.round(durationSec / 60)))} className="btn btn-primary !px-6"><Play size={16} /> Mulai</button>
             )}
             <button onClick={reset} className="btn btn-outline !text-xs"><RotateCcw size={14} /> Ulangi</button>
-            <button onClick={() => setFullscreen(true)} className="btn btn-soft !text-xs"><Maximize2 size={14} /> Fokus penuh</button>
+            <button onClick={() => window.open('/app/focus?full=1', '_blank', 'noopener,noreferrer')} className="btn btn-soft !text-xs"><Maximize2 size={14} /> Fokus penuh</button>
           </div>
           <p className="mt-4 text-center text-[11px] text-muted">Selesaikan sesi fokus untuk mendapat +20 XP. Reward hanya diberikan sekali per sesi.</p>
         </section>
@@ -294,9 +304,9 @@ export default function Focus() {
                 {running ? (
                   <button onClick={pause} className="btn btn-primary !px-8 !py-3"><Pause size={18} /> Jeda</button>
                 ) : remaining > 0 && remaining < durationSec ? (
-                  <button onClick={resume} className="btn btn-primary !px-8 !py-3"><Play size={18} /> Lanjut</button>
+                  <button onClick={() => void resumeTimer()} className="btn btn-primary !px-8 !py-3"><Play size={18} /> Lanjut</button>
                 ) : (
-                  <button onClick={() => start(mode, Math.max(1, Math.round(durationSec / 60)))} className="btn btn-primary !px-8 !py-3"><Play size={18} /> Mulai</button>
+                  <button onClick={() => void startTimer(mode, Math.max(1, Math.round(durationSec / 60)))} className="btn btn-primary !px-8 !py-3"><Play size={18} /> Mulai</button>
                 )}
                 <button onClick={reset} className="btn btn-outline !px-6"><RotateCcw size={16} /> Ulangi</button>
               </div>
