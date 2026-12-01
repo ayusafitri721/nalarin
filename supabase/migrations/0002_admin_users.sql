@@ -7,10 +7,15 @@ create table if not exists public.admin_emails (
 
 alter table public.admin_emails enable row level security;
 
-insert into public.admin_emails (email) values
-  ('ayusafitri721@gmail.com'),
-  ('ayusafitri2789@gmail.com')
-on conflict (email) do nothing;
+-- Daftar email admin. Jangan menaruh email asli di file ini (repo publik) --
+-- cukup tambahkan baris di bawah ini lewat SQL Editor Supabase kamu:
+--
+--   insert into public.admin_emails (email) values
+--     ('admin@domain-kamu.com')
+--   on conflict (email) do nothing;
+--
+-- Email yang sama harus terdaftar di VITE_ADMIN_EMAILS pada environment
+-- variable aplikasi (Vercel untuk produksi, .env.local untuk lokal).
 
 create or replace function public.admin_list_users()
 returns table (
