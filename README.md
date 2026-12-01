@@ -89,7 +89,7 @@ Dampak yang diharapkan: pengguna memiliki arah belajar yang jelas, kembali secar
 
 - **Landing page**: hero, ringkasan fitur berbasis ikon, katalog jalur, banner personalisasi, dan ajakan mendaftar.
 - **Halaman informasi**: Fitur, Jelajahi, Tentang, Kebijakan Privasi, dan Ketentuan Layanan.
-- **Autentikasi**: daftar, masuk email/password, Google OAuth, lupa password, reset password, dan verifikasi email. Form daftar menyimpan draf di `sessionStorage` sehingga isian tidak hilang saat membuka Ketentuan/Privasi di tab baru; tautan email reset memakai template HTML Nalarin (`supabase/email-templates/recovery.html`).
+- **Autentikasi**: daftar, masuk dengan email atau username + password, Google OAuth, lupa password, reset password, dan verifikasi email. Pemetaan username ke email akun disimpan di perangkat agar login username tetap memakai autentikasi akun yang sama; pada perangkat baru, masuk dengan email sekali untuk menghubungkan username. Form daftar menyimpan draf di `sessionStorage` sehingga isian tidak hilang saat membuka Ketentuan/Privasi di tab baru; tautan email reset memakai template HTML Nalarin (`supabase/email-templates/recovery.html`).
 - **Tombol kembali ke atas** dengan animasi halus di landing page.
 
 ### Onboarding (7 langkah)
@@ -111,7 +111,7 @@ Fokus yang dipilih langsung menentukan jalur belajar aktif, rekomendasi topik da
 - **Quest harian**: ringkasan quest dengan tautan ke Quest Center.
 - **Aktivitas kuis**: dua diagram dalam satu kartu (batang tujuh hari terakhir dan donat distribusi skor).
 - **Target belajar harian**: menampilkan target dari onboarding, progres menit fokus hari ini, status tercapai/kurang, dan tombol **Mulai fokus** yang membuka timer dengan durasi sesuai target (`?minutes=`).
-- **Animasi streak api**: muncul hanya di Dashboard saat streak benar-benar bertambah, bukan saat hidrasi data.
+- **Animasi streak api**: muncul hanya di Dashboard saat streak benar-benar bertambah, bukan saat hidrasi data, lalu menghilang setelah 3 detik.
 - **My Companion**: latar SVG yang mengikuti tema dan avatar companion pilihan pengguna.
 - **Pilih topik**: rekomendasi berdasarkan fokus onboarding dan jalur aktif.
 
@@ -129,7 +129,7 @@ Delapan jalur tersedia di dropdown sidebar: TK, SD, SMP, SMA, SNBT, SKD, TKA, da
 - **Journey**: peta perjalanan belajar yang bisa difilter per jalur dengan avatar companion yang dipilih.
 - **Games Center**: tujuh game edukatif dengan skor tersimpan.
 - **Quest Center**: quest harian, mingguan, dan dunia nyata dengan tombol langsung ke halaman terkait.
-- **Focus Timer** (`/app/focus`): preset 25/5/15 menit, durasi kustom (langsung memperbarui tampilan), pilihan topik, riwayat sesi, empat latar SVG (Senja/Malam/Taman/Hujan) yang diwarnai sesuai aksen tema, serta mode **Fokus penuh** (timer saja, bisa keluar dengan Esc). Timer memakai waktu berakhir sehingga tetap berjalan saat pindah halaman; durasi awal mengikuti target harian. Sesi fokus selesai memberi +20 XP sekali per sesi, dan datanya terpisah per akun user.
+- **Focus Timer** (`/app/focus`): preset 25/5/15 menit, durasi kustom (langsung memperbarui tampilan), pilihan topik, riwayat sesi, empat latar SVG (Senja/Malam/Taman/Hujan) yang diwarnai sesuai aksen tema, serta mode **Fokus penuh** (timer saja, bisa keluar dengan Esc). Saat timer aktif, panel mengambang tersedia di seluruh halaman area login dan dapat digeser dengan pegangan; panel menampilkan waktu berjalan dan sisa waktu, serta kontrol jeda/lanjut. Timer memakai waktu berakhir sehingga tetap berjalan saat pindah halaman dan tersinkron antar-tab; durasi awal mengikuti target harian. Saat waktu habis, timer membunyikan alarm. Sesi fokus selesai memberi +20 XP sekali per sesi, dan datanya terpisah per akun user.
 - **Growth**: companion, skill passport, pencapaian, streak, curiosity box, dan ringkasan belajar.
 
 ### Sosial

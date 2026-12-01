@@ -115,7 +115,7 @@ const features = [
   {
     icon: Flame,
     title: 'Streak harian',
-    text: 'Streak hanya bertambah saat ada aktivitas belajar valid, dengan animasi api di dashboard saat naik.',
+    text: 'Streak hanya bertambah saat ada aktivitas belajar valid, dengan animasi api singkat di dashboard saat naik.',
   },
   {
     icon: Target,
@@ -125,7 +125,7 @@ const features = [
   {
     icon: Timer,
     title: 'Focus Timer',
-    text: 'Sesi fokus dan istirahat dengan empat suasana, mode layar penuh, serta +20 XP per sesi selesai.',
+    text: 'Pantau waktu berjalan dan sisa sesi lewat panel mengambang yang bisa digeser di halaman mana pun. Ada empat suasana, mode layar penuh, alarm, dan +20 XP.',
   },
   {
     icon: Bookmark,
@@ -140,7 +140,7 @@ const features = [
   {
     icon: ShieldCheck,
     title: 'Keamanan akun',
-    text: 'Verifikasi email, pemulihan kata sandi lewat email, dan sesi user serta admin yang terpisah.',
+    text: 'Masuk dengan email atau username, verifikasi email, pemulihan kata sandi, dan sesi user serta admin yang terpisah.',
   },
 ]
 
