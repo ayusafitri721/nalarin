@@ -1,4 +1,4 @@
--- Nalarin backend schema (PostgreSQL / Supabase)
+-- Evenlyns backend schema (PostgreSQL / Supabase)
 -- Jalankan file ini di Supabase SQL Editor atau via `supabase db push`.
 
 -- ---------------------------------------------------------------------------
@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   username text unique,
   full_name text not null default 'Learner',
   email text,
-  avatar text not null default '#7563E8',
+  avatar text not null default '/assets/evenlyns/avatar-default.svg',
   bio text,
   companion text not null default 'nori',
   level integer not null default 1 check (level >= 1),
@@ -142,7 +142,7 @@ begin
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1), 'Learner'),
     new.email,
-    coalesce(new.raw_user_meta_data ->> 'avatar', '#7563E8')
+    coalesce(new.raw_user_meta_data ->> 'avatar', '/assets/evenlyns/avatar-default.svg')
   )
   on conflict (id) do nothing;
 

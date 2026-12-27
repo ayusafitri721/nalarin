@@ -1,169 +1,319 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowUp, Award, Bell, BookOpen, Bookmark, CalendarDays, Compass, Download,
-  Flame, Gamepad2, Github, Lightbulb, ListChecks, Menu, MessageCircle, Palette,
+  ArrowUp, Award, Bell, BookOpen, Bookmark, CalendarDays, ChevronDown, Compass, Download,
+  ExternalLink, Flame, Gamepad2, Instagram, Lightbulb, ListChecks, Menu, MessageCircle, Palette,
   Route, ScrollText, Search, ShieldCheck, Smartphone, Sparkles, Swords, Target, Timer, Trophy,
   Users, X,
 } from 'lucide-react'
 import { Logo } from '@/components/Illustrations'
-import { games, quests, universes as universeCatalog } from '@/data/content'
+import { games, quests } from '@/data/content'
 
-const asset = (name: string, ext: 'webp' | 'svg' = 'webp') => `/assets/nalarin/landing/${name}.${ext}`
+const asset = (name: string, ext: 'webp' | 'svg' = 'webp') => `/assets/evenlyns/landing/${name}.${ext}`
+
+type TestimonialImage = { src: string; name: string }
+
+// Semua gambar di src/assets/testimoni otomatis tampil sebagai testimoni.
+// Format didukung: png, jpg, jpeg, webp, avif. Nama file bebas.
+const testimonialImages: TestimonialImage[] = Object.entries(
+  import.meta.glob('/src/assets/testimoni/*.{png,jpg,jpeg,webp,avif}', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }),
+)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([filePath, src]) => ({
+    src: String(src),
+    name: filePath.split('/').pop() ?? 'testimoni',
+  }))
+
+const placeholderTestimonials: TestimonialImage[] = Array.from({ length: 5 }, (_, index) => ({
+  src: '',
+  name: `placeholder-${index + 1}`,
+}))
+
+const testimonialSource = testimonialImages.length > 0 ? testimonialImages : placeholderTestimonials
+const testimonialLoop = testimonialSource.length >= 5
+  ? testimonialSource
+  : Array.from({ length: 5 }, (_, index) => testimonialSource[index % testimonialSource.length])
+const testimonialRows = [testimonialLoop, [...testimonialLoop].reverse()]
+const testimonialTilts = ['-rotate-2', 'rotate-1', 'rotate-2', '-rotate-1', 'rotate-0']
+
+const waLink = `https://wa.me/6283124708827?text=${encodeURIComponent('Halo Lani, saya ingin bertanya tentang Bimbel Seleksi Mandiri Belanegara Evenlyns.')}`
 
 const navLinks = [
   { label: 'Beranda', href: '#beranda' },
+  { label: 'Program', href: '#program' },
   { label: 'Fitur', href: '#fitur' },
-  { label: 'Jelajahi', href: '#jelajahi' },
+  { label: 'Keunggulan', href: '#keunggulan' },
+  { label: 'Testimoni', href: '#testimoni' },
+  { label: 'FAQ', href: '#faq' },
   { label: 'Tentang', href: '#tentang' },
 ]
 
 // Urutan sesuai DOM, dipakai untuk menentukan section aktif saat scroll.
-const sectionIds = ['beranda', 'fitur', 'jelajahi', 'tentang']
+const sectionIds = ['beranda', 'program', 'fitur', 'keunggulan', 'testimoni', 'faq', 'tentang']
 
 const features = [
   {
     icon: Compass,
-    title: 'Jelajahi materi',
-    text: `${universeCatalog.length} dunia pengetahuan dengan pencarian serta filter jalur dan jenjang.`,
+    title: 'Materi Seleksi Mandiri',
+    text: 'Materi dibagi per program, subtes, dan mata pelajaran supaya mudah dicari.',
   },
   {
     icon: BookOpen,
     title: 'Modul belajar',
-    text: 'Materi ringkas per topik yang bisa dibuka dari halaman detail topik.',
+    text: 'Setiap topik punya ringkasan materi yang bisa dibuka sebelum latihan soal.',
   },
   {
     icon: ListChecks,
-    title: 'Kuis',
-    text: 'Soal per topik dengan pembahasan dan riwayat hasil yang tersimpan.',
+    title: 'Kuis dan pembahasan',
+    text: 'Kerjakan soal per topik, lalu baca pembahasan dan lihat riwayat skor.',
   },
   {
     icon: Gamepad2,
     title: 'Game edukatif',
-    text: `${games.length} game dengan skor yang tercatat di akunmu.`,
+    text: `${games.length} game untuk latihan ringan di sela belajar.`,
   },
   {
     icon: ScrollText,
-    title: 'Quest',
-    text: `${quests.length} quest yang bisa diselesaikan untuk mendapat XP.`,
+    title: 'Quest belajar',
+    text: `${quests.length} quest harian dan mingguan dengan hadiah XP.`,
   },
   {
     icon: Route,
     title: 'Journey',
-    text: 'Peta perjalanan belajarmu untuk melihat topik yang sudah dan belum diselesaikan.',
+    text: 'Lihat urutan materi yang sudah selesai dan yang belum dipelajari.',
   },
   {
     icon: Sparkles,
     title: 'Companion',
-    text: 'Pilih karakter pendamping dan sesuaikan tampilannya.',
+    text: 'Pilih karakter pendamping belajarmu.',
   },
   {
     icon: Swords,
     title: 'Duel pengetahuan',
-    text: 'Ajak teman, jawab pertanyaan yang setara, lalu lihat hasilnya.',
+    text: 'Ajak teman adu jawaban soal, lalu bandingkan hasilnya.',
   },
   {
     icon: Trophy,
     title: 'Peringkat',
-    text: 'Bandingkan progres belajarmu lewat leaderboard.',
+    text: 'Lihat posisi belajarmu di leaderboard.',
   },
   {
     icon: Palette,
     title: 'Personalisasi',
-    text: 'Atur tema, warna aksen, densitas, dan latar tampilan.',
+    text: 'Ganti tema, warna aksen, kepadatan tampilan, dan latar aplikasi.',
   },
   {
     icon: Award,
     title: 'Progres belajar',
-    text: 'XP, level, streak, badge, dan skill passport dari aktivitasmu.',
+    text: 'XP, level, streak, badge, dan skill passport tersimpan di akunmu.',
   },
   {
     icon: MessageCircle,
-    title: 'Teman & pesan',
-    text: 'Tambah teman, lihat profil mereka, dan ngobrol langsung di aplikasi.',
+    title: 'Teman dan pesan',
+    text: 'Tambah teman dan kirim pesan langsung dari aplikasi.',
   },
   {
     icon: Users,
     title: 'Ruang belajar',
-    text: 'Belajar bareng teman dalam satu ruang yang tetap fokus pada materi.',
+    text: 'Belajar bersama teman dalam satu ruang diskusi.',
   },
   {
     icon: Search,
     title: 'Pencarian global',
-    text: 'Cari topik, game, quest, dan pengguna dari satu kolom pencarian.',
+    text: 'Cari topik, kuis, game, quest, dan pengguna.',
   },
   {
     icon: Bell,
     title: 'Pusat notifikasi',
-    text: 'Pengingat belajar dari aktivitas nyata, lengkap dengan notifikasi browser.',
+    text: 'Notifikasi aktivitas dan pengingat belajar, termasuk lewat browser.',
   },
   {
     icon: Lightbulb,
     title: 'Curiosity box',
-    text: 'Simpan rasa penasaranmu dan kembangkan jadi eksplorasi baru.',
+    text: 'Simpan pertanyaan yang muncul saat belajar untuk dibahas nanti.',
   },
   {
     icon: CalendarDays,
     title: 'Ringkasan belajar',
-    text: 'Lihat kembali perjalanan dan pencapaianmu dalam ringkasan mingguan.',
+    text: 'Rekap aktivitas dan pencapaian mingguanmu.',
   },
   {
     icon: Smartphone,
     title: 'Pasang aplikasi',
-    text: 'Install Nalarin di perangkatmu dan buka halaman utama meski sedang offline.',
+    text: 'Pasang Evenlyns sebagai aplikasi dan buka materi utama saat offline.',
   },
   {
     icon: Flame,
     title: 'Streak harian',
-    text: 'Streak hanya bertambah saat ada aktivitas belajar valid, dengan animasi api singkat di dashboard saat naik.',
+    text: 'Streak bertambah setiap ada aktivitas belajar yang tercatat.',
   },
   {
     icon: Target,
     title: 'Target belajar',
-    text: 'Tentukan 5–30 menit per hari saat onboarding; dashboard dan timer fokus mengikuti targetmu.',
+    text: 'Atur target harian 5 sampai 30 menit saat onboarding. Dashboard dan timer mengikuti target itu.',
   },
   {
     icon: Timer,
     title: 'Focus Timer',
-    text: 'Pantau waktu berjalan dan sisa sesi lewat panel mengambang yang bisa digeser di halaman mana pun. Ada empat suasana, mode layar penuh, alarm, dan +20 XP.',
+    text: 'Timer fokus dengan empat pilihan suasana, mode layar penuh, alarm, dan hadiah 20 XP.',
   },
   {
     icon: Bookmark,
     title: 'Koleksi catatan',
-    text: 'Simpan modul dan catatan pribadi, lalu baca kembali semuanya dari satu halaman.',
+    text: 'Simpan modul dan catatan pribadi untuk dibaca ulang sebelum ujian.',
   },
   {
     icon: Download,
     title: 'Ekspor PDF',
-    text: 'Ekspor materi, kuis, dan catatan ke PDF; cakupan semua dikemas jadi ZIP per topik.',
+    text: 'Unduh materi, kuis, dan catatan sebagai PDF, atau unduh semuanya dalam ZIP per topik.',
   },
   {
     icon: ShieldCheck,
     title: 'Keamanan akun',
-    text: 'Masuk dengan email atau username, verifikasi email, pemulihan kata sandi, dan sesi user serta admin yang terpisah.',
+    text: 'Login dengan email atau username, verifikasi email, reset kata sandi, dan sesi admin terpisah.',
   },
 ]
 
-const universeImages: Record<string, string> = {
-  TK: 'topic-creative',
-  SD: 'topic-science',
-  SMP: 'topic-science',
-  SMA: 'topic-mind',
-  SNBT: 'topic-history',
-  SKD: 'topic-history',
-  TKA: 'topic-digital',
-  Teknologi: 'topic-digital',
-}
+const programBenefits = [
+  {
+    icon: ListChecks,
+    title: 'Latihan soal berbasis website',
+    text: 'Soal latihan bisa dikerjakan langsung dari browser.',
+  },
+  {
+    icon: Target,
+    title: 'Try out mingguan',
+    text: 'Ada try out tiap minggu untuk melihat kesiapanmu.',
+  },
+  {
+    icon: Compass,
+    title: 'Konsultasi jurusan dan IPI',
+    text: 'Konsultasi pemilihan jurusan dan IPI bersama tentor.',
+  },
+  {
+    icon: Users,
+    title: 'Kelas Zoom 3 kali seminggu',
+    text: 'Kelas live lewat Zoom tiga kali dalam seminggu.',
+  },
+  {
+    icon: BookOpen,
+    title: 'Akses 50+ materi digital',
+    text: 'Tersedia lebih dari 50 materi belajar digital.',
+  },
+  {
+    icon: Lightbulb,
+    title: 'Strategi jitu seleksi mandiri',
+    text: 'Bahas strategi pengerjaan dan persiapan seleksi mandiri.',
+  },
+]
 
-const featuredUniverses = universeCatalog
-  .filter((universe) => universeImages[universe.title])
-  .map((universe) => ({ ...universe, image: universeImages[universe.title] }))
+const advantages = [
+  {
+    icon: Award,
+    title: 'Tentor berpengalaman dari PTN ternama',
+    text: 'Kelas dibimbing tentor dari PTN ternama.',
+  },
+  {
+    icon: Route,
+    title: 'Sistem belajar fleksibel dan terstruktur',
+    text: 'Materi tersusun berurutan dan bisa diikuti sesuai jadwalmu.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Pendampingan proses pendaftaran',
+    text: 'Kamu dibantu memahami alur pendaftaran seleksi mandiri.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Biaya terjangkau dengan fasilitas lengkap',
+    text: 'Biaya program 55K dengan akses materi, try out, dan kelas Zoom.',
+  },
+]
+
+const featuredUniverses = [
+  {
+    id: 'upnvj',
+    title: 'UPNVJ Jakarta',
+    image: 'topic-history',
+    jalur: 'SEMA UPNVJ · Akademik & Prestasi',
+    description: 'Persiapan Seleksi Mandiri UPN "Veteran" Jakarta (SEMA UPNVJ) melalui Tes Literasi Bela Negara: 100 soal dalam 110 menit.',
+    subcategories: ['Literasi Bela Negara', 'Bahasa Indonesia', 'Bahasa Inggris', 'Numerasi Bela Negara', 'Kewarganegaraan', 'Pancasila', 'Wawasan Kebangsaan'],
+    officialLabel: 'penmaru.upnvj.ac.id',
+    officialUrl: 'https://penmaru.upnvj.ac.id/',
+  },
+  {
+    id: 'upnvy',
+    title: 'UPNVY Yogyakarta',
+    image: 'topic-science',
+    jalur: 'Kapasitas Bela Negara-1 (BN-1) & BN-2',
+    description: 'Persiapan Seleksi Mandiri Skema Kapasitas Bela Negara-1 (BN-1) UPN "Veteran" Yogyakarta. Tersedia juga skema BN-2 tanpa tes tulis.',
+    subcategories: ['Potensi Skolastik', 'Pancasila', 'Sejarah Kebangsaan', 'Kewarganegaraan', 'Bela Negara'],
+    officialLabel: 'pmb.upnyk.ac.id',
+    officialUrl: 'https://pmb.upnyk.ac.id/',
+  },
+  {
+    id: 'upnvjt',
+    title: 'UPNVJT Jawa Timur',
+    image: 'topic-digital',
+    jalur: 'SM-CBT · Jalur mandiri lainnya',
+    description: 'Persiapan Seleksi Mandiri UPN "Veteran" Jawa Timur melalui SM-CBT. Jalur mandiri lain: SM-Unggul, SM-UTBK, dan SM-Prestasi.',
+    subcategories: ['Tes Potensi Akademik', 'Literasi Bahasa Indonesia', 'Literasi Bahasa Inggris', 'Tes Matematika'],
+    officialLabel: 'ppmb.upnjatim.ac.id',
+    officialUrl: 'https://ppmb.upnjatim.ac.id/',
+  },
+]
+
+const audiencePills = ['Siswa kelas 12', 'Gap year', 'Alumni SMA/SMK/MA']
+
+const registrationSteps = [
+  { title: 'Pilih kampus & jalur', text: 'Tentukan targetmu: UPNVJ (SEMA), UPNVY (BN-1/BN-2), atau UPNVJT (SM-CBT).' },
+  { title: 'Daftar & konsultasi', text: 'Chat Lani di WhatsApp atau buat akun belajar, lalu ikuti onboarding.' },
+  { title: 'Belajar & latihan', text: 'Buka 50+ materi digital, kerjakan latihan soal, try out mingguan, dan kelas Zoom 3 kali seminggu.' },
+  { title: 'Ikuti seleksi', text: 'Ikuti timeline kampusmu dengan pendampingan alur pendaftaran dan konsultasi jurusan/IPI.' },
+]
+
+const faqs = [
+  {
+    q: 'Apa itu Seleksi Mandiri Bela Negara UPN?',
+    a: 'Seleksi mandiri yang diselenggarakan UPN "Veteran" untuk menjaring mahasiswa baru. Setiap kampus punya nama dan skema yang berbeda: UPNVJ (SEMA UPNVJ), UPNVY (Kapasitas Bela Negara-1/2), dan UPNVJT (SM-CBT dan jalur mandiri lainnya).',
+  },
+  {
+    q: 'Apa bedanya persiapan untuk UPNVJ, UPNVY, dan UPNVJT?',
+    a: 'UPNVJ menekankan Tes Literasi Bela Negara (100 soal/110 menit). UPNVY BN-1 menguji Potensi Skolastik, Pancasila, Sejarah Kebangsaan, Kewarganegaraan, dan Bela Negara. UPNVJT SM-CBT berbasis nilai UTBK dan akademik. Materi Evenlyns disusun per kampus dan subtes.',
+  },
+  {
+    q: 'Apakah harus punya nilai UTBK-SNBT?',
+    a: 'Tergantung kampus dan jalur yang dipilih. UPNVJ Jalur Akademik memakai nilai UTBK-SNBT + Tes Literasi Bela Negara; UPNVY BN-1 memakai tes tulis mandiri; UPNVJT SM-CBT mempertimbangkan nilai UTBK dan akademik. Cek jalur pilihanmu di kartu materi atau tanyakan ke Lani.',
+  },
+  {
+    q: 'Berapa biaya program dan apa saja yang didapat?',
+    a: 'Biaya program 55K. Sudah termasuk akses 50+ materi digital, latihan soal, try out mingguan, kelas Zoom 3 kali seminggu, konsultasi jurusan dan IPI, serta pendampingan pendaftaran.',
+  },
+  {
+    q: 'Apakah bisa belajar untuk lebih dari satu kampus UPN?',
+    a: 'Bisa. Materi tersedia untuk UPNVJ Jakarta, UPNVY Yogyakarta, dan UPNVJT Jawa Timur, jadi kamu bisa menyiapkan beberapa jalur sekaligus.',
+  },
+  {
+    q: 'Bagaimana cara mendaftar?',
+    a: 'Klik Daftar Sekarang untuk membuat akun, atau chat Lani di WhatsApp 083124708827 untuk konsultasi dan pendaftaran. Setelah daftar, kamu bisa mulai belajar dan ikut kelas Zoom serta try out mingguan.',
+  },
+  {
+    q: 'Kapan jadwal seleksi mandiri UPN dibuka?',
+    a: 'Jadwal pendaftaran, tes, dan pengumuman berbeda tiap kampus dan diperbarui setiap tahun. Cek situs resmi masing-masing kampus atau tanyakan jadwal terbaru ke Lani di WhatsApp.',
+  },
+]
 
 export default function Landing() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('beranda')
   const [scrolled, setScrolled] = useState(false)
   const [selectedUniverse, setSelectedUniverse] = useState<(typeof featuredUniverses)[number] | null>(null)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [selectedTestimonial, setSelectedTestimonial] = useState<TestimonialImage | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -180,6 +330,20 @@ export default function Landing() {
       document.body.style.overflow = previousOverflow
     }
   }, [selectedUniverse])
+
+  useEffect(() => {
+    if (!selectedTestimonial) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedTestimonial(null)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [selectedTestimonial])
 
   useEffect(() => {
     const updateActive = () => {
@@ -296,9 +460,9 @@ export default function Landing() {
     <div className="landing-light min-h-screen overflow-x-clip bg-bg text-ink">
       <header className={`sticky top-0 z-40 border-b border-line bg-surface transition-shadow ${scrolled ? 'shadow-card' : ''}`}>
         <div className="relative mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 md:px-6">
-          <Link to="/" aria-label="Nalarin beranda"><Logo /></Link>
+          <Link to="/" aria-label="Evenlyns beranda"><Logo /></Link>
 
-          <nav className="hidden items-center gap-8 text-[13px] font-semibold md:flex" aria-label="Navigasi publik">
+          <nav className="hidden items-center gap-5 text-[13px] font-semibold md:flex xl:gap-8" aria-label="Navigasi publik">
             {navLinks.map((l) => {
               const id = l.href.slice(1)
               const isActive = activeSection === id
@@ -316,8 +480,7 @@ export default function Landing() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link to="/masuk" className="btn btn-ghost hidden px-4 !text-[13px] text-muted sm:inline-flex">Masuk</Link>
-            <Link to="/daftar" className="btn btn-primary !px-5 !py-2.5 !text-[13px]">Mulai Belajar</Link>
+            <Link to="/daftar" className="btn btn-primary !px-5 !py-2.5 !text-[13px]">Daftar Sekarang</Link>
             <button
               className="grid h-9 w-9 place-items-center rounded-xl text-ink hover:bg-accent-soft md:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
@@ -345,8 +508,7 @@ export default function Landing() {
                   </a>
                 )
               })}
-              <Link to="/masuk" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-accent-soft hover:text-accent">Masuk</Link>
-              <Link to="/daftar" className="btn btn-primary mt-2 !text-xs">Mulai Belajar</Link>
+              <Link to="/daftar" className="btn btn-primary mt-2 !text-xs">Daftar Sekarang</Link>
             </nav>
           )}
         </div>
@@ -356,33 +518,130 @@ export default function Landing() {
         <section id="beranda" className="relative w-full scroll-mt-16">
           <img
             src={asset('hero-banner', 'svg')}
-            alt="Knowledge Universe: pulau apung dengan kastil, awan, planet, mascot astronaut, dan ponsel Nalarin"
+            alt="Ilustrasi pulau belajar Evenlyns dengan maskot kucing biru bertelinga headphone"
             data-parallax="0.12"
             className="block aspect-[9/4] h-[520px] w-full object-cover object-[96%_center] md:h-auto md:object-fill"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F2FF]/95 via-[#F6F2FF]/75 to-[#F6F2FF]/10 md:bg-none" aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#EAF1FF]/95 via-[#EAF1FF]/75 to-[#EAF1FF]/10 md:bg-none" aria-hidden="true" />
           <div className="absolute inset-0 flex items-center">
             <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6">
               <div className="min-w-0 max-w-md md:max-w-[560px] lg:max-w-[640px]">
-                <h1 data-anim className="anim anim-hero-title font-display text-[30px] font-extrabold leading-[1.06] tracking-tight text-[#25233A] sm:text-[40px] md:text-[clamp(48px,3.6vw,72px)]">
-                  Your Curiosity<br />Deserves a<br /><span className="text-accent">Universe.</span>
+                <h1 data-anim className="anim anim-hero-title font-display text-[30px] font-extrabold leading-[1.06] tracking-tight text-[#153382] sm:text-[40px] md:text-[clamp(48px,3.6vw,72px)]">
+                  Belajar untuk<br />Seleksi Mandiri<br /><span className="text-accent">Belanegara.</span>
                 </h1>
-                <p data-anim className="anim anim-hero-copy mt-4 max-w-md text-[13px] leading-relaxed text-[#5B5875] md:text-[clamp(13px,0.95vw,16px)]">
-                  Explore knowledge, discover new skills, and grow together through a learning experience designed around you.
+                <p data-anim className="anim anim-hero-copy mt-4 max-w-md text-[13px] leading-relaxed text-[#5D7198] md:text-[clamp(13px,0.95vw,16px)]">
+                  Bimbel online Evenlyns membantu kamu belajar 50+ materi digital, mengerjakan latihan soal, dan mengikuti try out mingguan. Kelas Zoom tiga kali seminggu dan pendampingan pendaftaran sudah termasuk.
                 </p>
+                <div data-anim className="anim anim-hero-copy mt-4 flex flex-wrap gap-2 text-[11px] font-bold md:text-xs">
+                  <span className="rounded-lg bg-[#153382] px-3 py-1.5 text-white">Biaya program: hanya 55K</span>
+                  <span className="rounded-lg border border-[#D4E3FC] bg-white/85 px-3 py-1.5 text-[#153382]">Try out mingguan</span>
+                  <span className="rounded-lg border border-[#D4E3FC] bg-white/85 px-3 py-1.5 text-[#153382]">Kelas Zoom 3 kali seminggu</span>
+                  <span className="rounded-lg border border-[#D4E3FC] bg-white/85 px-3 py-1.5 text-[#153382]">600+ siswa lolos</span>
+                </div>
                 <div data-anim className="anim anim-hero-cta mt-6 flex flex-wrap gap-3">
-                  <Link to="/daftar" className="btn btn-primary group min-h-11 !px-5 !py-2.5 !text-xs">Mulai Perjalanan <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></Link>
-                  <Link to="/fitur" className="btn btn-outline min-h-11 !px-5 !py-2.5 !text-xs">Jelajahi Nalarin</Link>
+                  <Link to="/daftar" className="btn btn-primary min-h-11 !px-5 !py-2.5 !text-xs">Daftar Sekarang</Link>
+                  <a href="#program" className="btn btn-outline min-h-11 !px-5 !py-2.5 !text-xs">Lihat Program</a>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
+        <section id="program" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-8 md:px-6 md:py-10">
+          <div data-anim className="anim anim-slide-left">
+            <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Program Belajar & Benefit</h2>
+            <p className="mt-2 text-sm text-muted">Yang kamu dapatkan setelah mendaftar di Bimbel Seleksi Mandiri Belanegara.</p>
+          </div>
+          <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            {programBenefits.map((benefit, index) => {
+              const Icon = benefit.icon
+              return (
+                <div
+                  key={benefit.title}
+                  data-anim
+                  className="anim anim-feature group flex gap-3 bg-surface p-4 hover:border-accent/40"
+                  style={{ transitionDelay: `${index * 45}ms` }}
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
+                    <Icon size={18} strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-sm font-extrabold">{benefit.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">{benefit.text}</p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="mt-12 flex items-end justify-between gap-4">
+            <div data-anim className="anim anim-cta-title">
+              <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Materi dan Jalur Persiapan</h2>
+              <p className="mt-1.5 text-sm text-muted">
+                Materi disusun khusus untuk Seleksi Mandiri Bela Negara di seluruh kampus UPN "Veteran": UPNVJ Jakarta, UPNVY Yogyakarta, dan UPNVJT Jawa Timur. Klik salah satu untuk melihat cakupan materinya.
+              </p>
+            </div>
+            <Link to="/daftar" className="group hidden shrink-0 items-center gap-1 text-xs font-bold text-accent hover:underline sm:inline-flex">
+              Daftar Sekarang
+            </Link>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {featuredUniverses.map((universe, index) => (
+              <button
+                key={universe.id}
+                type="button"
+                onClick={() => setSelectedUniverse(universe)}
+                aria-label={`Lihat detail ${universe.title}`}
+                data-anim
+                className="card anim anim-universe lift shine group flex min-h-[210px] min-w-0 flex-col items-center justify-center !p-3 text-center hover:border-accent/40"
+                style={{ transitionDelay: `${index * 60}ms` }}
+              >
+                <div className="h-24 w-full">
+                  <img
+                    src={asset(universe.image, 'svg')}
+                    alt=""
+                    className="asset-float h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                    style={{ animationDelay: `${(index % 4) * 450}ms` }}
+                  />
+                </div>
+                <p className="mt-2 font-display text-[13px] font-extrabold leading-tight">{universe.title}</p>
+                <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-muted">{universe.subcategories.slice(0, 3).join(' · ')}</p>
+              </button>
+            ))}
+          </div>
+
+          <div id="alur" className="mt-12 scroll-mt-20">
+            <div data-anim className="anim anim-slide-left flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Alur Pendaftaran &amp; Persiapan</h2>
+                <p className="mt-1.5 text-sm text-muted">Empat langkah dari konsultasi sampai ikut seleksi. Jadwal resmi tiap kampus mengikuti pengumuman tahun berjalan.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {audiencePills.map((pill) => (
+                  <span key={pill} className="pill !text-[11px]">{pill}</span>
+                ))}
+              </div>
+            </div>
+            <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {registrationSteps.map((step, index) => (
+                <li key={step.title} data-anim className="card anim anim-feature relative overflow-hidden !p-4" style={{ transitionDelay: `${index * 50}ms` }}>
+                  <span className="pointer-events-none absolute right-2 top-1 font-display text-[44px] font-extrabold leading-none text-accent/10">0{index + 1}</span>
+                  <p className="relative font-display text-sm font-extrabold">{step.title}</p>
+                  <p className="relative mt-1.5 text-xs leading-relaxed text-muted">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+            <div data-anim className="anim anim-slide-right mt-3 flex flex-col items-start justify-between gap-3 rounded-2xl border border-line bg-accent-soft/60 p-4 sm:flex-row sm:items-center">
+              <p className="text-xs leading-relaxed text-muted">Jadwal pendaftaran, tes, dan pengumuman beda tiap kampus dan diperbarui setiap tahun. Tanyakan jadwal terbaru ke Lani.</p>
+              <a href={waLink} target="_blank" rel="noreferrer" className="btn btn-primary shrink-0 !px-4 !py-2 !text-xs">Tanya Jadwal via WhatsApp</a>
+            </div>
+          </div>
+        </section>
+
         <section id="fitur" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-10 md:px-6 md:py-12">
           <div data-anim className="anim anim-slide-left">
-            <h2 className="section-heading font-display text-[26px] font-extrabold md:text-[32px]">Learning Meets Play</h2>
-            <p className="mt-2 text-sm text-muted">Semua fitur yang bisa kamu pakai setelah membuat akun.</p>
+            <h2 className="section-heading font-display text-[26px] font-extrabold md:text-[32px]">Fitur Belajar di Evenlyns</h2>
+            <p className="mt-2 text-sm text-muted">Fitur yang bisa dipakai setelah kamu membuat akun.</p>
           </div>
           <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature, index) => {
@@ -407,54 +666,162 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="jelajahi" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-8 md:px-6 md:py-10">
-          <div className="flex items-end justify-between gap-4">
-            <div data-anim className="anim anim-cta-title">
-              <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Explore Knowledge Universe</h2>
-              <p className="mt-1.5 text-sm text-muted">
-                Pilih dari {universeCatalog.length} dunia pengetahuan. Berikut {featuredUniverses.length} di antaranya, lengkap dengan topik yang bisa kamu pelajari.
-              </p>
-            </div>
-            <Link to="/daftar" className="group hidden shrink-0 items-center gap-1 text-xs font-bold text-accent hover:underline sm:inline-flex">
-              Jelajahi Semua <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-            </Link>
+        <section id="keunggulan" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-8 md:px-6 md:py-10">
+          <div data-anim className="anim anim-slide-left">
+            <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Keunggulan Evenlyns</h2>
+            <p className="mt-2 text-sm text-muted">Kenapa siswa belajar di Evenlyns.</p>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {featuredUniverses.map((universe, index) => (
-              <button
-                key={universe.id}
-                type="button"
-                onClick={() => setSelectedUniverse(universe)}
-                aria-label={`Lihat detail ${universe.title}`}
-                data-anim
-                className="card anim anim-universe lift shine group flex min-h-[210px] min-w-0 flex-col items-center justify-center !p-3 text-center hover:border-accent/40"
-                style={{ transitionDelay: `${index * 60}ms` }}
-              >
-                <div className="h-24 w-full">
-                  <img
-                    src={asset(universe.image, 'svg')}
-                    alt=""
-                    className="asset-float h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
-                    style={{ animationDelay: `${(index % 4) * 450}ms` }}
-                  />
+          <div className="mt-8 rounded-[28px] border border-line bg-gradient-to-br from-[#EAF1FF] via-white to-[#F7FAFF] p-4 sm:p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {advantages.map((advantage, index) => {
+                const Icon = advantage.icon
+                return (
+                  <div
+                    key={advantage.title}
+                    data-anim
+                    className="anim anim-slide-left relative overflow-hidden rounded-2xl border border-white bg-surface p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-hover"
+                    style={{ transitionDelay: `${index * 60}ms` }}
+                  >
+                    <span className="pointer-events-none absolute right-1 top-0 font-display text-[64px] font-extrabold leading-none text-accent/10">0{index + 1}</span>
+                    <div className="relative flex items-start gap-4">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent text-white shadow-[0_8px_20px_-8px_rgba(78,133,253,.7)]">
+                        <Icon size={22} strokeWidth={2} />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="font-display text-base font-extrabold leading-snug">{advantage.title}</h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-muted">{advantage.text}</p>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div data-anim className="anim anim-slide-right mt-4 flex flex-col items-start justify-between gap-4 rounded-2xl bg-[#153382] p-5 text-white sm:flex-row sm:items-center sm:p-6">
+              <div className="flex items-center gap-4">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-white"><Trophy size={22} /></span>
+                <div>
+                  <p className="font-display text-3xl font-extrabold leading-none">600+</p>
+                  <p className="mt-1 font-display text-sm font-extrabold">siswa lolos seleksi mandiri</p>
                 </div>
-                <p className="mt-2 font-display text-[13px] font-extrabold leading-tight">{universe.title}</p>
-                <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-muted">{universe.subcategories.slice(0, 3).join(' · ')}</p>
-              </button>
-            ))}
+              </div>
+              <p className="max-w-xs text-xs leading-relaxed text-white/75">Terbukti mengantarkan 600+ siswa lolos seleksi mandiri.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="testimoni" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-8 md:px-6 md:py-10">
+          <div data-anim className="anim anim-slide-left relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#153382] via-[#1E4AA5] to-[#4E85FD] px-4 pb-10 pt-8 text-white sm:px-6 md:pb-12 md:pt-10">
+            <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-20 -right-12 h-64 w-64 rounded-full bg-[#8FB6FF]/25 blur-3xl" aria-hidden="true" />
+            <Sparkles className="pointer-events-none absolute right-8 top-7 text-white/35" size={28} aria-hidden="true" />
+            <Sparkles className="pointer-events-none absolute left-10 top-24 hidden text-white/20 md:block" size={20} aria-hidden="true" />
+
+            <div className="relative mx-auto max-w-2xl text-center">
+              <span className="pill !bg-white/15 !text-white">Cerita siswa</span>
+              <h2 className="section-heading mt-3 font-display text-[24px] font-extrabold text-white md:text-[32px] [&::after]:mx-auto">Testimoni Siswa Evenlyns</h2>
+              <p className="mt-3 text-xs leading-relaxed text-white/75 md:text-sm">Cerita dan bukti dari siswa yang sudah belajar bersama Evenlyns. Klik gambar untuk memperbesar.</p>
+            </div>
+
+            <div className="relative mt-8 space-y-4">
+              {testimonialRows.map((items, rowIndex) => (
+                <div key={rowIndex} className="testimonial-marquee overflow-hidden">
+                  <div className={`testimonial-track flex w-max ${rowIndex === 1 ? 'testimonial-track-reverse' : ''}`}>
+                    {[0, 1].map((group) => (
+                      <div key={group} className="flex shrink-0 items-center gap-4 pr-4" aria-hidden={group === 1 ? 'true' : undefined}>
+                        {items.map((item, index) => {
+                          const tilt = testimonialTilts[(index + rowIndex) % testimonialTilts.length]
+                          const isPlaceholder = !item.src
+                          return (
+                            <button
+                              key={`${group}-${index}-${item.name}`}
+                              type="button"
+                              disabled={isPlaceholder}
+                              tabIndex={group === 1 || isPlaceholder ? -1 : undefined}
+                              onClick={() => { if (item.src) setSelectedTestimonial(item) }}
+                              aria-label={isPlaceholder ? 'Placeholder testimoni siswa' : `Perbesar testimoni ${index + 1}`}
+                              className={`group relative shrink-0 ${tilt} transition-transform duration-300 hover:z-10 hover:-translate-y-1 hover:rotate-0 disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:rotate-0`}
+                            >
+                              <span className="absolute -top-2 left-1/2 z-10 h-3.5 w-14 -translate-x-1/2 -rotate-3 rounded-sm bg-[#EAF1FF]/90 shadow-sm" aria-hidden="true" />
+                              <span className="block rounded-[18px] bg-white p-2 shadow-[0_18px_40px_-18px_rgba(8,18,38,.6)]">
+                                {item.src ? (
+                                  <img
+                                    src={item.src}
+                                    alt={`Testimoni siswa Evenlyns ${index + 1}`}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="block h-[300px] w-[210px] rounded-xl bg-[#F4F8FF] object-contain sm:h-[320px] sm:w-[240px] lg:h-[340px] lg:w-[260px]"
+                                  />
+                                ) : (
+                                  <span className="flex h-[300px] w-[210px] flex-col items-center justify-center gap-2 rounded-xl bg-accent-soft px-4 text-center sm:h-[320px] sm:w-[240px] lg:h-[340px] lg:w-[260px]">
+                                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-accent shadow-card">
+                                      <MessageCircle size={20} />
+                                    </span>
+                                    <span className="font-display text-sm font-extrabold text-[#153382]">Testimoni siswa</span>
+                                    <span className="text-[11px] leading-relaxed text-[#5D7198]">Screenshot testimoni akan tampil di sini.</span>
+                                  </span>
+                                )}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <p className="text-xs text-white/80">Mau jadi cerita sukses berikutnya?</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link to="/daftar" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90">Daftar Sekarang</Link>
+                <a href={waLink} target="_blank" rel="noreferrer" className="btn border border-white/40 bg-white/10 !px-5 !py-2.5 !text-xs !text-white hover:bg-white/20">
+                  <MessageCircle size={14} /> Chat Lani
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-8 md:px-6 md:py-10">
+          <div data-anim className="anim anim-slide-left">
+            <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Pertanyaan Seputar Seleksi Mandiri Bela Negara</h2>
+            <p className="mt-2 text-sm text-muted">Jawaban singkat untuk hal yang paling sering ditanyakan calon peserta.</p>
+          </div>
+          <div className="mt-6 grid gap-3">
+            {faqs.map((faq, index) => {
+              const isOpen = openFaq === index
+              return (
+                <div key={faq.q} data-anim className="card anim anim-slide-left overflow-hidden !p-0" style={{ transitionDelay: `${index * 40}ms` }}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${index}`}
+                    className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left md:px-5"
+                  >
+                    <span className="font-display text-sm font-extrabold md:text-base">{faq.q}</span>
+                    <ChevronDown size={18} className={`shrink-0 text-accent transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <p id={`faq-answer-${index}`} className="px-4 pb-4 text-xs leading-relaxed text-muted md:px-5 md:text-sm">{faq.a}</p>
+                  )}
+                </div>
+              )
+            })}
           </div>
         </section>
 
         <section className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-10">
           <div data-anim className="anim anim-slide-right relative h-[300px] overflow-hidden rounded-card border border-line md:h-[330px] lg:h-auto lg:aspect-[4/1]">
-            <img data-parallax="0.08" src={asset('banner-learning-space', 'svg')} alt="Companion Nalarin dan ponsel yang menampilkan aplikasi Nalarin" className="absolute inset-0 h-full w-full object-cover object-[95%_center] md:object-center" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F1ECFF]/95 via-[#F1ECFF]/75 to-[#F1ECFF]/20 md:hidden" aria-hidden="true" />
+            <img data-parallax="0.08" src={asset('banner-learning-space', 'svg')} alt="Maskot kucing Evenlyns bertelinga headphone di samping ponsel berisi ikon aplikasi belajar" className="absolute inset-0 h-full w-full object-cover object-[95%_center] md:object-center" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#ECF6FF]/95 via-[#ECF6FF]/75 to-[#ECF6FF]/20 md:hidden" aria-hidden="true" />
             <div className="relative z-10 flex h-full max-w-md flex-col justify-center px-6 py-8 md:px-12">
-              <h2 className="font-display text-[22px] font-extrabold leading-snug text-[#25233A] md:text-[28px]">Make Your Learning Space Yours.</h2>
-              <p className="mt-3 text-xs leading-relaxed text-[#5B5875] md:text-sm">
-                Pilih tema terang, gelap, atau mengikuti sistem. Atur warna aksen, densitas tampilan, dan companion yang menemani belajarmu.
+              <h2 className="font-display text-[22px] font-extrabold leading-snug text-[#153382] md:text-[28px]">Atur Tampilan Belajarmu.</h2>
+              <p className="mt-3 text-xs leading-relaxed text-[#5D7198] md:text-sm">
+                Pilih mode terang, gelap, atau ikut sistem. Warna aksen, kepadatan tampilan, dan companion bisa diubah dari menu Personalisasi.
               </p>
-              <Link to="/daftar" className="btn btn-primary mt-6 w-fit !px-5 !py-2.5 !text-xs">Mulai Menyesuaikan <ArrowRight size={14} /></Link>
+              <Link to="/daftar" className="btn btn-primary mt-6 w-fit !px-5 !py-2.5 !text-xs">Daftar untuk Menyesuaikan</Link>
             </div>
           </div>
         </section>
@@ -462,25 +829,31 @@ export default function Landing() {
         <section id="tentang" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-8 md:px-6 md:py-10">
           <div className="mb-6 grid gap-4 md:grid-cols-[1.3fr_1fr] md:items-end">
             <div data-anim className="anim anim-slide-left">
-              <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Tentang Nalarin</h2>
+              <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Tentang Evenlyns</h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-                Nalarin adalah platform belajar personal yang menggabungkan eksplorasi pengetahuan, kuis dan game edukatif, serta belajar bersama teman dalam satu tempat.
+                Evenlyns adalah bimbel Seleksi Mandiri Belanegara. Programnya mencakup latihan soal berbasis website, try out mingguan, kelas Zoom tiga kali seminggu, konsultasi jurusan dan IPI, serta pendampingan pendaftaran.
               </p>
             </div>
             <div data-anim className="anim anim-slide-right space-y-1.5 text-xs leading-relaxed text-muted">
-              <p>Onboarding tujuh langkah menyesuaikan minat, tujuan, dan target harianmu.</p>
-              <p>XP, level, streak, dan skill passport merekam progres belajarmu.</p>
+              <p>Onboarding mengatur fokus belajar, target harian, dan companion.</p>
+              <p>Progres belajar tercatat lewat XP, level, streak, dan skill passport.</p>
+              <p>Fitur teman dan pesan bisa dipakai untuk belajar bersama.</p>
             </div>
           </div>
-          <div data-anim className="anim anim-cta-title relative h-[330px] overflow-hidden rounded-card md:h-[370px] lg:h-auto lg:aspect-[4/1]">
-            <img data-parallax="0.08" src={asset('cta-banner', 'svg')} alt="Pulau pengetahuan mengambang dengan gerbang cahaya di latar ungu" className="absolute inset-0 h-full w-full object-cover object-[81%_center] md:object-center" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#5B45C8]/90 via-[#7563E8]/60 to-[#7563E8]/25 md:hidden" aria-hidden="true" />
-            <div className="relative z-10 flex h-full max-w-lg flex-col justify-center px-6 py-10 md:px-12">
-              <h2 className="font-display text-[24px] font-extrabold leading-tight text-white md:text-[34px]">
-                Every Great Discovery<br />Starts with Curiosity.
+          <div data-anim className="anim anim-cta-title relative min-h-[420px] overflow-hidden rounded-card md:min-h-[440px] lg:min-h-0 lg:aspect-[4/1]">
+            <img src={asset('cta-banner', 'svg')} alt="Pulau pengetahuan mengambang dengan gerbang cahaya dan air terjun di latar biru" className="absolute inset-0 h-full w-full object-cover object-[81%_center] md:object-center" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#1F63B4]/90 via-[#3184DB]/60 to-[#4EA8FD]/25 md:hidden" aria-hidden="true" />
+            <div className="relative z-10 flex max-w-lg flex-col justify-center px-6 py-10 md:px-12 md:py-12 lg:h-full lg:max-w-[580px] lg:px-10 lg:py-3 xl:py-5">
+              <p className="mb-2 text-sm font-extrabold text-white lg:mb-1 lg:text-xs">Biaya program: hanya 55K</p>
+              <h2 className="font-display text-[24px] font-extrabold leading-tight text-white md:text-[34px] lg:text-[30px] xl:text-[32px]">
+                Daftar Bimbel<br />Seleksi Mandiri Belanegara.
               </h2>
-              <p className="mt-3 text-sm text-white/90">Mulai dari satu topik yang membuatmu penasaran, lalu lihat seberapa jauh kamu bisa pergi.</p>
-              <Link to="/daftar" className="btn mt-6 w-fit border-0 bg-white !px-6 !py-2.5 !text-accent hover:bg-white/90">Mulai Belajar <ArrowRight size={15} /></Link>
+              <p className="mt-3 text-sm text-white/90 lg:mt-1.5 lg:text-[13px]">Daftar lewat WhatsApp atau buat akun untuk mulai belajar di platform.</p>
+              <div className="mt-6 flex flex-wrap gap-2 lg:mt-3">
+                <a href="https://wa.me/6283124708827?text=Halo%20Lani%2C%20saya%20ingin%20mendaftar%20Bimbel%20Seleksi%20Mandiri%20Belanegara." target="_blank" rel="noreferrer" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90 lg:!py-2"><MessageCircle size={15} /> Chat Lani di WhatsApp</a>
+                <Link to="/daftar" className="btn border border-white/40 bg-white/10 !px-5 !py-2.5 !text-xs !text-white hover:bg-white/20 lg:!py-2">Buat Akun Belajar</Link>
+              </div>
+              <p className="mt-3 text-[11px] text-white/80 lg:mt-1.5 lg:text-[10px]">Info pendaftaran dan testimoni: WhatsApp 083124708827 (Lani)</p>
             </div>
           </div>
         </section>
@@ -502,7 +875,7 @@ export default function Landing() {
                 </span>
                 <div>
                   <h2 id="universe-dialog-title" className="font-display text-lg font-extrabold">{selectedUniverse.title}</h2>
-                  <p className="text-[11px] font-bold text-accent">Dunia pengetahuan</p>
+                  <p className="text-[11px] font-bold text-accent">Materi seleksi mandiri</p>
                 </div>
               </div>
               <button
@@ -515,7 +888,10 @@ export default function Landing() {
                 <X size={18} />
               </button>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-muted">{selectedUniverse.description}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="pill !py-1 !text-[11px]">{selectedUniverse.jalur}</span>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{selectedUniverse.description}</p>
             <div className="mt-4">
               <p className="label">Topik yang dibahas</p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -524,11 +900,43 @@ export default function Landing() {
                 ))}
               </div>
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-muted">Modul, kuis, dan game di dunia ini terbuka setelah kamu membuat akun.</p>
+            <p className="mt-4 text-xs leading-relaxed text-muted">
+              Sumber resmi:{' '}
+              <a href={selectedUniverse.officialUrl} target="_blank" rel="noreferrer" className="font-bold text-accent hover:underline">
+                {selectedUniverse.officialLabel} <ExternalLink size={11} className="inline" />
+              </a>
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">Modul, kuis, dan latihan di program ini bisa dibuka setelah kamu membuat akun.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link to="/daftar" className="btn btn-primary min-h-11 !text-xs">Daftar untuk mulai</Link>
+              <Link to="/daftar" className="btn btn-primary min-h-11 !text-xs">Daftar Sekarang</Link>
               <button type="button" onClick={() => setSelectedUniverse(null)} className="btn btn-outline min-h-11 !text-xs">Tutup</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {selectedTestimonial && (
+        <div className="backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" onClick={() => setSelectedTestimonial(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Testimoni siswa Evenlyns"
+            className="modal-in relative max-h-[92vh] max-w-2xl overflow-auto rounded-card bg-surface p-2 shadow-hover sm:p-3"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedTestimonial(null)}
+              aria-label="Tutup testimoni"
+              className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-surface/90 text-muted shadow-card transition-colors hover:text-ink"
+            >
+              <X size={18} />
+            </button>
+            <img
+              src={selectedTestimonial.src}
+              alt={`Testimoni siswa Evenlyns — ${selectedTestimonial.name}`}
+              className="mx-auto block h-auto max-h-[86vh] w-auto max-w-full rounded-xl object-contain"
+            />
           </div>
         </div>
       )}
@@ -537,10 +945,22 @@ export default function Landing() {
         <div data-anim className="anim anim-footer mx-auto grid max-w-[1200px] gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:px-6">
           <div>
             <Logo />
-            <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted">Learn Beyond Limits. Jelajahi pengetahuan, belajar sambil bermain, dan bertumbuh bersama Nalarin.</p>
+            <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted">Bimbel Seleksi Mandiri Belanegara. Evenlyns for Future, Fights to Win.</p>
+            <p className="mt-2 text-xs font-bold text-accent"><a href={waLink} target="_blank" rel="noreferrer" className="hover:underline">WhatsApp 083124708827 (Lani)</a></p>
             <div className="mt-4 flex gap-2">
-              <a href="https://github.com/ayusafitri721/nalarin" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="GitHub Nalarin"><Github size={15} /></a>
+              <a href={waLink} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="Chat WhatsApp 083124708827 (Lani)">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.695.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                </svg>
+              </a>
+              <a href="https://www.instagram.com/evenlyns.educa" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="Instagram @evenlyns.educa"><Instagram size={15} /></a>
+              <a href="https://www.tiktok.com/@evenlynsbimbelmandiri" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="TikTok @evenlynsbimbelmandiri">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" />
+                </svg>
+              </a>
             </div>
+            <p className="mt-2 text-[11px] text-muted">Instagram @evenlyns.educa · TikTok @evenlynsbimbelmandiri</p>
           </div>
           <div>
             <p className="font-display text-xs font-extrabold">Navigasi</p>
@@ -557,9 +977,20 @@ export default function Landing() {
           </div>
         </div>
         <div className="border-t border-line">
-          <div className="mx-auto max-w-[1200px] px-4 py-5 text-center text-[11px] text-muted md:px-6">© {new Date().getFullYear()} Nalarin. All rights reserved.</div>
+          <div className="mx-auto max-w-[1200px] px-4 py-5 text-center text-[11px] text-muted md:px-6">© {new Date().getFullYear()} Evenlyns. All rights reserved.</div>
         </div>
       </footer>
+
+      <a
+        href={waLink}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat Lani di WhatsApp"
+        title="Chat Lani di WhatsApp"
+        className="fixed bottom-6 left-6 z-30 grid h-11 w-11 place-items-center rounded-full bg-accent text-accent-on shadow-hover transition-transform duration-300 hover:scale-105"
+      >
+        <MessageCircle size={18} />
+      </a>
 
       <button
         type="button"

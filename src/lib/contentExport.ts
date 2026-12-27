@@ -111,10 +111,10 @@ export function buildQuestionRows(topics: Topic[], quizzes: Quiz[]): QuestionRow
 export async function exportQuestionsToXlsx(topics: Topic[], quizzes: Quiz[]): Promise<number> {
   const rows = buildQuestionRows(topics, quizzes)
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'Nalarin Admin'
+  workbook.creator = 'Evenlyns Admin'
   workbook.created = new Date()
 
-  const worksheet = workbook.addWorksheet('Soal Nalarin', {
+  const worksheet = workbook.addWorksheet('Soal Evenlyns', {
     properties: { tabColor: { argb: ACCENT } },
     views: [{ state: 'frozen', ySplit: 1 }],
   })
@@ -126,13 +126,13 @@ export async function exportQuestionsToXlsx(topics: Topic[], quizzes: Quiz[]): P
     styleBodyRow(sheetRow, index)
   })
 
-  await downloadWorkbook(workbook, `nalarin-soal-${new Date().toISOString().slice(0, 10)}.xlsx`)
+  await downloadWorkbook(workbook, `evenlyns-soal-${new Date().toISOString().slice(0, 10)}.xlsx`)
   return rows.length
 }
 
 export async function downloadQuestionTemplate(): Promise<void> {
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'Nalarin Admin'
+  workbook.creator = 'Evenlyns Admin'
   workbook.created = new Date()
 
   const worksheet = workbook.addWorksheet('Template Soal', {
@@ -202,7 +202,7 @@ export async function downloadQuestionTemplate(): Promise<void> {
   note.getCell(2).font = { name: 'Inter', size: 10, color: { argb: MUTED } }
   note.getCell(2).alignment = { vertical: 'top', wrapText: true }
 
-  await downloadWorkbook(workbook, 'template-soal-nalarin.xlsx')
+  await downloadWorkbook(workbook, 'template-soal-evenlyns.xlsx')
 }
 
 export interface ImportedQuestion {

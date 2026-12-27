@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { normalizeAvatar } from './avatarImage'
 import type { AppUser, QuizResult } from '@/store/useAppStore'
 import type { OnboardingData, ThemeState } from '@/types'
 
@@ -78,7 +79,7 @@ export function buildProfilePatch(user: AppUser | null, onboarding: OnboardingDa
     username: user?.username || fallbackEmail.split('@')[0] || 'learner',
     full_name: user?.name ?? 'Learner',
     email: user?.email ?? fallbackEmail,
-    avatar: user?.avatar ?? '#7563E8',
+    avatar: normalizeAvatar(user?.avatar),
     bio: user?.bio ?? null,
     companion: user?.companion ?? 'nori',
     level: user?.level ?? 1,
@@ -129,7 +130,7 @@ export async function fetchRemoteState(userId: string): Promise<RemoteState | nu
         name: profile.full_name ?? 'Learner',
         username: profile.username ?? '',
         email: profile.email ?? '',
-        avatar: profile.avatar ?? '#7563E8',
+        avatar: normalizeAvatar(profile.avatar),
         bio: profile.bio ?? undefined,
         companion: profile.companion ?? 'nori',
         level: profile.level ?? 1,

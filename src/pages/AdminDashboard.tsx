@@ -62,7 +62,7 @@ export default function AdminDashboard() {
       <div>
         <span className="pill"><Database size={13} /> Admin Dashboard</span>
         <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Panel Pengelola</h1>
-        <p className="mt-1.5 text-sm text-muted">Ringkasan konten yang dipakai seluruh aplikasi Nalarin.</p>
+        <p className="mt-1.5 text-sm text-muted">Ringkasan konten yang dipakai seluruh aplikasi Evenlyns.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

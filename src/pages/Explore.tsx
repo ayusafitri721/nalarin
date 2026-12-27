@@ -97,7 +97,7 @@ export default function Explore() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            backgroundImage: "url('/assets/nalarin/bg-explore-pulau.svg')",
+            backgroundImage: "url('/assets/evenlyns/bg-explore-pulau.svg')",
             backgroundSize: '100% 100%',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
@@ -169,7 +169,7 @@ export default function Explore() {
           {universes.map((u) => (
             <Link key={u.id} to={`/app/explore?track=${u.track}`} className="card group flex flex-col items-center gap-2 !p-3 text-center transition-transform hover:-translate-y-1 hover:shadow-hover">
               <span className="grid h-14 w-14 place-items-center rounded-2xl" style={{ background: u.soft }}>
-                <img src={`/assets/nalarin/landing/${categoryArt[u.title]}.svg`} alt="" aria-hidden="true" className="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110" />
+                <img src={`/assets/evenlyns/landing/${categoryArt[u.title]}.svg`} alt="" aria-hidden="true" className="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110" />
               </span>
               <span className="text-[11px] font-bold leading-tight">{u.title}</span>
             </Link>
@@ -186,7 +186,7 @@ export default function Explore() {
             {filtered.map((t) => (
               <Link key={t.id} to={`/app/topic/${t.slug}`} className="card group overflow-hidden !p-0 transition-all hover:-translate-y-1 hover:shadow-hover">
                 <div className="relative h-28 overflow-hidden" style={{ background: t.soft }}>
-                  <img src={`/assets/nalarin/landing/${topicArt(t.title)}.svg`} alt="" aria-hidden="true" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110" />
+                  <img src={`/assets/evenlyns/landing/${topicArt(t.title)}.svg`} alt="" aria-hidden="true" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110" />
                   <span className="absolute left-3 top-3 rounded-full bg-surface/85 px-2.5 py-1 text-[10px] font-bold text-ink">{t.grade ? `Kelas ${t.grade}` : universes.find((u) => u.track === t.track)?.title ?? t.difficulty}</span>
                 </div>
                 <div className="p-4">

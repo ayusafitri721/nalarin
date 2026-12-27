@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { isAdmin } from './adminAuth'
+import { DEFAULT_AVATAR, normalizeAvatar } from './avatarImage'
 import { useAppStore, type AppUser } from '@/store/useAppStore'
 import type { OnboardingData, ThemeState } from '@/types'
 import {
@@ -49,7 +50,7 @@ let timer: ReturnType<typeof setTimeout> | null = null
 let unsubStore: (() => void) | null = null
 let unsubAuth: (() => void) | null = null
 
-const LINK_NOTICE_KEY = 'nalarin:linked-account-notice'
+const LINK_NOTICE_KEY = 'evenlyns:linked-account-notice'
 
 function fallbackUser(email: string): AppUser {
   const base = email.split('@')[0] || 'learner'
@@ -63,18 +64,20 @@ function fallbackUser(email: string): AppUser {
     longestStreak: 0,
     totalActiveDays: 0,
     companion: 'nori',
-    avatar: '#7563E8',
+    avatar: DEFAULT_AVATAR,
   }
 }
 
 /** Akun lama menyimpan mode 'system' dengan palet default; samakan dengan landing/login. */
 function normalizeTheme(theme: ThemeState): ThemeState {
+  const accent = theme.accent.toLowerCase() === '#7563e8' ? '#4E85FD' : theme.accent
+  const updated = accent === theme.accent ? theme : { ...theme, accent }
   const untouchedDefault =
-    theme.mode === 'system' &&
-    theme.accent.toLowerCase() === '#7563e8' &&
-    theme.density === 'comfortable' &&
-    theme.backgroundStyle === 'minimal'
-  return untouchedDefault ? { ...theme, mode: 'light' } : theme
+    updated.mode === 'system' &&
+    accent.toLowerCase() === '#4e85fd' &&
+    updated.density === 'comfortable' &&
+    updated.backgroundStyle === 'minimal'
+  return untouchedDefault ? { ...updated, mode: 'light' } : updated
 }
 
 function currentProgress(): ProgressPayload {
@@ -93,9 +96,10 @@ function applyRemote(remote: RemoteState) {
   const mergedUser = Object.keys(remote.user).length
     ? { ...(s.user ?? fallbackUser(remote.user.email ?? '')), ...remote.user }
     : s.user
+  const normalizedUser = mergedUser ? { ...mergedUser, avatar: normalizeAvatar(mergedUser.avatar) } : mergedUser
 
   useAppStore.setState({
-    ...(mergedUser ? { user: mergedUser } : {}),
+    ...(normalizedUser ? { user: normalizedUser } : {}),
     ...(remote.onboarding ? { onboarding: remote.onboarding } : {}),
     ...(remote.theme ? { theme: normalizeTheme(remote.theme) } : {}),
     ...(remote.progress

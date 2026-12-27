@@ -57,7 +57,7 @@ export function QuizPage() {
     const finalAnswers = { ...answers, [question.id]: selected! }
     const finalScore = quiz.questions.filter((q) => finalAnswers[q.id] === q.correctId).length
     const result: QuizResult = { quizId: quiz.id, score: finalScore, total: quiz.questions.length, answers: finalAnswers, completedAt: new Date().toISOString() }
-    sessionStorage.setItem(`nalarin-quiz-${quiz.id}`, JSON.stringify(result))
+    sessionStorage.setItem(`evenlyns-quiz-${quiz.id}`, JSON.stringify(result))
     submitQuiz(result)
     navigate(`/app/quiz/${quiz.id}/result`)
   }
@@ -131,7 +131,7 @@ export function QuizResultPage() {
   const result = useAppStore((s) => s.quizResults.find((r) => r.quizId === quizId))
   const stored = result ?? (() => {
     try {
-      const raw = sessionStorage.getItem(`nalarin-quiz-${quizId}`)
+      const raw = sessionStorage.getItem(`evenlyns-quiz-${quizId}`)
       return raw ? (JSON.parse(raw) as QuizResult) : null
     } catch { return null }
   })()

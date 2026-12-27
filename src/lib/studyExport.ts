@@ -102,7 +102,7 @@ class PdfDocument {
     this.doc.setFont('helvetica', 'bold')
     this.doc.setFontSize(26)
     this.doc.setTextColor(255, 255, 255)
-    this.doc.text('NALARIN', logo ? MARGIN + 20 : MARGIN, logo ? 24 : 24)
+    this.doc.text('EVENLYNS', logo ? MARGIN + 20 : MARGIN, logo ? 24 : 24)
     this.doc.setFontSize(19)
     this.doc.text(safe(title), MARGIN, 51)
     this.doc.setFont('helvetica', 'normal')
@@ -120,7 +120,7 @@ class PdfDocument {
     this.doc.setFont('helvetica', 'bold')
     this.doc.setFontSize(8)
     this.doc.setTextColor(r, g, b)
-    this.doc.text('NALARIN - RINGKASAN BELAJAR', MARGIN, 12)
+    this.doc.text('EVENLYNS - RINGKASAN BELAJAR', MARGIN, 12)
     this.doc.setDrawColor(220, 220, 230)
     this.doc.line(MARGIN, 15, WIDTH - MARGIN, 15)
     this.y = 24
@@ -214,7 +214,7 @@ class PdfDocument {
       this.doc.setFont('helvetica', 'normal')
       this.doc.setFontSize(8)
       this.doc.setTextColor(140, 140, 155)
-      this.doc.text(`Nalarin - halaman ${page} dari ${pages}`, MARGIN, HEIGHT - 10)
+      this.doc.text(`Evenlyns - halaman ${page} dari ${pages}`, MARGIN, HEIGHT - 10)
     }
     return this.doc
   }
@@ -278,14 +278,14 @@ export async function exportStudyPdf(options: StudyExportOptions): Promise<numbe
     ? topics
     : topics.filter((topic) => topic.lessons.some((lesson) => lesson.id === lessonId))
   const doc = await buildPdf(options, selected, kinds, 'Ringkasan Belajar', scope === 'lesson' ? 'Modul yang sedang dipelajari' : scope === 'topic' ? 'Topik terkait' : 'Seluruh topik')
-  doc.save(`nalarin-belajar-${new Date().toISOString().slice(0, 10)}.pdf`)
+  doc.save(`evenlyns-belajar-${new Date().toISOString().slice(0, 10)}.pdf`)
   return kinds.length
 }
 
 export async function exportStudyZip(options: StudyExportOptions): Promise<number> {
   const { kinds, topics, quizzes, notes } = options
   const zip = new JSZip()
-  const root = zip.folder('nalarin-belajar')!
+  const root = zip.folder('evenlyns-belajar')!
   const date = new Date().toISOString().slice(0, 10)
   let count = 0
 
@@ -321,10 +321,10 @@ export async function exportStudyZip(options: StudyExportOptions): Promise<numbe
 
   root.file(
     'PETUNJUK.txt',
-    safe('Ekspor Nalarin\n\nFolder materi berisi PDF materi per topik.\nFolder kuis berisi PDF soal dan pembahasan per topik.\nFolder catatan berisi PDF kumpulan catatan pribadimu.\n\nCatatan yang ditandai bookmark akan diberi keterangan tersimpan di koleksi.'),
+    safe('Ekspor Evenlyns\n\nFolder materi berisi PDF materi per topik.\nFolder kuis berisi PDF soal dan pembahasan per topik.\nFolder catatan berisi PDF kumpulan catatan pribadimu.\n\nCatatan yang ditandai bookmark akan diberi keterangan tersimpan di koleksi.'),
   )
 
   const blob = await zip.generateAsync({ type: 'blob' })
-  downloadBlob(blob, `nalarin-belajar-${date}.zip`)
+  downloadBlob(blob, `evenlyns-belajar-${date}.zip`)
   return count
 }

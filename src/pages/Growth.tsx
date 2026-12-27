@@ -13,7 +13,7 @@ export function CompanionPage() {
   const updateProfile = useAppStore((s) => s.updateProfile)
   const showToast = useAppStore((s) => s.showToast)
   const [selected, setSelected] = useState(user?.companion ?? 'nori')
-  const [background, setBackground] = useState('#EEEBFF')
+  const [background, setBackground] = useState('#EAF1FF')
   const name = companions.find((c) => c.id === selected)?.name ?? 'Mochi'
 
   const save = () => {
@@ -45,7 +45,7 @@ export function CompanionPage() {
             <div className="mt-4">
               <label className="label">Background preview</label>
               <div className="flex gap-2">
-                {['#EEEBFF', '#E7F6EF', '#FFF0E7', '#FCEAF2'].map((b) => (
+                {['#EAF1FF', '#D4E3FC', '#CEDEFB', '#BDD3FA'].map((b) => (
                   <button key={b} onClick={() => setBackground(b)} className={cn('h-9 w-9 rounded-full border-2', background === b ? 'border-ink' : 'border-transparent')} style={{ background: b }} aria-label={`Background ${b}`} />
                 ))}
               </div>
@@ -57,7 +57,7 @@ export function CompanionPage() {
         <section className="card h-fit lg:sticky lg:top-20">
           <p className="mb-3 text-center text-xs font-bold text-muted">Preview</p>
           <div className="relative grid h-56 place-items-center rounded-2xl" style={{ background }}>
-            <img src={companionAssets[selected]} alt={`Companion ${name}`} className="h-[150px] w-[150px] object-contain drop-shadow-[0_12px_18px_rgba(37,35,58,.18)]" />
+            <img src={companionAssets[selected]} alt={`Companion ${name}`} className="h-[150px] w-[150px] object-contain drop-shadow-[0_12px_18px_rgba(15,35,82,.18)]" />
           </div>
           <p className="mt-3 text-center font-display text-lg font-extrabold">{name}</p>
           <div className="mt-4 flex items-center justify-between text-xs"><span className="text-muted">Level {user?.level ?? 1}</span><span className="font-bold text-accent">{user?.xp ?? 0} XP</span></div>

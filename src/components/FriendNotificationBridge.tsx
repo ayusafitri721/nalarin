@@ -29,7 +29,7 @@ export function FriendNotificationBridge() {
             if (!readNotificationPrefs().social) return
             await showBrowserNotification({
               title: `${name} ingin berteman`,
-              body: 'Buka Nalarin untuk menerima atau menolak.',
+              body: 'Buka Evenlyns untuk menerima atau menolak.',
               href: '/app/friends',
               tag: `friend-${senderId}`,
             })

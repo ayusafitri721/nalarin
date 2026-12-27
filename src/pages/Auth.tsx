@@ -29,16 +29,16 @@ function AuthLayout({ title, subtitle, tabs, children }: { title: string; subtit
         <div className="relative hidden md:block">
           <div
             className="absolute inset-0 bg-cover"
-            style={{ backgroundImage: 'url(/assets/nalarin/landing/bg-login-panel.svg)', backgroundPosition: 'center 25%' }}
+            style={{ backgroundImage: 'url(/assets/evenlyns/landing/bg-login-panel.svg)', backgroundPosition: 'center 25%' }}
             role="img"
-            aria-label="Pulau pengetahuan Nalarin dan teman belajar"
+            aria-label="Pulau pengetahuan Evenlyns dan teman belajar"
           />
           <div className="relative flex h-full flex-col justify-between p-8">
             <div className="mt-auto text-center">
-              <h2 className="font-display text-3xl font-extrabold text-[#25233A] drop-shadow-sm">Welcome Back!</h2>
-              <p className="mx-auto mt-2 max-w-xs text-sm text-[#5B5875]">Lanjutkan perjalanan belajarmu di Nalarin.</p>
+              <h2 className="font-display text-3xl font-extrabold text-[#153382] drop-shadow-sm">Welcome Back!</h2>
+              <p className="mx-auto mt-2 max-w-xs text-sm text-[#5D7198]">Lanjutkan perjalanan belajarmu di Evenlyns.</p>
             </div>
-            <p className="mt-6 text-center text-xs text-[#858398]">Learn Beyond Limits · Explore. Learn. Grow.</p>
+            <p className="mt-6 text-center text-xs text-[#5D7198]">Learn Beyond Limits · Explore. Learn. Grow.</p>
           </div>
         </div>
         <div className="flex items-center justify-center px-4 py-6 sm:px-8 md:px-10">
@@ -174,7 +174,7 @@ export function Login() {
       </form>
       <Divider label="atau masuk dengan" />
       <button className="btn btn-outline w-full py-3" onClick={signInWithGoogle}>
-        <img src="/assets/nalarin/landing/google-icon.png" alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
+        <img src="/assets/evenlyns/landing/google-icon.png" alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
         Google
       </button>
       <p className="mt-4 text-center text-sm text-muted">Belum punya akun? <Link to="/daftar" className="font-bold text-accent hover:underline">Daftar sekarang</Link></p>
@@ -182,7 +182,7 @@ export function Login() {
   )
 }
 
-const REGISTER_DRAFT_KEY = 'nalarin-register-draft'
+const REGISTER_DRAFT_KEY = 'evenlyns-register-draft'
 
 export function Register() {
   const navigate = useNavigate()
@@ -255,8 +255,8 @@ export function Register() {
 
   return (
     <AuthLayout
-      title="Buat Akun Nalarin"
-      subtitle="Mulai perjalanan belajarmu yang personal bersama Nalarin."
+      title="Buat Akun Evenlyns"
+      subtitle="Mulai perjalanan belajarmu yang personal bersama Evenlyns."
       tabs={<AuthTabs active="daftar" />}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
@@ -312,7 +312,7 @@ export function Register() {
       </form>
       <Divider label="atau daftar dengan" />
       <button className="btn btn-outline w-full py-3" onClick={signUpWithGoogle}>
-        <img src="/assets/nalarin/landing/google-icon.png" alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
+        <img src="/assets/evenlyns/landing/google-icon.png" alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
         Google
       </button>
       <p className="mt-4 text-center text-sm text-muted">Akun baru memakai email yang dipilih di atas. Email Google harus terverifikasi.</p>
@@ -421,7 +421,7 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthLayout title="Ubah Password" subtitle="Buat password baru untuk akun Nalarinmu" tabs={<AuthTabs active="masuk" />}>
+    <AuthLayout title="Ubah Password" subtitle="Buat password baru untuk akun Evenlyns-mu" tabs={<AuthTabs active="masuk" />}>
       {checking ? (
         <p className="text-sm text-muted">Memeriksa tautan pemulihan...</p>
       ) : error ? (

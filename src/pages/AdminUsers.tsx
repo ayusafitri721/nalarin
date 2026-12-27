@@ -66,7 +66,7 @@ export default function AdminUsers() {
         <div>
           <span className="pill"><Users size={13} /> Manajemen Pengguna</span>
           <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Pengguna Terdaftar</h1>
-          <p className="mt-1.5 text-sm text-muted">Pantau akun yang sudah mendaftar dan progres awal mereka di Nalarin.</p>
+          <p className="mt-1.5 text-sm text-muted">Pantau akun yang sudah mendaftar dan progres awal mereka di Evenlyns.</p>
         </div>
         <button onClick={() => void load()} disabled={loading} className="btn btn-outline !text-xs" aria-label="Muat ulang daftar pengguna">
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Muat ulang

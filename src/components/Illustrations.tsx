@@ -5,17 +5,17 @@ import type { Universe } from '@/types'
 export function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5 select-none', className)}>
-      <img src="/assets/nalarin/landing/logo.svg" alt="" aria-hidden="true" className="h-9 w-9 shrink-0 object-contain" />
-      {!compact && <span className="font-display text-[19px] font-extrabold tracking-tight">Nalarin</span>}
+      <img src="/assets/evenlyns/landing/logo.svg" alt="" aria-hidden="true" className="h-9 w-9 shrink-0 object-contain" />
+      {!compact && <span className="font-display text-[19px] font-extrabold tracking-tight">Evenlyns</span>}
     </span>
   )
 }
 
 const mascotColors: Record<string, { main: string; light: string; dark: string; cheek: string }> = {
-  nori: { main: '#9B8BF5', light: '#C6BCFF', dark: '#6D5AD1', cheek: '#F6A8C4' },
-  lumi: { main: '#F5B66E', light: '#FFDCA8', dark: '#D68A3E', cheek: '#F08C96' },
-  kiko: { main: '#EE8C79', light: '#FFC2B4', dark: '#CB6655', cheek: '#F7A0B5' },
-  mimo: { main: '#7FB2EE', light: '#B9D7FA', dark: '#4D84C6', cheek: '#F3A6BC' },
+  nori: { main: '#5E94F0', light: '#91B9FD', dark: '#2B4070', cheek: '#BDD3FA' },
+  lumi: { main: '#4EA8FD', light: '#B3DAFF', dark: '#2E60B8', cheek: '#BDD3FA' },
+  kiko: { main: '#4E85FD', light: '#91B9FD', dark: '#153382', cheek: '#CEDEFB' },
+  mimo: { main: '#72A2F5', light: '#CEDEFB', dark: '#2B4070', cheek: '#91B9FD' },
 }
 
 export function Mascot({
@@ -36,7 +36,7 @@ export function Mascot({
   const isCelebrating = mood === 'celebrating'
 
   return (
-    <svg width={size} height={size} viewBox="0 0 160 160" fill="none" className={cn('drop-shadow-[0_12px_18px_rgba(37,35,58,.18)]', className)} role="img" aria-label={`Maskot ${id}`}>
+    <svg width={size} height={size} viewBox="0 0 160 160" fill="none" className={cn('drop-shadow-[0_12px_18px_rgba(15,35,82,.18)]', className)} role="img" aria-label={`Maskot ${id}`}>
       <defs>
         <linearGradient id={`body${uid}`} x1="40" y1="30" x2="120" y2="140" gradientUnits="userSpaceOnUse">
           <stop stopColor={c.light} />
@@ -61,14 +61,14 @@ export function Mascot({
       <ellipse cx="102" cy="94" rx="6" ry="8" fill={c.cheek} opacity=".75" />
       <ellipse cx="65" cy="80" rx={isCurious ? 9 : 7} ry={isCurious ? 11 : 9} fill="#fff" />
       <ellipse cx="95" cy="80" rx={isCurious ? 9 : 7} ry={isCurious ? 11 : 9} fill="#fff" />
-      <circle cx={isThinking ? 68 : 66} cy={isCurious ? 82 : 81} r="4" fill="#25233A" />
-      <circle cx={isThinking ? 98 : 96} cy={isCurious ? 82 : 81} r="4" fill="#25233A" />
+      <circle cx={isThinking ? 68 : 66} cy={isCurious ? 82 : 81} r="4" fill="#153382" />
+      <circle cx={isThinking ? 98 : 96} cy={isCurious ? 82 : 81} r="4" fill="#153382" />
       <circle cx="67" cy="79" r="1.4" fill="#fff" />
       <circle cx="97" cy="79" r="1.4" fill="#fff" />
       {isCelebrating ? (
-        <path d="M70 98c5 8 15 8 20 0" stroke="#25233A" strokeWidth="3" strokeLinecap="round" />
+        <path d="M70 98c5 8 15 8 20 0" stroke="#153382" strokeWidth="3" strokeLinecap="round" />
       ) : (
-        <path d={isThinking ? 'M73 101c4-3 10-3 14 0' : 'M71 99c5 6 13 6 18 0'} stroke="#25233A" strokeWidth="3" strokeLinecap="round" />
+        <path d={isThinking ? 'M73 101c4-3 10-3 14 0' : 'M71 99c5 6 13 6 18 0'} stroke="#153382" strokeWidth="3" strokeLinecap="round" />
       )}
       <ellipse cx="31" cy="98" rx="9" ry="7" transform="rotate(-25 31 98)" fill={c.main} />
       <ellipse cx="129" cy="98" rx="9" ry="7" transform="rotate(25 129 98)" fill={c.main} />
@@ -209,18 +209,18 @@ export function UniverseArt({
 export function HeroScene({ className }: { className?: string }) {
   return (
     <div className={cn('relative', className)}>
-      <div className="absolute inset-0 overflow-hidden rounded-[28px]" style={{ background: 'linear-gradient(180deg, #F3F0FF, #FFFFFF)' }}>
-        <UniverseArt art="castle" accent="#7563E8" soft="#EFEBFF" className="h-full w-full" label="Knowledge Universe Nalarin" />
+      <div className="absolute inset-0 overflow-hidden rounded-[28px]" style={{ background: 'linear-gradient(180deg, #EAF1FF, #FFFFFF)' }}>
+        <UniverseArt art="castle" accent="#4E85FD" soft="#EAF1FF" className="h-full w-full" label="Knowledge Universe Evenlyns" />
       </div>
-      <span className="absolute left-[7%] top-[14%] h-7 w-7 rounded-full bg-[#8E82E8]/70 shadow-card" />
-      <span className="absolute right-[7%] top-[10%] h-9 w-9 rounded-full border-[3px] border-[#D9A25B]/60 bg-[#F2B65E]/30 shadow-card" />
-      <span className="absolute right-[15%] top-[30%] h-3.5 w-3.5 rounded-full bg-[#E58AB6]/70" />
+      <span className="absolute left-[7%] top-[14%] h-7 w-7 rounded-full bg-[#3D72CE]/70 shadow-card" />
+      <span className="absolute right-[7%] top-[10%] h-9 w-9 rounded-full border-[3px] border-[#153382]/60 bg-[#4E85FD]/30 shadow-card" />
+      <span className="absolute right-[15%] top-[30%] h-3.5 w-3.5 rounded-full bg-[#4E85FD]/70" />
       <div className="absolute bottom-[3%] left-1/2 w-[48%] -translate-x-1/2">
-        <svg viewBox="0 0 240 70" className="h-full w-full drop-shadow-[0_10px_14px_rgba(37,35,58,.16)]" role="img" aria-label="Buku terbuka">
-          <path d="M12 14c38-8 78-6 108 6v42c-30-12-70-14-108-6V14Z" fill="#ffffff" stroke="#EAE8F2" strokeWidth="2" />
-          <path d="M228 14c-38-8-78-6-108 6v42c30-12 70-14 108-6V14Z" fill="#ffffff" stroke="#EAE8F2" strokeWidth="2" />
-          <path d="M30 26h66M30 36h52M30 46h60M144 26h66M144 36h52M144 46h60" stroke="#D7D3E8" strokeWidth="3" strokeLinecap="round" />
-          <path d="M120 20v42" stroke="#7563E8" strokeWidth="3" opacity=".5" />
+        <svg viewBox="0 0 240 70" className="h-full w-full drop-shadow-[0_10px_14px_rgba(15,35,82,.16)]" role="img" aria-label="Buku terbuka">
+          <path d="M12 14c38-8 78-6 108 6v42c-30-12-70-14-108-6V14Z" fill="#ffffff" stroke="#D4E3FC" strokeWidth="2" />
+          <path d="M228 14c-38-8-78-6-108 6v42c30-12 70-14 108-6V14Z" fill="#ffffff" stroke="#D4E3FC" strokeWidth="2" />
+          <path d="M30 26h66M30 36h52M30 46h60M144 26h66M144 36h52M144 46h60" stroke="#BDD3FA" strokeWidth="3" strokeLinecap="round" />
+          <path d="M120 20v42" stroke="#4E85FD" strokeWidth="3" opacity=".5" />
         </svg>
       </div>
       <Mascot id="nori" size={96} mood="happy" className="absolute bottom-[13%] left-1/2 z-10 -translate-x-1/2" />
@@ -235,7 +235,7 @@ export function CloudBackdrop({ className }: { className?: string }) {
       <defs>
         <linearGradient id={`cloud${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop stopColor="#FFFFFF" stopOpacity=".95" />
-          <stop offset="1" stopColor="#DAD4FF" stopOpacity=".55" />
+          <stop offset="1" stopColor="#BDD3FA" stopOpacity=".55" />
         </linearGradient>
         <filter id={`soft${uid}`} x="-30%" y="-60%" width="160%" height="220%">
           <feGaussianBlur stdDeviation="7" />

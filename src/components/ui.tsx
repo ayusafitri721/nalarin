@@ -4,6 +4,7 @@ import { Check, Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 import { companionAssets } from '@/data/content'
+import { DEFAULT_AVATAR, isAvatarImage, normalizeAvatar } from '@/lib/avatarImage'
 
 export function ProgressBar({ value, className, tone }: { value: number; className?: string; tone?: string }) {
   return (
@@ -42,15 +43,16 @@ export function EmptyState({ icon, title, description, action }: { icon?: React.
   )
 }
 
-export function Avatar({ color = '#7563E8', name, size = 36 }: { color?: string; name?: string; size?: number }) {
+export function Avatar({ color = DEFAULT_AVATAR, name, size = 36 }: { color?: string; name?: string; size?: number }) {
   const initials = (name ?? 'N').split(' ').map((s) => s[0]).slice(0, 2).join('').toUpperCase()
-  const isImage = typeof color === 'string' && color.startsWith('data:image/')
+  const avatar = normalizeAvatar(color)
+  const isImage = isAvatarImage(avatar)
   return (
     <span
       className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-extrabold text-white"
-      style={{ width: size, height: size, background: isImage ? 'var(--surface-2)' : color, fontSize: size * 0.36 }}
+      style={{ width: size, height: size, background: isImage ? 'var(--surface-2)' : avatar, fontSize: size * 0.36 }}
     >
-      {isImage ? <img src={color} alt={`Avatar ${name ?? 'pengguna'}`} className="h-full w-full rounded-full object-cover" /> : initials}
+      {isImage ? <img src={avatar} alt={`Avatar ${name ?? 'pengguna'}`} className="h-full w-full rounded-full object-cover" /> : initials}
       <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-surface bg-success" />
     </span>
   )

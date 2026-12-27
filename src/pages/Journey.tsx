@@ -46,7 +46,7 @@ export default function Journey() {
       <div
         className="pointer-events-none fixed inset-0"
         style={{
-          backgroundImage: "url('/assets/nalarin/journey-bg.svg')",
+          backgroundImage: "url('/assets/evenlyns/journey-bg.svg')",
           backgroundRepeat: 'repeat',
           backgroundSize: '480px 480px',
           filter: `hue-rotate(${backgroundHue}deg)`,

@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { normalizeAvatar } from './avatarImage'
 
 export interface FriendUser {
   id: string
@@ -82,7 +83,7 @@ export async function fetchFriendsState(): Promise<FriendsState> {
     id: row.id,
     username: row.username || row.full_name?.toLowerCase().replace(/\s+/g, '') || 'learner',
     name: row.full_name || row.username || 'Learner',
-    avatar: row.avatar || '#7563E8',
+    avatar: normalizeAvatar(row.avatar),
     level: row.level ?? 1,
     xp: row.xp ?? 0,
     streak: row.streak ?? 0,

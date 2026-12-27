@@ -1,4 +1,4 @@
-# NALARIN — Product Blueprint, PRD, dan UI/UX Specification
+# EVENLYNS — Product Blueprint, PRD, dan UI/UX Specification
 
 > **Tagline:** Learn Beyond Limits.  
 > **Kategori produk:** Personal Knowledge, Exploration & Social Learning Platform  
@@ -39,13 +39,13 @@
 
 # 1. Ringkasan Produk
 
-## 1.1 Apa itu Nalarin?
+## 1.1 Apa itu Evenlyns?
 
-**Nalarin** adalah platform pembelajaran digital yang menggabungkan eksplorasi pengetahuan, pembelajaran interaktif, gamifikasi, personalisasi, dan interaksi sosial dalam satu pengalaman web.
+**Evenlyns** adalah platform pembelajaran digital yang menggabungkan eksplorasi pengetahuan, pembelajaran interaktif, gamifikasi, personalisasi, dan interaksi sosial dalam satu pengalaman web.
 
-Nalarin dirancang untuk siapa saja yang ingin mempelajari hal baru, memperluas wawasan, melatih cara berpikir, atau mengembangkan keterampilan. Pengguna tidak harus berasal dari jurusan, jenjang pendidikan, maupun bidang pekerjaan tertentu.
+Evenlyns dirancang untuk siapa saja yang ingin mempelajari hal baru, memperluas wawasan, melatih cara berpikir, atau mengembangkan keterampilan. Pengguna tidak harus berasal dari jurusan, jenjang pendidikan, maupun bidang pekerjaan tertentu.
 
-Nalarin tidak hanya berfungsi sebagai tempat membaca materi. Platform ini mengajak pengguna untuk:
+Evenlyns tidak hanya berfungsi sebagai tempat membaca materi. Platform ini mengajak pengguna untuk:
 
 - menemukan topik dan bidang pengetahuan yang menarik;
 - mempelajari materi melalui konten yang terstruktur dan interaktif;
@@ -57,7 +57,7 @@ Nalarin tidak hanya berfungsi sebagai tempat membaca materi. Platform ini mengaj
 
 ## 1.2 Positioning
 
-Nalarin diposisikan sebagai:
+Evenlyns diposisikan sebagai:
 
 > **A personal knowledge universe where everyone can discover, learn, play, and grow together.**
 
@@ -65,7 +65,7 @@ Dalam bahasa Indonesia: ruang belajar digital yang memungkinkan setiap orang men
 
 ## 1.3 Konsep Utama
 
-Nalarin dibangun di atas lima pilar:
+Evenlyns dibangun di atas lima pilar:
 
 | Pilar | Makna | Contoh penerapan |
 |---|---|---|
@@ -95,7 +95,7 @@ Banyak pengalaman belajar digital masih berpusat pada penyampaian materi, sepert
 
 Selain itu, kebutuhan belajar setiap orang berbeda. Ada pengguna yang ingin memperluas pengetahuan umum, ada yang ingin memahami teknologi, ada yang ingin melatih logika, dan ada pula yang hanya ingin menjawab rasa ingin tahu terhadap suatu hal.
 
-Nalarin hadir sebagai gagasan platform yang menggabungkan berbagai cara belajar dalam satu tempat tanpa membatasi pengguna pada satu jalur pendidikan.
+Evenlyns hadir sebagai gagasan platform yang menggabungkan berbagai cara belajar dalam satu tempat tanpa membatasi pengguna pada satu jalur pendidikan.
 
 ## 2.2 Permasalahan yang Ingin Dijawab
 
@@ -106,11 +106,11 @@ Nalarin hadir sebagai gagasan platform yang menggabungkan berbagai cara belajar 
 - Aktivitas belajar bersama teman sering tersebar di aplikasi yang berbeda.
 - Tampilan aplikasi edukasi belum tentu sesuai dengan selera semua pengguna.
 
-## 2.3 Solusi Nalarin
+## 2.3 Solusi Evenlyns
 
-Nalarin menawarkan ruang belajar yang menggabungkan eksplorasi topik, materi terstruktur, permainan edukatif, tantangan, progress tracking, komunitas, dan personalisasi tampilan.
+Evenlyns menawarkan ruang belajar yang menggabungkan eksplorasi topik, materi terstruktur, permainan edukatif, tantangan, progress tracking, komunitas, dan personalisasi tampilan.
 
-Nalarin tidak menjanjikan bahwa semua pengguna akan belajar dengan cara yang sama. Sebaliknya, platform ini menyediakan beberapa jalur agar pengguna dapat memilih pengalaman yang sesuai dengan kebutuhan masing-masing.
+Evenlyns tidak menjanjikan bahwa semua pengguna akan belajar dengan cara yang sama. Sebaliknya, platform ini menyediakan beberapa jalur agar pengguna dapat memilih pengalaman yang sesuai dengan kebutuhan masing-masing.
 
 ---
 
@@ -143,7 +143,7 @@ Menjadi ruang pembelajaran digital yang mendorong setiap orang untuk terus ingin
 
 ## 4.1 Target Pengguna
 
-Nalarin ditujukan untuk **general audience**. Pengguna potensial dapat mencakup:
+Evenlyns ditujukan untuk **general audience**. Pengguna potensial dapat mencakup:
 
 - pelajar yang ingin memperluas pengetahuan;
 - mahasiswa yang ingin mengeksplorasi bidang di luar program studinya;
@@ -211,7 +211,7 @@ Progress tidak hanya berisi jumlah materi atau XP. Pengguna juga dapat melihat k
 
 ## 6.1 Bentuk Produk
 
-Nalarin adalah **web application** dengan halaman publik dan area aplikasi setelah login.
+Evenlyns adalah **web application** dengan halaman publik dan area aplikasi setelah login.
 
 - **Public website:** landing page, informasi produk, dan autentikasi.
 - **Authenticated application:** dashboard dan seluruh fitur pembelajaran.
@@ -272,7 +272,7 @@ Fitur tersebut dapat dipertimbangkan setelah kebutuhan dan kapasitas produk lebi
 | `/` | Landing Page | Publik |
 | `/jelajahi` | Preview Explore | Publik terbatas |
 | `/fitur` | Feature Overview | Publik |
-| `/tentang` | About Nalarin | Publik |
+| `/tentang` | About Evenlyns | Publik |
 | `/masuk` | Login | Publik |
 | `/daftar` | Register | Publik |
 | `/lupa-password` | Forgot Password | Publik |
@@ -412,7 +412,7 @@ Menu tambahan seperti Quest, Companion, Profile, dan Settings dapat diakses mela
 
 ## Tujuan
 
-Memperkenalkan Nalarin, menjelaskan manfaat utama, dan mengarahkan pengunjung untuk mencoba platform.
+Memperkenalkan Evenlyns, menjelaskan manfaat utama, dan mengarahkan pengunjung untuk mencoba platform.
 
 ## Struktur
 
@@ -479,7 +479,7 @@ Onboarding terdiri dari beberapa langkah dengan progress indicator.
 ### Step 1 — Welcome
 
 - Sambutan.
-- Deskripsi singkat Nalarin.
+- Deskripsi singkat Evenlyns.
 - Tombol mulai.
 
 ### Step 2 — Choose Interests
@@ -538,7 +538,7 @@ Menampilkan pilihan pengguna sebelum masuk ke Home Dashboard.
 
 ## Tujuan
 
-Menjadi pusat aktivitas dan pintu masuk ke seluruh pengalaman Nalarin.
+Menjadi pusat aktivitas dan pintu masuk ke seluruh pengalaman Evenlyns.
 
 ## Komponen
 
@@ -632,7 +632,7 @@ Universe adalah pengelompokan visual untuk kategori pengetahuan.
 - Daftar topik.
 - Rekomendasi aktivitas.
 
-Universe dapat memiliki tema visual yang berbeda, tetapi harus mengikuti art direction Nalarin.
+Universe dapat memiliki tema visual yang berbeda, tetapi harus mengikuti art direction Evenlyns.
 
 # 9.7 Topic Detail
 
@@ -1070,7 +1070,7 @@ Hanya tampilkan metrik yang benar-benar dihitung dari data pengguna.
 - Report a problem.
 - Status pengiriman laporan.
 
-# 9.33 About Nalarin
+# 9.33 About Evenlyns
 
 - Penjelasan produk.
 - Visi dan misi.
@@ -1146,7 +1146,7 @@ Angka ini adalah contoh awal dan harus diuji serta diseimbangkan. Simpan aturan 
 
 # 11. Sistem Sosial dan Keamanan Pengguna
 
-Karena Nalarin ditujukan untuk pengguna umum dan berpotensi digunakan oleh pengguna di bawah umur, privasi dan keselamatan harus menjadi bagian desain sejak awal.
+Karena Evenlyns ditujukan untuk pengguna umum dan berpotensi digunakan oleh pengguna di bawah umur, privasi dan keselamatan harus menjadi bagian desain sejak awal.
 
 ## 11.1 Default Privacy
 
@@ -1184,11 +1184,11 @@ Karena Nalarin ditujukan untuk pengguna umum dan berpotensi digunakan oleh pengg
 
 # 12. Personalisasi dan Sistem Tema
 
-Personalisasi adalah salah satu karakteristik penting Nalarin. Pengguna harus merasa bahwa ruang belajar digital mereka dapat disesuaikan dengan preferensi sendiri.
+Personalisasi adalah salah satu karakteristik penting Evenlyns. Pengguna harus merasa bahwa ruang belajar digital mereka dapat disesuaikan dengan preferensi sendiri.
 
 ## 12.1 Prinsip Tema
 
-1. Tema default Nalarin menggunakan pastel purple/lavender.
+1. Tema default Evenlyns menggunakan pastel purple/lavender.
 2. Warna aksen dapat diganti pengguna.
 3. Light Mode, Dark Mode, dan System Mode tersedia.
 4. Custom color picker dapat digunakan untuk memilih accent color.
@@ -1197,7 +1197,7 @@ Personalisasi adalah salah satu karakteristik penting Nalarin. Pengguna harus me
 7. Tema tersimpan di akun dan tetap berlaku saat pengguna login dari perangkat lain.
 8. Sediakan tombol Reset to Default.
 
-## 12.2 Default Theme — Nalarin Lavender
+## 12.2 Default Theme — Evenlyns Lavender
 
 | Token | Hex |
 |---|---|
@@ -1222,7 +1222,7 @@ Palet di bawah adalah pilihan awal. Nama dan nilai warna dapat disesuaikan setel
 |---|---|---|---|
 | Ocean Blue | `#4779D8` | `#EAF1FF` | Fresh, tenang |
 | Mint Green | `#339B79` | `#E7F6EF` | Natural, ringan |
-| Lavender | `#7563E8` | `#EEEBFF` | Default Nalarin |
+| Lavender | `#7563E8` | `#EEEBFF` | Default Evenlyns |
 | Sunset Peach | `#D97B50` | `#FFF0E7` | Hangat, energik |
 | Rose Pink | `#D45F93` | `#FCEAF2` | Soft, expressive |
 | Midnight Purple | `#8E82E8` | `#302B4A` | Dark, elegant |
@@ -1311,7 +1311,7 @@ Setiap perubahan terlihat langsung sebelum disimpan.
 
 ## 13.1 Art Direction
 
-Gaya visual Nalarin:
+Gaya visual Evenlyns:
 
 - Modern.
 - Playful tetapi tidak kekanak-kanakan.
@@ -1321,7 +1321,7 @@ Gaya visual Nalarin:
 - Exploratory/fantasy untuk elemen Knowledge Universe.
 - Tetap mengutamakan keterbacaan dan kemudahan penggunaan.
 
-Nalarin boleh mengambil referensi dari produk edukasi yang sudah ada, tetapi tidak boleh menyalin identitas, maskot, layout khas, atau aset milik produk lain. Nalarin harus memiliki bahasa visualnya sendiri.
+Evenlyns boleh mengambil referensi dari produk edukasi yang sudah ada, tetapi tidak boleh menyalin identitas, maskot, layout khas, atau aset milik produk lain. Evenlyns harus memiliki bahasa visualnya sendiri.
 
 ## 13.2 Typography
 
@@ -1476,7 +1476,7 @@ Asset harus dibuat sebagai satu library yang konsisten, bukan dibuat secara acak
 
 ## 14.1 Brand Assets
 
-- Logo Nalarin.
+- Logo Evenlyns.
 - Logo icon.
 - Wordmark.
 - Favicon.
@@ -1491,7 +1491,7 @@ Karakter awal yang dapat dikembangkan:
 
 | Nama | Peran |
 |---|---|
-| Nori | Maskot utama Nalarin |
+| Nori | Maskot utama Evenlyns |
 | Lumi | Companion alternatif |
 | Kiko | Companion alternatif |
 | Mimo | Companion alternatif |
@@ -1589,7 +1589,7 @@ Contoh badge:
 ```text
 public/
 └── assets/
-    └── nalarin/
+    └── evenlyns/
         ├── brand/
         ├── mascot/
         │   ├── nori/
@@ -1888,7 +1888,7 @@ Bagian ini merupakan rancangan konseptual. Bentuk tabel dan relasi final harus m
 
 # 17. Kebutuhan Admin dan Pengelolaan Konten
 
-Agar Nalarin dapat berkembang, perlu ada area internal untuk mengelola materi dan aktivitas. Halaman ini bukan bagian dari navigasi pengguna umum.
+Agar Evenlyns dapat berkembang, perlu ada area internal untuk mengelola materi dan aktivitas. Halaman ini bukan bagian dari navigasi pengguna umum.
 
 ## 17.1 Admin Dashboard
 
@@ -2104,7 +2104,7 @@ Tujuan: menyusun fondasi visual dan struktur produk.
 - Growth Insights.
 - Rekomendasi lebih personal.
 
-**Output:** Nalarin memberi gambaran perkembangan dan pengalaman eksplorasi yang lebih kaya.
+**Output:** Evenlyns memberi gambaran perkembangan dan pengalaman eksplorasi yang lebih kaya.
 
 ## 20.1 Rekomendasi Urutan Implementasi
 
@@ -2179,11 +2179,11 @@ Bagian ini dapat digunakan sebagai instruksi utama sebelum meminta AI coding age
 ## 22.1 Master Instruction
 
 ```text
-You are working on Nalarin, a responsive web-based Personal Knowledge,
+You are working on Evenlyns, a responsive web-based Personal Knowledge,
 Exploration, and Social Learning Platform.
 
 PRODUCT POSITIONING:
-Nalarin helps people discover knowledge, learn through interactive content,
+Evenlyns helps people discover knowledge, learn through interactive content,
 play educational games, track progress, personalize their learning space,
 and grow together with friends.
 
@@ -2199,7 +2199,7 @@ DESIGN IDENTITY:
 - Text primary: #25233A.
 - Typography: Plus Jakarta Sans or Inter.
 - Rounded cards, soft shadows, balanced whitespace.
-- Consistent soft 3D illustrations and original Nalarin mascot assets.
+- Consistent soft 3D illustrations and original Evenlyns mascot assets.
 
 PRODUCT PILLARS:
 Discover, Learn, Play, Connect, Grow.
@@ -2249,7 +2249,7 @@ flow work as expected.
 Gunakan format tambahan seperti ini:
 
 ```text
-Read the Nalarin product blueprint first.
+Read the Evenlyns product blueprint first.
 
 Today, implement only: [NAMA KATEGORI / MODUL].
 
@@ -2260,7 +2260,7 @@ Pages included:
 
 Requirements:
 - Follow the existing project architecture.
-- Reuse the shared Nalarin design system.
+- Reuse the shared Evenlyns design system.
 - Use the provided assets where available.
 - Connect the pages through real navigation.
 - Make all primary interactions functional.
@@ -2280,7 +2280,7 @@ missing assets, and known limitations.
 
 ## 23.1 Brand Copy
 
-**Nama:** Nalarin  
+**Nama:** Evenlyns  
 **Tagline:** Learn Beyond Limits.  
 **Hero headline:** Your Curiosity Deserves a Universe.  
 **Supporting copy:** Explore knowledge, discover new skills, and grow together through a learning experience designed around you.
@@ -2323,7 +2323,7 @@ Hindari copy yang menyalahkan pengguna, misalnya “Kamu mengecewakan companion 
 
 - “Atur ruang belajarmu.”
 - “Pilih warna yang paling kamu sukai.”
-- “Tema ini akan diterapkan ke seluruh Nalarin.”
+- “Tema ini akan diterapkan ke seluruh Evenlyns.”
 - “Preview tampilanmu.”
 - “Kembalikan ke tema awal.”
 
@@ -2331,11 +2331,11 @@ Hindari copy yang menyalahkan pengguna, misalnya “Kamu mengecewakan companion 
 
 # Penutup
 
-Nalarin dirancang sebagai platform yang menggabungkan pembelajaran, eksplorasi, permainan edukatif, interaksi sosial, dan personalisasi dalam satu ruang digital.
+Evenlyns dirancang sebagai platform yang menggabungkan pembelajaran, eksplorasi, permainan edukatif, interaksi sosial, dan personalisasi dalam satu ruang digital.
 
-Identitas Nalarin bukan sekadar aplikasi yang memiliki streak, XP, atau tampilan penuh warna. Pembeda utamanya adalah pengalaman belajar yang terbuka dan personal: pengguna bebas menemukan topik, memilih cara belajar, melihat perkembangan, menyesuaikan ruang belajarnya, dan berinteraksi dengan orang lain jika mereka menginginkannya.
+Identitas Evenlyns bukan sekadar aplikasi yang memiliki streak, XP, atau tampilan penuh warna. Pembeda utamanya adalah pengalaman belajar yang terbuka dan personal: pengguna bebas menemukan topik, memilih cara belajar, melihat perkembangan, menyesuaikan ruang belajarnya, dan berinteraksi dengan orang lain jika mereka menginginkannya.
 
-**Prinsip akhir Nalarin:**
+**Prinsip akhir Evenlyns:**
 
 > Belajar bukan hanya tentang menyelesaikan materi. Belajar adalah proses menemukan hal baru, memahami dunia, mengembangkan kemampuan, dan terus bertumbuh.
 

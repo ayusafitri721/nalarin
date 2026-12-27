@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { forgotSchema, loginSchema, registerSchema, resolveLoginEmail, resetSchema } from './authValidation'
 
 const validRegister = {
-  name: 'Nalarin User',
-  username: 'nalarin_user',
-  email: 'user@nalarin.id',
+  name: 'Evenlyns User',
+  username: 'evenlyns_user',
+  email: 'user@evenlyns.id',
   password: 'rahasia123',
   confirm: 'rahasia123',
   agree: true as const,
@@ -12,16 +12,16 @@ const validRegister = {
 
 describe('loginSchema', () => {
   it('menerima email dan password yang valid', () => {
-    expect(loginSchema.safeParse({ email: 'user@nalarin.id', password: 'rahasia123' }).success).toBe(true)
+    expect(loginSchema.safeParse({ email: 'user@evenlyns.id', password: 'rahasia123' }).success).toBe(true)
   })
 
   describe('resolveLoginEmail', () => {
     it('resolves a saved username to its account email', () => {
-      expect(resolveLoginEmail('  Nalarin_User  ', { nalarin_user: 'user@nalarin.id' })).toBe('user@nalarin.id')
+      expect(resolveLoginEmail('  Evenlyns_User  ', { evenlyns_user: 'user@evenlyns.id' })).toBe('user@evenlyns.id')
     })
 
     it('normalizes email identifiers and rejects unknown usernames', () => {
-      expect(resolveLoginEmail('USER@NALARIN.ID', {})).toBe('user@nalarin.id')
+      expect(resolveLoginEmail('USER@EVENLYNS.ID', {})).toBe('user@evenlyns.id')
       expect(resolveLoginEmail('unknown_user', {})).toBeNull()
     })
   })
@@ -41,7 +41,7 @@ describe('loginSchema', () => {
   })
 
   it('menolak password kurang dari 6 karakter', () => {
-    expect(loginSchema.safeParse({ email: 'user@nalarin.id', password: '12345' }).success).toBe(false)
+    expect(loginSchema.safeParse({ email: 'user@evenlyns.id', password: '12345' }).success).toBe(false)
   })
 })
 
@@ -85,7 +85,7 @@ describe('registerSchema', () => {
 
 describe('forgotSchema', () => {
   it('menerima email valid', () => {
-    expect(forgotSchema.safeParse({ email: 'user@nalarin.id' }).success).toBe(true)
+    expect(forgotSchema.safeParse({ email: 'user@evenlyns.id' }).success).toBe(true)
   })
 
   it('menolak email tidak valid', () => {

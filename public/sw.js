@@ -1,4 +1,4 @@
-const CACHE = 'nalarin-shell-v2'
+const CACHE = 'evenlyns-shell-v6'
 
 const SHELL = [
   '/',
@@ -6,7 +6,8 @@ const SHELL = [
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/assets/nalarin/landing/logo.svg',
+  '/assets/evenlyns/landing/logo.svg',
+  '/assets/evenlyns/avatar-default.svg',
 ]
 
 self.addEventListener('install', (event) => {
@@ -36,7 +37,7 @@ self.addEventListener('fetch', (event) => {
         .then(async function (response) {
           const data = await response.json()
           data.theme_color = url.searchParams.get('theme') || data.theme_color
-          data.background_color = url.searchParams.get('dark') === '1' ? '#12101e' : '#f8f7fc'
+          data.background_color = url.searchParams.get('dark') === '1' ? '#081226' : '#f4f8ff'
           return new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/manifest+json' } })
         })
         .catch(function () { return caches.match('/manifest.webmanifest') }),
@@ -75,12 +76,12 @@ self.addEventListener('push', (event) => {
   } catch {
     payload = {}
   }
-  const title = payload.title || 'Nalarin'
+  const title = payload.title || 'Evenlyns'
   const options = {
     body: payload.body || '',
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
-    tag: payload.tag || 'nalarin',
+    tag: payload.tag || 'evenlyns',
     data: { url: payload.url || '/app/notifications' },
   }
   event.waitUntil(self.registration.showNotification(title, options))

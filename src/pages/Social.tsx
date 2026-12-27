@@ -5,6 +5,7 @@ import { Pagination } from '@/components/Pagination'
 import { Select } from '@/components/Select'
 import { Avatar, EmptyState } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import { isAvatarImage, normalizeAvatar } from '@/lib/avatarImage'
 import { supabase } from '@/lib/supabase'
 import { useRealtimeRefresh } from '@/lib/useRealtimeRefresh'
 import { relativeTime } from '@/lib/notifications'
@@ -296,7 +297,15 @@ export function FriendProfile() {
     <div className="mx-auto max-w-2xl space-y-5">
       <Link to="/app/friends" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-accent"><ArrowLeft size={15} /> Kembali ke Friends</Link>
       <div className="card overflow-hidden !p-0">
-        <div className="h-24" style={{ background: friend.avatar }} />
+        {(() => {
+          const avatar = normalizeAvatar(friend.avatar)
+          return (
+            <div
+              className="h-24 bg-cover bg-center"
+              style={isAvatarImage(avatar) ? { backgroundImage: `url("${avatar}")` } : { background: avatar }}
+            />
+          )
+        })()}
         <div className="px-5 pb-5">
           <div className="-mt-9 w-fit rounded-full border-4 border-surface"><Avatar name={friend.name} color={friend.avatar} size={72} /></div>
           <h1 className="mt-3 font-display text-2xl font-extrabold">{friend.name}</h1>

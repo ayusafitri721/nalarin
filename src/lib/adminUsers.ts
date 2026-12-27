@@ -1,4 +1,5 @@
 import { adminSupabase } from './supabase'
+import { normalizeAvatar } from './avatarImage'
 
 export interface AdminUser {
   id: string
@@ -46,7 +47,7 @@ export async function fetchAdminUsers(): Promise<AdminUsersResult> {
     name: row.full_name || row.username || 'Learner',
     username: row.username ?? '',
     email: row.email ?? '',
-    avatar: row.avatar ?? '#7563E8',
+    avatar: normalizeAvatar(row.avatar),
     level: row.level ?? 1,
     xp: row.xp ?? 0,
     streak: row.streak ?? 0,

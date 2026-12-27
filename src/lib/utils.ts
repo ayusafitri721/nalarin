@@ -36,7 +36,7 @@ export function readableTextColor(hex: string): string {
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
   }) as [number, number, number]
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.42 ? '#25233A' : '#ffffff'
+  return luminance > 0.42 ? '#153382' : '#ffffff'
 }
 
 export function darkenColor(hex: string, amount = 0.12): string {
@@ -47,7 +47,7 @@ export function darkenColor(hex: string, amount = 0.12): string {
 
 export function hueFromHex(hex: string): number {
   const rgb = hexToRgb(hex)
-  if (!rgb) return 250
+  if (!rgb) return 220
   const [r, g, b] = rgb.map((v) => v / 255) as [number, number, number]
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)

@@ -90,7 +90,7 @@ type BrowserNotification = {
   tag?: string
 }
 
-export async function showBrowserNotification({ title, body, href = '/app/notifications', tag = 'nalarin' }: BrowserNotification) {
+export async function showBrowserNotification({ title, body, href = '/app/notifications', tag = 'evenlyns' }: BrowserNotification) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return
 
   const options: NotificationOptions = {

@@ -3,15 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#7563E8" />
-    <meta name="theme-color" content="#17152b" media="(prefers-color-scheme: dark)" />
-    <meta name="description" content="Nalarin. Learn Beyond Limits. Jelajahi pengetahuan, belajar sambil bermain, dan bertumbuh bersama." />
-    <link rel="icon" type="image/svg+xml" href="/assets/nalarin/landing/logo.svg" />
+    <meta name="theme-color" content="#4E85FD" />
+    <meta name="theme-color" content="#081226" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Evenlyns. Bimbel online Seleksi Mandiri Bela Negara untuk UPNVJ Jakarta, UPNVY Yogyakarta, dan UPNVJT Jawa Timur. 50+ materi digital, latihan soal, try out mingguan, kelas Zoom 3 kali seminggu, dan pendampingan pendaftaran. Biaya program 55K." />
+    <meta name="keywords" content="bimbel seleksi mandiri bela negara, seleksi mandiri UPN, UPNVJ, UPNVY, UPNVJT, Tes Literasi Bela Negara, Kapasitas Bela Negara, SM-CBT" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Evenlyns" />
+    <meta property="og:title" content="Evenlyns — Bimbel Seleksi Mandiri Bela Negara UPNVJ, UPNVY, UPNVJT" />
+    <meta property="og:description" content="Bimbel online Seleksi Mandiri Bela Negara untuk UPNVJ, UPNVY, dan UPNVJT. Materi digital, latihan soal, try out mingguan, kelas Zoom, dan pendampingan pendaftaran." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Evenlyns — Bimbel Seleksi Mandiri Bela Negara UPNVJ, UPNVY, UPNVJT" />
+    <meta name="twitter:description" content="Bimbel online Seleksi Mandiri Bela Negara untuk UPNVJ, UPNVY, dan UPNVJT. Materi digital, latihan soal, try out mingguan, kelas Zoom, dan pendampingan pendaftaran." />
+    <link rel="icon" type="image/svg+xml" href="/assets/evenlyns/landing/logo.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Nalarin" />
+    <meta name="apple-mobile-web-app-title" content="Evenlyns" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -19,7 +28,7 @@
       (function () {
         try {
           var admin = window.location.pathname.indexOf('/admin') === 0;
-          var raw = localStorage.getItem(admin ? 'nalarin-admin-theme' : 'nalarin-store');
+          var raw = localStorage.getItem(admin ? 'evenlyns-admin-theme' : 'evenlyns-store');
           if (!raw) return;
           var t = JSON.parse(raw).state.theme;
           if (!t) return;
@@ -27,8 +36,9 @@
           var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
           if (t.accent) {
+            if (t.accent.toLowerCase() === '#7563e8') t.accent = '#4e85fd';
             document.documentElement.style.setProperty('--accent', t.accent);
-            var color = dark ? '#17152b' : t.accent;
+            var color = dark ? '#081226' : t.accent;
             var metas = document.querySelectorAll('meta[name="theme-color"]');
             for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', color);
             var manifest = document.querySelector('link[rel="manifest"]');
@@ -38,7 +48,30 @@
         } catch (e) {}
       })();
     </script>
-    <title>Nalarin - Learn Beyond Limits</title>
+    <title>Evenlyns — Bimbel Seleksi Mandiri Bela Negara UPNVJ, UPNVY, UPNVJT</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Apa itu Seleksi Mandiri Bela Negara UPN?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Seleksi mandiri yang diselenggarakan UPN Veteran untuk menjaring mahasiswa baru. Setiap kampus punya nama dan skema yang berbeda: UPNVJ (SEMA UPNVJ), UPNVY (Kapasitas Bela Negara-1/2), dan UPNVJT (SM-CBT dan jalur mandiri lainnya)." }
+          },
+          {
+            "@type": "Question",
+            "name": "Berapa biaya program dan apa saja yang didapat?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Biaya program 55K. Sudah termasuk akses 50+ materi digital, latihan soal, try out mingguan, kelas Zoom 3 kali seminggu, konsultasi jurusan dan IPI, serta pendampingan pendaftaran." }
+          },
+          {
+            "@type": "Question",
+            "name": "Bagaimana cara mendaftar?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Klik Daftar Sekarang untuk membuat akun, atau chat Lani di WhatsApp 083124708827 untuk konsultasi dan pendaftaran." }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

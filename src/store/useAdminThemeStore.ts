@@ -43,6 +43,16 @@ export const useAdminThemeStore = create<AdminThemeState>()(
       },
       applyTheme: () => applyThemeToDocument(get().theme, 'admin'),
     }),
-    { name: 'nalarin-admin-theme', version: 1 },
+    {
+      name: 'evenlyns-admin-theme',
+      version: 2,
+      migrate: (persistedState, version) => {
+        const state = persistedState as { theme?: ThemeState }
+        if (version < 2 && state.theme && state.theme.accent.toLowerCase() === '#7563e8') {
+          return { ...state, theme: { ...state.theme, accent: defaultTheme.accent } }
+        }
+        return state
+      },
+    },
   ),
 )

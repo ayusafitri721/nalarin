@@ -26,8 +26,8 @@ const blankTopic = (): Topic => ({
   lessons: [],
   quizId: `q${Date.now()}`,
   art: 'island',
-  accent: '#E58AB6',
-  soft: '#FDECF4',
+  accent: '#4E85FD',
+  soft: '#EAF1FF',
   track: 'tk',
 })
 
@@ -59,7 +59,7 @@ async function confirmAction(title: string, text: string, confirmText = 'Ya, hap
     confirmButtonText: confirmText,
     cancelButtonText: 'Batal',
     confirmButtonColor: '#EA777D',
-    cancelButtonColor: '#858398',
+    cancelButtonColor: '#5D7198',
     background: 'var(--surface)',
     color: 'var(--ink)',
   })
@@ -175,8 +175,8 @@ export default function AdminContent() {
       track: value,
       universeSlug: universe?.slug ?? value,
       art: universe?.art ?? 'island',
-      accent: universe?.accent ?? '#7563E8',
-      soft: universe?.soft ?? '#EEEBFF',
+      accent: universe?.accent ?? '#4E85FD',
+      soft: universe?.soft ?? '#EAF1FF',
     })
   }
 
@@ -380,8 +380,8 @@ export default function AdminContent() {
             lessons: [],
             quizId,
             art: universe?.art ?? 'island',
-            accent: universe?.accent ?? '#7563E8',
-            soft: universe?.soft ?? '#EEEBFF',
+            accent: universe?.accent ?? '#4E85FD',
+            soft: universe?.soft ?? '#EAF1FF',
             track: universe?.track ?? 'tk',
           })
         }
@@ -413,7 +413,7 @@ export default function AdminContent() {
       await Swal.fire({
         icon: 'error',
         title: 'Import gagal',
-        text: 'Pastikan file XLSX berasal dari template Nalarin dan tidak sedang dibuka di aplikasi lain.',
+        text: 'Pastikan file XLSX berasal dari template Evenlyns dan tidak sedang dibuka di aplikasi lain.',
         background: 'var(--surface)',
         color: 'var(--ink)',
       })
@@ -476,7 +476,7 @@ export default function AdminContent() {
           })}
         </div>
 
-          <p className="hidden text-xs text-muted lg:inline">Kelola {tab === 'topic' ? 'materi topik' : 'soal kuis'} Nalarin</p>
+          <p className="hidden text-xs text-muted lg:inline">Kelola {tab === 'topic' ? 'materi topik' : 'soal kuis'} Evenlyns</p>
 
           {!editing && (
             <>

@@ -55,7 +55,7 @@ export const useContentStore = create<ContentState>()(
       }),
     }),
     {
-      name: 'nalarin-content',
+      name: 'evenlyns-content',
       version: 1,
     },
   ),

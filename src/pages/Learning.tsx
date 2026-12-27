@@ -199,7 +199,7 @@ export default function Learning() {
               <div>
                 <span className="pill"><Download size={13} /> Ekspor PDF</span>
                 <h2 className="mt-3 font-display text-xl font-extrabold">Pilih yang mau diekspor</h2>
-                <p className="mt-1 text-xs text-muted">Hasil dirapikan dengan gaya Nalarin dan siap dicetak.</p>
+                <p className="mt-1 text-xs text-muted">Hasil dirapikan dengan gaya Evenlyns dan siap dicetak.</p>
               </div>
               <button onClick={() => setShowExport(false)} className="grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-accent-soft" aria-label="Tutup"><X size={18} /></button>
             </div>

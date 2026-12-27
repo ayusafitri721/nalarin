@@ -15,8 +15,8 @@ const defaults: NotificationPrefs = {
 }
 
 const keyFor = (scope: PrefsScope) => scope === 'admin'
-  ? 'nalarin:admin-notification-prefs'
-  : 'nalarin:notification-prefs'
+  ? 'evenlyns:admin-notification-prefs'
+  : 'evenlyns:notification-prefs'
 
 export function readNotificationPrefs(scope: PrefsScope = 'user'): NotificationPrefs {
   try {

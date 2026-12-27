@@ -15,7 +15,7 @@ export function ProfileBanner({ children, className }: { children: ReactNode; cl
       <div
         className="absolute inset-0"
         style={{
-          backgroundImage: "url('/assets/nalarin/bg-profil-senja.svg')",
+          backgroundImage: "url('/assets/evenlyns/bg-profil-senja.svg')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           filter: `hue-rotate(${hueShift}deg) saturate(1.08)`,
@@ -25,7 +25,7 @@ export function ProfileBanner({ children, className }: { children: ReactNode; cl
       <div
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(90deg, color-mix(in srgb, var(--accent) 48%, #25233A), color-mix(in srgb, var(--accent) 20%, #25233A))',
+          background: 'linear-gradient(90deg, color-mix(in srgb, var(--accent) 48%, #153382), color-mix(in srgb, var(--accent) 20%, #153382))',
           opacity: 0.74,
         }}
         aria-hidden="true"

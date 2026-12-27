@@ -110,7 +110,7 @@ export const useFocusStore = create<FocusState>()(
         return { mode, minutes }
       },
     }),
-    { name: 'nalarin-focus', version: 2 },
+    { name: 'evenlyns-focus', version: 2 },
   ),
 )
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { applyThemeToDocument, defaultTheme } from '@/lib/themeApplier'
+import { DEFAULT_AVATAR } from '@/lib/avatarImage'
 import type { OnboardingData, ThemeState } from '@/types'
 
 export { defaultTheme }
@@ -120,7 +121,7 @@ function userFromEmail(email: string): AppUser {
     longestStreak: 0,
     totalActiveDays: 0,
     companion: 'nori',
-    avatar: '#7563E8',
+    avatar: DEFAULT_AVATAR,
   }
 }
 
@@ -216,9 +217,9 @@ export const useAppStore = create<AppState>()(
         const base: AppUser = user ?? {
           name: data.name || 'Learner',
           username: (data.name || 'learner').toLowerCase().replace(/\s+/g, ''),
-          email: 'learner@nalarin.id',
+          email: 'learner@evenlyns.id',
           level: 1, xp: 0, streak: 0, longestStreak: 0, totalActiveDays: 0,
-          companion: data.companion, avatar: '#7563E8',
+          companion: data.companion, avatar: DEFAULT_AVATAR,
         }
         set({
           onboarding: data,
@@ -295,18 +296,26 @@ export const useAppStore = create<AppState>()(
       clearStreakCelebration: () => set({ streakCelebration: null }),
     }),
     {
-      name: 'nalarin-store',
-      version: 2,
+      name: 'evenlyns-store',
+      version: 4,
       migrate: (persistedState, version) => {
         const state = persistedState as Partial<AppState>
         const theme = state.theme
+        if (theme && version < 3 && theme.accent.toLowerCase() === '#7563e8') {
+          state.theme = { ...theme, accent: defaultTheme.accent }
+        }
+        const legacyAvatar = state.user?.avatar?.toLowerCase()
+        if (state.user && version < 4 && (legacyAvatar === '#7563e8' || legacyAvatar === '#4e85fd')) {
+          state.user = { ...state.user, avatar: DEFAULT_AVATAR }
+        }
+        const currentTheme = state.theme
         const wasUntouchedDefault =
-          theme &&
-          theme.mode === 'system' &&
-          theme.accent.toLowerCase() === defaultTheme.accent.toLowerCase() &&
-          theme.density === defaultTheme.density &&
-          theme.backgroundStyle === defaultTheme.backgroundStyle
-        if (version < 2 && wasUntouchedDefault) state.theme = { ...theme, mode: 'light' }
+          currentTheme &&
+          currentTheme.mode === 'system' &&
+          currentTheme.accent.toLowerCase() === defaultTheme.accent.toLowerCase() &&
+          currentTheme.density === defaultTheme.density &&
+          currentTheme.backgroundStyle === defaultTheme.backgroundStyle
+        if (version < 2 && wasUntouchedDefault) state.theme = { ...currentTheme, mode: 'light' }
         return state as AppState
       },
       partialize: (state) => ({

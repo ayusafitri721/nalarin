@@ -163,7 +163,7 @@ export default function Dashboard() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-cover bg-center"
               style={{
-                backgroundImage: "url('/assets/nalarin/continue-learning-bg.svg')",
+                backgroundImage: "url('/assets/evenlyns/continue-learning-bg.svg')",
                 filter: `hue-rotate(${backgroundHue}deg)`,
               }}
             />
@@ -189,7 +189,7 @@ export default function Dashboard() {
                     <ProgressBar value={active.percent} tone="rgba(255,255,255,.9)" className="flex-1 !h-2 !bg-white/25" />
                     <span className="text-xs font-bold text-white">{active.percent}%</span>
                   </div>
-                  <Link to={`/app/learn/${active.topic.lessons[0].id}`} className="btn mt-3 min-h-10 !bg-white !py-2 !text-[#25233A]">Lanjutkan <ArrowRight size={15} /></Link>
+                  <Link to={`/app/learn/${active.topic.lessons[0].id}`} className="btn mt-3 min-h-10 !bg-white !py-2 !text-[#153382]">Lanjutkan <ArrowRight size={15} /></Link>
                 </div>
               </div>
             </div>
@@ -324,26 +324,26 @@ export default function Dashboard() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-cover bg-center"
               style={{
-                backgroundImage: "url('/assets/nalarin/bg-my-companion.svg')",
+                backgroundImage: "url('/assets/evenlyns/bg-my-companion.svg')",
                 filter: `hue-rotate(${backgroundHue}deg)`,
               }}
             />
             <div className="relative z-10 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="font-display text-sm font-extrabold text-[#25233A]">My Companion</h2>
-                <p className="mt-1 text-xs text-[#5B5875]">Teman belajar yang menemani perjalananmu.</p>
+                <h2 className="font-display text-sm font-extrabold text-[#153382]">My Companion</h2>
+                <p className="mt-1 text-xs text-[#5D7198]">Teman belajar yang menemani perjalananmu.</p>
               </div>
-              <Link to="/app/companion" className="shrink-0 text-xs font-bold text-[#6B4EF0] hover:underline">Lihat companion</Link>
+              <Link to="/app/companion" className="shrink-0 text-xs font-bold text-[#4E85FD] hover:underline">Lihat companion</Link>
             </div>
             <img
               src={companionAssets[companion]}
               alt=""
               aria-hidden="true"
-              className="absolute left-[31%] top-[34%] z-10 h-28 w-28 -translate-x-1/2 object-contain drop-shadow-[0_10px_16px_rgba(37,35,58,.2)]"
+              className="absolute left-[31%] top-[34%] z-10 h-28 w-28 -translate-x-1/2 object-contain drop-shadow-[0_10px_16px_rgba(15,35,82,.2)]"
             />
-            <div className="absolute left-[31%] top-[54%] z-10 w-56 -translate-x-1/2 rounded-xl bg-white/90 px-3 py-2 text-center text-[#25233A] shadow-card backdrop-blur-sm">
+            <div className="absolute left-[31%] top-[54%] z-10 w-56 -translate-x-1/2 rounded-xl bg-white/90 px-3 py-2 text-center text-[#153382] shadow-card backdrop-blur-sm">
               <p className="font-display text-sm font-extrabold">{companions.find((c) => c.id === companion)?.name ?? 'Companion'}</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#5B5875]">Sudah {completed.length} modul selesai. Jaga streak {user?.streak ?? 0} hari kamu.</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#5D7198]">Sudah {completed.length} modul selesai. Jaga streak {user?.streak ?? 0} hari kamu.</p>
             </div>
           </div>
         </section>
@@ -352,7 +352,7 @@ export default function Dashboard() {
       <section>
         <SectionHeader
           title="Pilih topik"
-          subtitle={recommendedTopics.length ? 'Dipilih sesuai minat yang kamu pilih saat onboarding.' : 'Topik yang bisa kamu mulai dari katalog Nalarin.'}
+          subtitle={recommendedTopics.length ? 'Dipilih sesuai minat yang kamu pilih saat onboarding.' : 'Topik yang bisa kamu mulai dari katalog Evenlyns.'}
           href="/app/explore"
           linkLabel="Jelajahi"
         />

@@ -83,7 +83,7 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
       setBrowserNotif(true)
       showToast('Notifikasi browser diaktifkan', 'success')
       void showBrowserNotification({
-        title: 'Notifikasi Nalarin aktif',
+        title: 'Notifikasi Evenlyns aktif',
         body: 'Kamu akan mendapat pengingat saat ada kemajuan belajar.',
         tag: 'notifikasi-aktif',
       })
@@ -95,10 +95,10 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
 
   const applyCustom = () => {
     if (!isHexColor(custom)) {
-      showToast('Masukkan kode HEX yang valid, misalnya #7563E8', 'error')
+      showToast('Masukkan kode HEX yang valid, misalnya #4E85FD', 'error')
       return
     }
-    if (Math.max(contrastRatio(custom, '#ffffff'), contrastRatio(custom, '#25233A')) < 3) {
+    if (Math.max(contrastRatio(custom, '#ffffff'), contrastRatio(custom, '#153382')) < 3) {
       showToast('Warna ini memiliki kontras rendah. Coba warna yang lebih gelap atau terang.', 'error')
       return
     }
@@ -200,8 +200,8 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
                   })}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <input type="color" value={isHexColor(custom) ? custom : '#7563E8'} onChange={(event) => setCustom(event.target.value)} className="h-11 w-14 cursor-pointer rounded-xl border border-line bg-surface p-1" aria-label="Pilih warna kustom" />
-                  <input value={custom} onChange={(event) => setCustom(event.target.value)} placeholder="#7563E8" className="input min-w-[140px] flex-1 font-mono text-sm" aria-label="Kode HEX warna aksen" />
+                  <input type="color" value={isHexColor(custom) ? custom : '#4E85FD'} onChange={(event) => setCustom(event.target.value)} className="h-11 w-14 cursor-pointer rounded-xl border border-line bg-surface p-1" aria-label="Pilih warna kustom" />
+                  <input value={custom} onChange={(event) => setCustom(event.target.value)} placeholder="#4E85FD" className="input min-w-[140px] flex-1 font-mono text-sm" aria-label="Kode HEX warna aksen" />
                   <button onClick={applyCustom} className="btn btn-primary !text-xs">Apply</button>
                 </div>
                 <p className="mt-2 text-[11px] text-muted">Kontras teks otomatis disesuaikan agar tetap terbaca.</p>

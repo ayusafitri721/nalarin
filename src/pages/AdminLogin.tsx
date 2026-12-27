@@ -53,14 +53,14 @@ export default function AdminLogin() {
         <form onSubmit={submit} className="card space-y-4 !p-6" noValidate>
           <div>
             <span className="pill"><ShieldCheck size={13} /> Area terpisah</span>
-            <h1 className="mt-3 font-display text-2xl font-extrabold">Masuk Admin Nalarin</h1>
+            <h1 className="mt-3 font-display text-2xl font-extrabold">Masuk Admin Evenlyns</h1>
             <p className="mt-1.5 text-sm text-muted">Gunakan akun yang terdaftar sebagai admin. Akun user biasa tidak bisa masuk ke sini.</p>
           </div>
           <div>
             <label className="label">Email admin</label>
             <div className="relative">
               <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-              <input className="input !pl-11" type="email" placeholder="admin@nalarin.id" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" />
+              <input className="input !pl-11" type="email" placeholder="admin@evenlyns.id" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" />
             </div>
           </div>
           <div>

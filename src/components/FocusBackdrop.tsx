@@ -12,7 +12,7 @@ export const focusBackgrounds = [
 export type FocusBackgroundId = (typeof focusBackgrounds)[number]['id']
 
 export const focusBackgroundUrl = (id: FocusBackgroundId) =>
-  `/assets/nalarin/focus/${focusBackgrounds.find((item) => item.id === id)?.file ?? focusBackgrounds[0].file}`
+  `/assets/evenlyns/focus/${focusBackgrounds.find((item) => item.id === id)?.file ?? focusBackgrounds[0].file}`
 
 export function FocusBackdrop({ background, children, className, bare = false }: { background: FocusBackgroundId; children: ReactNode; className?: string; bare?: boolean }) {
   const accent = useAppStore((state) => state.theme.accent)

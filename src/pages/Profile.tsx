@@ -7,7 +7,7 @@ import { Avatar, StatCard } from '@/components/ui'
 import { achievements, companionAssets } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
 import { cn, formatNumber } from '@/lib/utils'
-import { fileToAvatarDataUrl } from '@/lib/avatarImage'
+import { DEFAULT_AVATAR, fileToAvatarDataUrl, normalizeAvatar } from '@/lib/avatarImage'
 import { useAppStore } from '@/store/useAppStore'
 
 export default function Profile() {
@@ -21,12 +21,12 @@ export default function Profile() {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(user?.name ?? '')
   const [bio, setBio] = useState(user?.bio ?? '')
-  const [avatar, setAvatar] = useState(user?.avatar ?? '#7563E8')
+  const [avatar, setAvatar] = useState(normalizeAvatar(user?.avatar))
   const fileRef = useRef<HTMLInputElement>(null)
   const [publicStats, setPublicStats] = useState(true)
   const [publicAchievements, setPublicAchievements] = useState(true)
 
-  useEffect(() => { setAvatar(user?.avatar ?? '#7563E8') }, [user?.avatar])
+  useEffect(() => { setAvatar(normalizeAvatar(user?.avatar)) }, [user?.avatar])
 
   const handleAvatarFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -54,7 +54,7 @@ export default function Profile() {
   const topicsExplored = topics.filter((topic) => topic.lessons.some((lesson) => completed.includes(lesson.id))).length
 
   const save = () => {
-    updateProfile({ name: name.trim() || 'Learner', bio, avatar })
+    updateProfile({ name: name.trim() || 'Learner', bio, avatar: normalizeAvatar(avatar) })
     setEditing(false)
     showToast('Profil berhasil diperbarui', 'success')
   }
@@ -68,7 +68,7 @@ export default function Profile() {
             <div>
               <h1 className="font-display text-xl font-extrabold text-white sm:text-2xl">{user?.name ?? 'Learner'}</h1>
               <p className="text-sm text-white/75">@{user?.username ?? 'learner'}</p>
-              <span className="pill mt-1 !bg-white/15 !py-1 !text-[11px] !text-white"><Sparkles size={12} /> Nalarin Explorer</span>
+              <span className="pill mt-1 !bg-white/15 !py-1 !text-[11px] !text-white"><Sparkles size={12} /> Evenlyns Explorer</span>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -88,7 +88,7 @@ export default function Profile() {
                   <Avatar name={name || 'Learner'} color={avatar} size={56} />
                   <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-outline !py-2 !text-xs"><ImagePlus size={14} /> Pilih gambar</button>
                   {avatar.startsWith('data:image/') && (
-                    <button type="button" onClick={() => setAvatar('#7563E8')} className="btn btn-outline !py-2 !text-xs !text-danger"><Trash2 size={14} /> Hapus foto</button>
+                    <button type="button" onClick={() => setAvatar(DEFAULT_AVATAR)} className="btn btn-outline !py-2 !text-xs !text-danger"><Trash2 size={14} /> Hapus foto</button>
                   )}
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-muted">PNG, JPG, atau WebP maksimal 5 MB. Gambar dipangkas 256×256 dan disimpan sebagai data URL base64, bukan tautan eksternal.</p>

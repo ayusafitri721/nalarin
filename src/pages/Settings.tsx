@@ -56,7 +56,7 @@ export default function Settings() {
       setBrowserNotif(true)
       showToast('Notifikasi browser diaktifkan', 'success')
       void showBrowserNotification({
-        title: 'Notifikasi Nalarin aktif',
+        title: 'Notifikasi Evenlyns aktif',
         body: 'Kamu akan mendapat pengingat saat ada kemajuan belajar.',
         tag: 'notifikasi-aktif',
       })

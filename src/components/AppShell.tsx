@@ -90,7 +90,7 @@ function SectionToggle({ label, open, onToggle }: { label: string; open: boolean
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => {
-    try { return localStorage.getItem('nalarin:sidebar-collapsed') === '1' } catch { return false }
+    try { return localStorage.getItem('evenlyns:sidebar-collapsed') === '1' } catch { return false }
   })
   const [query, setQuery] = useState('')
   const [activeTrack, setActiveTrack] = useActiveTrack()
@@ -105,7 +105,7 @@ export function AppShell() {
   useFocusOwner()
 
   useEffect(() => {
-    try { localStorage.setItem('nalarin:sidebar-collapsed', collapsed ? '1' : '0') } catch { /* storage opsional */ }
+    try { localStorage.setItem('evenlyns:sidebar-collapsed', collapsed ? '1' : '0') } catch { /* storage opsional */ }
   }, [collapsed])
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export function AppShell() {
   const renderSidebar = (compact: boolean, onClose?: () => void) => (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto px-3 py-5">
       <div className={cn('mb-7 flex items-center', compact ? 'justify-center' : 'justify-between px-2')}>
-        <Link to="/app" onClick={onClose} aria-label="Nalarin home"><Logo compact={compact} /></Link>
+        <Link to="/app" onClick={onClose} aria-label="Evenlyns home"><Logo compact={compact} /></Link>
         {onClose ? (
           <button
             onClick={onClose}
@@ -292,7 +292,7 @@ export function AppShell() {
           ]}
           onLogout={() => void handleLogout()}
           onNavigate={onClose}
-          footer="Nalarin v1.0"
+          footer="Evenlyns v1.0"
         />
       </div>
     </div>

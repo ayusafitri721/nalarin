@@ -4,6 +4,7 @@ import { BookOpen, Clock, Gamepad2, Search, Target, Trash2, X } from 'lucide-rea
 import { EmptyState } from '@/components/ui'
 import { games, quests } from '@/data/content'
 import { fetchFriendsState, type FriendUser } from '@/lib/friends'
+import { isAvatarImage, normalizeAvatar } from '@/lib/avatarImage'
 import { useTopics } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'
 
@@ -30,7 +31,7 @@ export default function SearchPage() {
     })
   }, [])
   const [history, setHistory] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('nalarin-search-history') ?? '[]') } catch { return [] }
+    try { return JSON.parse(localStorage.getItem('evenlyns-search-history') ?? '[]') } catch { return [] }
   })
 
   const submit = (value: string) => {
@@ -40,7 +41,7 @@ export default function SearchPage() {
     setInput(q)
     const next = [q, ...history.filter((h) => h !== q)].slice(0, 6)
     setHistory(next)
-    localStorage.setItem('nalarin-search-history', JSON.stringify(next))
+    localStorage.setItem('evenlyns-search-history', JSON.stringify(next))
   }
 
   const q = query.toLowerCase()
@@ -63,7 +64,7 @@ export default function SearchPage() {
 
       {!query && history.length > 0 && (
         <section className="card">
-          <div className="flex items-center justify-between"><h2 className="font-display text-sm font-extrabold">Riwayat pencarian</h2><button onClick={() => { setHistory([]); localStorage.removeItem('nalarin-search-history') }} className="inline-flex items-center gap-1 text-xs font-bold text-danger hover:underline"><Trash2 size={13} /> Hapus</button></div>
+          <div className="flex items-center justify-between"><h2 className="font-display text-sm font-extrabold">Riwayat pencarian</h2><button onClick={() => { setHistory([]); localStorage.removeItem('evenlyns-search-history') }} className="inline-flex items-center gap-1 text-xs font-bold text-danger hover:underline"><Trash2 size={13} /> Hapus</button></div>
           <div className="mt-3 flex flex-wrap gap-2">
             {history.map((h) => <button key={h} onClick={() => submit(h)} className="inline-flex items-center gap-1.5 rounded-full bg-bg px-3 py-1.5 text-xs font-semibold hover:bg-accent-soft"><Clock size={12} /> {h}</button>)}
           </div>
@@ -99,14 +100,17 @@ export default function SearchPage() {
                   <div className="min-w-0"><p className="font-display text-sm font-extrabold">{s.title}</p><p className="text-xs text-muted">Quest · {s.category}</p></div>
                 </Link>
               ))}
-              {(tab === 'all' || tab === 'users') && matchedUsers.map((u) => (
-                <Link key={u.username} to={`/app/friends/${u.username}`} className="card flex items-center gap-3 hover:shadow-hover">
-                  <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-full font-display font-extrabold text-white" style={{ background: u.avatar.startsWith('data:image/') ? undefined : u.avatar }}>
-                    {u.avatar.startsWith('data:image/') ? <img src={u.avatar} alt="" className="h-full w-full object-cover" /> : u.name[0]}
-                  </span>
-                  <div><p className="font-display text-sm font-extrabold">{u.name}</p><p className="text-xs text-muted">@{u.username}</p></div>
-                </Link>
-              ))}
+              {(tab === 'all' || tab === 'users') && matchedUsers.map((u) => {
+                const avatar = normalizeAvatar(u.avatar)
+                return (
+                  <Link key={u.username} to={`/app/friends/${u.username}`} className="card flex items-center gap-3 hover:shadow-hover">
+                    <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-full font-display font-extrabold text-white" style={{ background: isAvatarImage(avatar) ? 'var(--surface-2)' : avatar }}>
+                      {isAvatarImage(avatar) ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : u.name[0]}
+                    </span>
+                    <div><p className="font-display text-sm font-extrabold">{u.name}</p><p className="text-xs text-muted">@{u.username}</p></div>
+                  </Link>
+                )
+              })}
             </div>
           )}
         </>

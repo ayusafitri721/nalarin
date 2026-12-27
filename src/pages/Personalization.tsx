@@ -41,11 +41,11 @@ export default function Personalization() {
 
   const applyCustom = () => {
     if (!isHexColor(custom)) {
-      showToast('Masukkan kode HEX yang valid, misalnya #7563E8', 'error')
+      showToast('Masukkan kode HEX yang valid, misalnya #4E85FD', 'error')
       return
     }
     const ratio = contrastRatio(custom, '#ffffff')
-    const ratioDark = contrastRatio(custom, '#25233A')
+    const ratioDark = contrastRatio(custom, '#153382')
     if (Math.max(ratio, ratioDark) < 3) {
       showToast('Warna ini memiliki kontras rendah. Coba warna yang lebih gelap atau terang.', 'error')
       return
@@ -80,7 +80,7 @@ export default function Personalization() {
 
           <section className="card">
             <h2 className="font-display text-base font-extrabold">Warna aksen</h2>
-            <p className="mt-1 text-xs text-muted">Preset pilihan Nalarin.</p>
+            <p className="mt-1 text-xs text-muted">Preset pilihan Evenlyns.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               {accentPresets.map((p) => (
                 <button key={p.name} onClick={() => update({ accent: p.value })} className={cn('flex flex-col items-center gap-1.5 rounded-2xl border p-3 transition-all', draft.accent === p.value ? 'border-accent bg-accent-soft' : 'border-line hover:border-accent/50')} aria-label={`Pilih tema ${p.name}`} aria-pressed={draft.accent === p.value}>
@@ -92,8 +92,8 @@ export default function Personalization() {
             <div className="mt-5 border-t border-line pt-5">
               <label className="label">Custom color</label>
               <div className="flex flex-wrap gap-2">
-                <input type="color" value={isHexColor(custom) ? custom : '#7563E8'} onChange={(e) => setCustom(e.target.value)} className="h-11 w-14 cursor-pointer rounded-xl border border-line bg-surface p-1" aria-label="Pilih warna" />
-                <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="#7563E8" className="input flex-1 font-mono text-sm" aria-label="Kode HEX" />
+                <input type="color" value={isHexColor(custom) ? custom : '#4E85FD'} onChange={(e) => setCustom(e.target.value)} className="h-11 w-14 cursor-pointer rounded-xl border border-line bg-surface p-1" aria-label="Pilih warna" />
+                <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="#4E85FD" className="input flex-1 font-mono text-sm" aria-label="Kode HEX" />
                 <button onClick={applyCustom} className="btn btn-primary">Apply</button>
               </div>
               <p className="mt-2 text-[11px] text-muted">Kontras teks otomatis disesuaikan agar tetap terbaca.</p>
@@ -146,7 +146,7 @@ export default function Personalization() {
                 <div className="flex-1"><div className="h-2 w-2/3 rounded bg-line" /><div className="mt-2 h-2 w-1/2 rounded bg-line" /></div>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-muted">Tema ini akan diterapkan ke seluruh Nalarin dan tersimpan di akunmu.</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted">Tema ini akan diterapkan ke seluruh Evenlyns dan tersimpan di akunmu.</p>
           </div>
         </section>
       </div>

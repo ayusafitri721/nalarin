@@ -45,7 +45,7 @@ export function FocusTimerBridge() {
 
   useEffect(() => {
     const syncFromOtherTab = (event: StorageEvent) => {
-      if (event.key === 'nalarin-focus') void useFocusStore.persist.rehydrate()
+      if (event.key === 'evenlyns-focus') void useFocusStore.persist.rehydrate()
     }
     window.addEventListener('storage', syncFromOtherTab)
     return () => window.removeEventListener('storage', syncFromOtherTab)

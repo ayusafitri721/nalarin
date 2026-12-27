@@ -17,7 +17,7 @@ export const adminSupabase = isSupabaseConfigured
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
-        storageKey: 'nalarin-admin-auth',
+        storageKey: 'evenlyns-admin-auth',
       },
     })
   : null

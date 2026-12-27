@@ -1,3 +1,17 @@
+export const DEFAULT_AVATAR = '/assets/evenlyns/avatar-default.svg'
+
+const LEGACY_DEFAULT_AVATARS = new Set(['#4E85FD', '#7563E8'])
+
+export function normalizeAvatar(avatar?: string | null): string {
+  const value = avatar?.trim()
+  if (!value || LEGACY_DEFAULT_AVATARS.has(value.toUpperCase())) return DEFAULT_AVATAR
+  return value
+}
+
+export function isAvatarImage(value?: string | null): boolean {
+  return Boolean(value && (value.startsWith('data:image/') || value.startsWith('/') || /^https?:\/\//i.test(value)))
+}
+
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const MAX_INPUT_BYTES = 5 * 1024 * 1024
 const OUTPUT_SIZE = 256

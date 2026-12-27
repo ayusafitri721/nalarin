@@ -6,12 +6,12 @@ function isDark(theme: ThemeState): boolean {
 
 export function syncThemeColor(theme: ThemeState) {
   const dark = isDark(theme)
-  const color = dark ? '#17152b' : theme.accent
+  const color = dark ? '#081226' : theme.accent
 
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
     const media = meta.getAttribute('media') ?? ''
-    if (media.includes('dark')) meta.setAttribute('content', dark ? '#17152b' : color)
-    else if (media.includes('light')) meta.setAttribute('content', dark ? '#17152b' : color)
+    if (media.includes('dark')) meta.setAttribute('content', dark ? '#081226' : color)
+    else if (media.includes('light')) meta.setAttribute('content', dark ? '#081226' : color)
     else meta.setAttribute('content', color)
   })
   document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', dark ? 'black-translucent' : 'default')

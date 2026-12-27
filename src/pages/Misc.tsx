@@ -38,7 +38,7 @@ export function Help() {
           </form>
         )}
       </div>
-      <Link to="/app/games" className="text-sm font-bold text-accent">Kembali menjelajah Nalarin <ArrowRight size={14} className="inline" /></Link>
+      <Link to="/app/games" className="text-sm font-bold text-accent">Kembali menjelajah Evenlyns <ArrowRight size={14} className="inline" /></Link>
     </div>
   )
 }
@@ -47,12 +47,12 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
   const isPrivacy = type === 'privacy'
   return (
     <div className="min-h-screen bg-bg">
-      <header className="border-b border-line bg-surface"><div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4"><Link to="/" className="font-display font-extrabold text-accent">← Nalarin</Link><span className="text-xs text-muted">Diperbarui 2026</span></div></header>
+      <header className="border-b border-line bg-surface"><div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4"><Link to="/" className="font-display font-extrabold text-accent">← Evenlyns</Link><span className="text-xs text-muted">Diperbarui 2026</span></div></header>
       <main className="mx-auto max-w-3xl px-4 py-10">
         <span className="pill"><ShieldCheck size={13} /> Legal</span>
         <h1 className="mt-3 font-display text-3xl font-extrabold">{isPrivacy ? 'Kebijakan Privasi' : 'Ketentuan Layanan'}</h1>
         <div className="card mt-6 space-y-4 text-sm leading-relaxed text-muted">
-          <p>Nalarin adalah platform pembelajaran digital. Dokumen ini menjelaskan bagaimana kami mengelola data dan menggunakan layanan.</p>
+          <p>Evenlyns adalah platform pembelajaran digital. Dokumen ini menjelaskan bagaimana kami mengelola data dan menggunakan layanan.</p>
           {isPrivacy ? (
             <>
               <h2 className="font-display text-base font-extrabold text-ink">Data yang kami simpan</h2>
@@ -65,7 +65,7 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
           ) : (
             <>
               <h2 className="font-display text-base font-extrabold text-ink">Penggunaan layanan</h2>
-              <p>Nalarin ditujukan untuk pembelajaran. Kamu tidak boleh menggunakan layanan untuk mengganggu pengguna lain, membagikan konten berbahaya, atau menyalahgunakan sistem reward.</p>
+              <p>Evenlyns ditujukan untuk pembelajaran. Kamu tidak boleh menggunakan layanan untuk mengganggu pengguna lain, membagikan konten berbahaya, atau menyalahgunakan sistem reward.</p>
               <h2 className="font-display text-base font-extrabold text-ink">Konten</h2>
               <p>Materi disusun dengan proses editorial. Jika menemukan masalah pada konten, gunakan form laporan di Help & Support.</p>
               <h2 className="font-display text-base font-extrabold text-ink">Perubahan</h2>

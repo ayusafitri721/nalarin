@@ -11,14 +11,14 @@ import { writeActiveTrack } from '@/lib/activeTrack'
 import type { ThemeState } from '@/types'
 
 const interests = [
-  { id: 'tk', label: 'TK', image: 'topic-creative', color: '#E58AB6' },
-  { id: 'sd', label: 'SD', image: 'topic-science', color: '#4FB992' },
-  { id: 'smp', label: 'SMP', image: 'topic-science', color: '#5C8DF6' },
-  { id: 'sma', label: 'SMA', image: 'topic-mind', color: '#7C6CF0' },
-  { id: 'snbt', label: 'SNBT', image: 'topic-mind', color: '#3F7FD6' },
-  { id: 'skd', label: 'SKD', image: 'topic-history', color: '#3FA380' },
-  { id: 'tka', label: 'TKA', image: 'topic-digital', color: '#D9A25B' },
-  { id: 'teknologi', label: 'Teknologi', image: 'topic-digital', color: '#59A6C9' },
+  { id: 'tk', label: 'TK', image: 'topic-creative', color: '#4E85FD' },
+  { id: 'sd', label: 'SD', image: 'topic-science', color: '#5E94F0' },
+  { id: 'smp', label: 'SMP', image: 'topic-science', color: '#3D72CE' },
+  { id: 'sma', label: 'SMA', image: 'topic-mind', color: '#2E60B8' },
+  { id: 'snbt', label: 'SNBT', image: 'topic-mind', color: '#4EA8FD' },
+  { id: 'skd', label: 'SKD', image: 'topic-history', color: '#2C6BD6' },
+  { id: 'tka', label: 'TKA', image: 'topic-digital', color: '#153382' },
+  { id: 'teknologi', label: 'Teknologi', image: 'topic-digital', color: '#72A2F5' },
 ]
 
 const goals = [
@@ -120,7 +120,7 @@ export default function Onboarding() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: "url('/assets/nalarin/onboarding-bg.svg')",
+          backgroundImage: "url('/assets/evenlyns/onboarding-bg.svg')",
           backgroundAttachment: 'fixed',
           filter: `hue-rotate(${backgroundHue}deg)`,
         }}
@@ -147,10 +147,10 @@ export default function Onboarding() {
               <div className="relative text-center">
                 <img
                   src={companionAssets.nori}
-                  alt="Mochi, teman belajar Nalarin"
-                  className="mx-auto h-[150px] w-[150px] object-contain drop-shadow-[0_12px_18px_rgba(37,35,58,.18)]"
+                  alt="Mochi, teman belajar Evenlyns"
+                  className="mx-auto h-[150px] w-[150px] object-contain drop-shadow-[0_12px_18px_rgba(15,35,82,.18)]"
                 />
-                <h1 className="mt-4 font-display text-2xl font-extrabold sm:text-3xl">Selamat datang, {name || 'Learner'} di Nalarin!</h1>
+                <h1 className="mt-4 font-display text-2xl font-extrabold sm:text-3xl">Selamat datang, {name || 'Learner'} di Evenlyns!</h1>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">Nama dari pendaftaranmu sudah kami pakai. Kalau mau, kamu bisa menggantinya di sini.</p>
                 {editingName ? (
                   <div className="mx-auto mt-6 flex max-w-xs flex-col items-center gap-3">
@@ -183,7 +183,7 @@ export default function Onboarding() {
                       <button key={it.id} onClick={() => setSelectedInterests([it.id])} className={cn('relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all', active ? 'border-accent bg-accent-soft shadow-card' : 'border-line bg-surface hover:border-accent/50')} aria-pressed={active}>
                         {active && <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-accent text-white"><Check size={12} /></span>}
                         <span className="grid h-12 w-14 place-items-center rounded-xl" style={{ background: `${it.color}22` }}>
-                          <img src={`/assets/nalarin/landing/${it.image}.svg`} alt="" aria-hidden="true" className="h-11 w-12 object-contain" />
+                          <img src={`/assets/evenlyns/landing/${it.image}.svg`} alt="" aria-hidden="true" className="h-11 w-12 object-contain" />
                         </span>
                         <span className="font-display text-xs font-bold">{it.label}</span>
                       </button>
@@ -254,7 +254,7 @@ export default function Onboarding() {
             {step === 6 && (
               <div className="relative">
                 <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Pilih tema belajarmu</h1>
-                <p className="mt-2 text-sm text-muted">Tema ini dipakai ke seluruh Nalarin, termasuk latar halaman ini.</p>
+                <p className="mt-2 text-sm text-muted">Tema ini dipakai ke seluruh Evenlyns, termasuk latar halaman ini.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   {accentPresets.map((p) => (
                     <button key={p.name} onClick={() => applyPreview({ ...accent, accent: p.value })} className={cn('grid h-9 w-9 place-items-center rounded-full border-2 transition-transform hover:scale-110', accent.accent === p.value ? 'border-ink' : 'border-transparent')} style={{ background: p.value }} aria-label={`Tema ${p.name}`} aria-pressed={accent.accent === p.value}>
@@ -282,7 +282,7 @@ export default function Onboarding() {
 
             {step === 7 && (
               <div className="relative text-center">
-                <img src={companionAssets[companion]} alt="Companion pilihanmu" className="mx-auto h-[130px] w-[130px] object-contain drop-shadow-[0_12px_18px_rgba(37,35,58,.18)]" />
+                <img src={companionAssets[companion]} alt="Companion pilihanmu" className="mx-auto h-[130px] w-[130px] object-contain drop-shadow-[0_12px_18px_rgba(15,35,82,.18)]" />
                 <h1 className="mt-4 font-display text-2xl font-extrabold sm:text-3xl">Semua siap, {name || 'Learner'}!</h1>
                 <p className="mt-2 text-sm text-muted">Ini ringkasan pilihanmu. Kamu bisa mengubahnya kapan saja.</p>
                 <div className="mt-6 grid gap-2 text-left sm:grid-cols-2">

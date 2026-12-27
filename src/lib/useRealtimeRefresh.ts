@@ -12,7 +12,7 @@ export function useRealtimeRefresh(meId: string | null, onChange: () => void) {
   useEffect(() => {
     if (!supabase || !meId) return
     const channel = supabase
-      .channel(`nalarin-refresh-${meId}-${instance.current}`)
+      .channel(`evenlyns-refresh-${meId}-${instance.current}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'friend_requests' }, (payload) => {
         if (involvesMe(payload as unknown as ChangePayload, meId, ['requester_id', 'addressee_id'])) onChange()
       })

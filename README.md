@@ -1,15 +1,15 @@
-# Nalarin
+# Evenlyns
 
 **Learn Beyond Limits.**
 
 **Subtema:** Membangun Platform Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi.
 
-Nalarin adalah platform belajar personal berbasis web yang menyatukan eksplorasi pengetahuan, modul belajar, kuis, game edukatif, quest, progres belajar, dan interaksi sosial dalam satu pengalaman yang konsisten secara visual.
+Evenlyns adalah platform belajar personal berbasis web yang menyatukan eksplorasi pengetahuan, modul belajar, kuis, game edukatif, quest, progres belajar, dan interaksi sosial dalam satu pengalaman yang konsisten secara visual.
 
 | | |
 |---|---|
 | **Hosting** | [nalarin-seven.vercel.app](https://nalarin-seven.vercel.app) |
-| **Repository** | [github.com/ayusafitri721/nalarin](https://github.com/ayusafitri721/nalarin) |
+| **Repository** | [github.com/ayusafitri721/evenlyns](https://github.com/ayusafitri721/nalarin) |
 | **Status** | Production-ready frontend, backend Supabase opsional dengan fallback lokal |
 | **Versi** | 0.1.0 |
 
@@ -35,7 +35,7 @@ Nalarin adalah platform belajar personal berbasis web yang menyatukan eksplorasi
 
 ## Latar Belakang
 
-Belajar daring sering terasa generik: materi disajikan linear, tidak ada arah yang jelas, dan tidak ada alasan emosional untuk kembali. Nalarin dibuat sebagai jawaban atas kondisi tersebut.
+Belajar daring sering terasa generik: materi disajikan linear, tidak ada arah yang jelas, dan tidak ada alasan emosional untuk kembali. Evenlyns dibuat sebagai jawaban atas kondisi tersebut.
 
 Produk ini menggabungkan:
 
@@ -73,9 +73,9 @@ Dampak yang diharapkan: pengguna memiliki arah belajar yang jelas, kembali secar
 
 ## Kriteria Penilaian
 
-| Kriteria | Bobot | Bentuk implementasi di Nalarin |
+| Kriteria | Bobot | Bentuk implementasi di Evenlyns |
 |---|---:|---|
-| Kesesuaian Tema | 30% | Subtema “Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi” diwujudkan lewat SVG original, peta Journey, game, duel, dan timer fokus. Tema lavender terang sebagai default, konsisten di landing, auth, onboarding, dashboard, dan seluruh halaman. Warna aksen pengguna diterapkan ke tombol, latar SVG, kartu, sidebar, dark mode, theme-color mobile/PWA, dan animasi. |
+| Kesesuaian Tema | 30% | Subtema “Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi” diwujudkan lewat SVG original, peta Journey, game, duel, dan timer fokus. Tema biru terang sebagai default, konsisten di landing, auth, onboarding, dashboard, dan seluruh halaman. Warna aksen pengguna diterapkan ke tombol, latar SVG, kartu, sidebar, dark mode, theme-color mobile/PWA, dan animasi. |
 | Tujuan dan Dampak | 20% | Onboarding menanyakan fokus belajar, tujuan, dan target harian. Fokus tersebut mengarahkan jalur belajar, rekomendasi topik, dan konten dashboard. Progres dihitung dari aktivitas nyata. |
 | Fungsi dan Konten Website | 20% | 8 jalur belajar, 33 topik, modul, kuis dengan pembahasan, game, quest, journey, growth, sosial, pencarian, notifikasi, PWA, dan pengaturan akun. Konten tersedia dalam bahasa Indonesia dan konteks Indonesia. |
 | Desain dan Aksesibilitas | 15% | Layout responsif untuk HP, tablet, dan desktop; kontras warna diverifikasi; label ARIA; navigasi keyboard; focus ring; `prefers-reduced-motion`; empty state yang jujur; tidak ada emoji atau data dummy. |
@@ -89,7 +89,7 @@ Dampak yang diharapkan: pengguna memiliki arah belajar yang jelas, kembali secar
 
 - **Landing page**: hero, ringkasan fitur berbasis ikon, katalog jalur, banner personalisasi, dan ajakan mendaftar.
 - **Halaman informasi**: Fitur, Jelajahi, Tentang, Kebijakan Privasi, dan Ketentuan Layanan.
-- **Autentikasi**: daftar, masuk dengan email atau username + password, Google OAuth, lupa password, reset password, dan verifikasi email. Pemetaan username ke email akun disimpan di perangkat agar login username tetap memakai autentikasi akun yang sama; pada perangkat baru, masuk dengan email sekali untuk menghubungkan username. Form daftar menyimpan draf di `sessionStorage` sehingga isian tidak hilang saat membuka Ketentuan/Privasi di tab baru; tautan email reset memakai template HTML Nalarin (`supabase/email-templates/recovery.html`).
+- **Autentikasi**: daftar, masuk dengan email atau username + password, Google OAuth, lupa password, reset password, dan verifikasi email. Pemetaan username ke email akun disimpan di perangkat agar login username tetap memakai autentikasi akun yang sama; pada perangkat baru, masuk dengan email sekali untuk menghubungkan username. Form daftar menyimpan draf di `sessionStorage` sehingga isian tidak hilang saat membuka Ketentuan/Privasi di tab baru; tautan email reset memakai template HTML Evenlyns (`supabase/email-templates/recovery.html`).
 - **Tombol kembali ke atas** dengan animasi halus di landing page.
 
 ### Onboarding (7 langkah)
@@ -146,13 +146,13 @@ Delapan jalur tersedia di dropdown sidebar: TK, SD, SMP, SMA, SNBT, SKD, TKA, da
 - Densitas tampilan dan gaya latar.
 - Pencarian global untuk topik, game, quest, dan **pengguna terdaftar**; ikon pencarian di navbar bisa diklik dan hasil mengikuti kata kunci di URL.
 - Semua dropdown bawaan diganti komponen select kustom bertema (popover, centang pilihan aktif, tutup dengan Esc/klik luar).
-- Tema user dan admin **terpisah** (`nalarin-store` vs `nalarin-admin-theme`), masing-masing menyimpan mode, aksen, densitas, dan gaya latar sendiri.
+- Tema user dan admin **terpisah** (`evenlyns-store` vs `evenlyns-admin-theme`), masing-masing menyimpan mode, aksen, densitas, dan gaya latar sendiri.
 - Warna bar atas browser/mobile dan judul PWA mengikuti aksen tema melalui `meta theme-color` dan manifest dinamis di service worker.
 - Notifikasi (lonceng menampilkan jumlah belum dibaca, hilang setelah ditandai dibaca), profil, keamanan, dan pengaturan akun. Form lupa password mengirim email yang sudah ditata.
 
 ### PWA dan Notifikasi
 
-- **Installable PWA**: manifest, ikon 192/512 dan maskable, service worker, serta prompt "Pasang Nalarin" di browser yang mendukung.
+- **Installable PWA**: manifest, ikon 192/512 dan maskable, service worker, serta prompt "Pasang Evenlyns" di browser yang mendukung.
 - **Offline shell**: halaman utama dan aset inti di-cache agar aplikasi tetap terbuka saat koneksi terputus.
 - **Notification Center**: daftar notifikasi dibangun dari aktivitas nyata (streak, modul, kuis, reward), bukan data contoh, dengan status baca yang tersimpan.
 - **Notifikasi browser**: pengguna bisa memberi izin dari Settings; pengingat muncul saat ada kemajuan belajar meski aplikasi tertutup. Klik notifikasi membuka halaman terkait.
@@ -161,7 +161,7 @@ Delapan jalur tersedia di dropdown sidebar: TK, SD, SMP, SMA, SNBT, SKD, TKA, da
 
 ### Admin / CMS Konten
 
-Area admin dipisah dari akun user dan punya dashboard sendiri. Sesi login admin disimpan terpisah (`nalarin-admin-auth`) sehingga login admin tidak membuat akun user ikut masuk; email admin juga ditolak di halaman masuk/daftar user.
+Area admin dipisah dari akun user dan punya dashboard sendiri. Sesi login admin disimpan terpisah (`evenlyns-admin-auth`) sehingga login admin tidak membuat akun user ikut masuk; email admin juga ditolak di halaman masuk/daftar user.
 
 - **Login admin**: `/admin/login` dengan email/password Supabase (field password punya toggel mata seperti login user). Hanya email dalam daftar `VITE_ADMIN_EMAILS` yang bisa masuk.
 - Tema admin tersimpan terpisah dari user; mengubah tema di satu area tidak memengaruhi area lainnya.
@@ -170,7 +170,7 @@ Area admin dipisah dari akun user dan punya dashboard sendiri. Sesi login admin 
 - **Profil admin**: `/admin/profile` untuk mengubah nama, username, bio, dan foto profil; avatar gambar disimpan sebagai data URL base64 hasil kompresi kanvas (SVG ditolak).
 - **Pengaturan admin**: `/admin/settings` berisi Akun, Penampilan, Notifikasi, Privasi data, Keamanan, Aksesibilitas, Layanan Terhubung, dan Bantuan. Preferensi notifikasi admin tersimpan terpisah dari user.
 - Sidebar admin mengikuti pola sidebar pengguna: bagian yang bisa diciutkan, mode sidebar ringkas, drawer mobile, navigasi bawah, dan menu akun.
-- **Kelola konten**: `/admin/content` untuk mengelola topik, modul pembelajaran, dan kuis, lengkap dengan filter jalur, pencarian, pagination, ekspor soal ke XLSX, unduh template bergaya Nalarin, dan impor soal dari template tersebut.
+- **Kelola konten**: `/admin/content` untuk mengelola topik, modul pembelajaran, dan kuis, lengkap dengan filter jalur, pencarian, pagination, ekspor soal ke XLSX, unduh template bergaya Evenlyns, dan impor soal dari template tersebut.
 - Topik bisa ditambah, diubah, atau dihapus, termasuk jalur, kelas, kesulitan, durasi, dan daftar modul.
 - Kuis bisa ditambah, diubah, atau dihapus, termasuk pertanyaan, empat pilihan jawaban, kunci jawaban, dan pembahasan.
 - Perubahan langsung dipakai Explore, Dashboard, Journey, Learning, Quiz, Search, Topic Detail, Universe Detail, Profile, dan Growth.
@@ -180,11 +180,11 @@ Area admin dipisah dari akun user dan punya dashboard sendiri. Sesi login admin 
 
 ## Sistem Tema dan Identitas Visual
 
-- Default: **light mode lavender** dengan aksen `#7563E8`.
+- Default: **light mode biru** dengan aksen `#4E85FD`.
 - Warna aksen pengguna diterapkan ke tombol, progress, sidebar, kartu, latar SVG, dan animasi.
 - Dark mode tidak memakai palet statis: warna background, surface, line, dan teks diturunkan dari aksen yang dipilih.
-- Halaman publik (landing, masuk, daftar) selalu kembali ke lavender terang agar identitas produk konsisten.
-- Avatar, ilustrasi pulau, dan latar halaman adalah SVG original yang disimpan di `public/assets/nalarin/`.
+- Halaman publik (landing, masuk, daftar) selalu kembali ke biru terang agar identitas produk konsisten.
+- Avatar, ilustrasi pulau, dan latar halaman adalah SVG original yang disimpan di `public/assets/evenlyns/`.
 - Animasi dibedakan per bagian: reveal mask di hero, stagger di fitur, pop dan rotasi di katalog, parallax di banner, sweep di kartu, serta popup api saat streak bertambah.
 
 ---
@@ -225,7 +225,7 @@ src/
 └── types/             Tipe domain
 
 supabase/migrations/   Schema PostgreSQL dan RLS
-public/assets/nalarin/ Aset SVG original
+public/assets/evenlyns/ Aset SVG original
 scripts/               Utilitas pengembangan
 screenshots/           Referensi visual
 ```
@@ -286,7 +286,7 @@ VITE_SUPABASE_ANON_KEY=<anon-public-key>
 4. Restart dev server.
 5. Aktifkan Google provider di **Authentication → Providers** bila ingin login Google.
 6. Tambahkan URL aplikasi ke **Authentication → URL Configuration → Redirect URLs**, termasuk `**/reset-password`.
-7. Untuk tampilan email reset yang sesuai identitas Nalarin, salin isi `supabase/email-templates/recovery.html` ke **Authentication → Email Templates → Recovery**. Template memakai variabel Supabase `{{ .Email }}`, `{{ .ConfirmationURL }}`, dan `{{ .SiteURL }}`, serta logo SVG bawaan project. Sebagian klien email tidak merender SVG; ganti blok `<svg>` dengan `<img src="https://nalarin-seven.vercel.app/icons/icon-192.png" width="38" height="38" alt="Nalarin" />` bila perlu.
+7. Untuk tampilan email reset yang sesuai identitas Evenlyns, salin isi `supabase/email-templates/recovery.html` ke **Authentication → Email Templates → Recovery**. Template memakai variabel Supabase `{{ .Email }}`, `{{ .ConfirmationURL }}`, dan `{{ .SiteURL }}`, serta logo SVG bawaan project. Sebagian klien email tidak merender SVG; ganti blok `<svg>` dengan `<img src="https://nalarin-seven.vercel.app/icons/icon-192.png" width="38" height="38" alt="Evenlyns" />` bila perlu.
 
 Tabel utama:
 
@@ -345,4 +345,4 @@ Konfigurasi `vercel.json` sudah menyiapkan rewrite SPA ke `index.html` dan heade
 - Friends dan chat sudah memakai data Supabase nyata, tetapi study room dan leaderboard masih memakai data contoh untuk entitas pendukungnya.
 - Kuis dan modul hasil CMS masih disimpan di perangkat yang mengedit, belum tersinkron lintas akun.
 
-Nalarin dirancang modular sehingga bagian-bagian tersebut dapat ditambahkan tanpa mengubah fondasi aplikasi.
+Evenlyns dirancang modular sehingga bagian-bagian tersebut dapat ditambahkan tanpa mengubah fondasi aplikasi.

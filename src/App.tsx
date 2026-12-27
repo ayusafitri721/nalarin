@@ -112,7 +112,7 @@ function BackendGate({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className="grid min-h-screen place-items-center bg-bg">
-        <span className="animate-pulse font-display font-extrabold text-accent">Memuat Nalarin...</span>
+        <span className="animate-pulse font-display font-extrabold text-accent">Memuat Evenlyns...</span>
       </div>
     )
   }
@@ -122,7 +122,7 @@ function BackendGate({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <BackendGate>
-    <Suspense fallback={<div className="grid min-h-screen place-items-center bg-bg"><span className="animate-pulse font-display font-extrabold text-accent">Memuat Nalarin...</span></div>}>
+    <Suspense fallback={<div className="grid min-h-screen place-items-center bg-bg"><span className="animate-pulse font-display font-extrabold text-accent">Memuat Evenlyns...</span></div>}>
       <Routes>
       <Route element={<GuestRoute />}>
         <Route path="/" element={<Landing />} />

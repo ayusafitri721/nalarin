@@ -4,7 +4,7 @@ import { Check, ImagePlus, Mail, Pencil, Settings, ShieldCheck, Trash2 } from 'l
 import { ProfileBanner } from '@/components/ProfileBanner'
 import { Avatar } from '@/components/ui'
 import { adminSupabase } from '@/lib/supabase'
-import { fileToAvatarDataUrl } from '@/lib/avatarImage'
+import { DEFAULT_AVATAR, fileToAvatarDataUrl, normalizeAvatar } from '@/lib/avatarImage'
 import { useAdminProfile } from '@/store/useAdminProfile'
 import { useAppStore } from '@/store/useAppStore'
 
@@ -17,7 +17,7 @@ export default function AdminProfile() {
   const [name, setName] = useState(profile.name)
   const [username, setUsername] = useState(profile.username)
   const [bio, setBio] = useState(profile.bio)
-  const [avatar, setAvatar] = useState(profile.avatar)
+  const [avatar, setAvatar] = useState(normalizeAvatar(profile.avatar))
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function AdminProfile() {
     setName(profile.name)
     setUsername(profile.username)
     setBio(profile.bio)
-    setAvatar(profile.avatar)
+    setAvatar(normalizeAvatar(profile.avatar))
   }, [profile.name, profile.username, profile.bio, profile.avatar])
 
   const handleAvatarFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -49,7 +49,7 @@ export default function AdminProfile() {
       name: name.trim() || 'Administrator',
       username: username.trim().replace(/^@/, '').toLowerCase() || 'admin',
       bio,
-      avatar,
+      avatar: normalizeAvatar(avatar),
     })
     setEditing(false)
     showToast('Profil admin berhasil diperbarui', 'success')
@@ -64,7 +64,7 @@ export default function AdminProfile() {
             <div>
               <h1 className="font-display text-xl font-extrabold text-white sm:text-2xl">{profile.name}</h1>
               <p className="text-sm text-white/75">@{profile.username}</p>
-              <span className="pill mt-1 !bg-white/15 !py-1 !text-[11px] !text-white"><ShieldCheck size={12} /> Admin Nalarin</span>
+              <span className="pill mt-1 !bg-white/15 !py-1 !text-[11px] !text-white"><ShieldCheck size={12} /> Admin Evenlyns</span>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -73,7 +73,7 @@ export default function AdminProfile() {
           </div>
         </ProfileBanner>
         <div className="px-5 pb-5 md:px-7">
-          <p className="mt-5 max-w-xl text-sm text-muted">{profile.bio || 'Pengelola konten dan pengguna Nalarin. Akun admin terpisah dari akun peserta didik.'}</p>
+          <p className="mt-5 max-w-xl text-sm text-muted">{profile.bio || 'Pengelola konten dan pengguna Evenlyns. Akun admin terpisah dari akun peserta didik.'}</p>
 
           {editing && (
             <div className="mt-5 grid gap-4 rounded-2xl bg-bg p-4 sm:grid-cols-2">
@@ -84,7 +84,7 @@ export default function AdminProfile() {
                   <Avatar name={name || 'Administrator'} color={avatar} size={56} />
                   <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-outline !py-2 !text-xs"><ImagePlus size={14} /> Pilih gambar</button>
                   {avatar.startsWith('data:image/') && (
-                    <button type="button" onClick={() => setAvatar('#7563E8')} className="btn btn-outline !py-2 !text-xs !text-danger"><Trash2 size={14} /> Hapus foto</button>
+                    <button type="button" onClick={() => setAvatar(DEFAULT_AVATAR)} className="btn btn-outline !py-2 !text-xs !text-danger"><Trash2 size={14} /> Hapus foto</button>
                   )}
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-muted">PNG, JPG, atau WebP maksimal 5 MB. Gambar dipangkas 256×256 dan disimpan sebagai data URL base64 di perangkat ini.</p>

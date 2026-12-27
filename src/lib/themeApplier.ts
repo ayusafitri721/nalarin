@@ -4,9 +4,15 @@ import type { ThemeState } from '@/types'
 
 export const defaultTheme: ThemeState = {
   mode: 'light',
-  accent: '#7563E8',
+  accent: '#4E85FD',
   density: 'comfortable',
   backgroundStyle: 'minimal',
+}
+
+const legacyDefaultAccent = '#7563e8'
+
+export function normalizeAccent(accent: string): string {
+  return accent.toLowerCase() === legacyDefaultAccent ? defaultTheme.accent : accent
 }
 
 const publicPaths = [
@@ -30,8 +36,9 @@ export function applyThemeToDocument(theme: ThemeState, scope: 'user' | 'admin' 
   root.dataset.theme = applied.mode === 'dark' || (applied.mode === 'system' && systemDark) ? 'dark' : 'light'
   root.dataset.density = applied.density
   root.dataset.bg = applied.backgroundStyle
-  root.style.setProperty('--accent', applied.accent)
-  root.style.setProperty('--accent-hover', darkenColor(applied.accent))
-  root.style.setProperty('--accent-on', readableTextColor(applied.accent))
-  syncThemeColor(applied)
+  const accent = normalizeAccent(applied.accent)
+  root.style.setProperty('--accent', accent)
+  root.style.setProperty('--accent-hover', darkenColor(accent))
+  root.style.setProperty('--accent-on', readableTextColor(accent))
+  syncThemeColor({ ...applied, accent })
 }

@@ -73,7 +73,7 @@ function NavItem({ item, onClick, compact }: { item: NavEntry; onClick?: () => v
 export default function AdminShell() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => {
-    try { return localStorage.getItem('nalarin:admin-sidebar-collapsed') === '1' } catch { return false }
+    try { return localStorage.getItem('evenlyns:admin-sidebar-collapsed') === '1' } catch { return false }
   })
   const [menuOpen, setMenuOpen] = useState(true)
   const [settingsOpen, setSettingsOpen] = useState(true)
@@ -84,7 +84,7 @@ export default function AdminShell() {
   const adminAvatar = useAdminProfile((state) => state.avatar)
 
   useEffect(() => {
-    try { localStorage.setItem('nalarin:admin-sidebar-collapsed', collapsed ? '1' : '0') } catch { /* opsional */ }
+    try { localStorage.setItem('evenlyns:admin-sidebar-collapsed', collapsed ? '1' : '0') } catch { /* opsional */ }
   }, [collapsed])
 
   useEffect(() => {
@@ -186,7 +186,7 @@ export default function AdminShell() {
           ]}
           onLogout={() => void logout()}
           onNavigate={onClose}
-          footer="Nalarin v1.0 · Admin"
+          footer="Evenlyns v1.0 · Admin"
         />
       </div>
     </div>
@@ -232,7 +232,7 @@ export default function AdminShell() {
             >
               <Menu size={20} />
             </button>
-            <p className="text-sm font-bold text-muted">Panel Pengelola Nalarin</p>
+            <p className="text-sm font-bold text-muted">Panel Pengelola Evenlyns</p>
             <Link to="/admin/profile" className="ml-auto rounded-full transition-transform hover:scale-105" aria-label="Profil admin">
               <Avatar name={adminName} color={adminAvatar} size={34} />
             </Link>
