@@ -1,6 +1,6 @@
 import { sendJson } from '../lib/cache.js'
 import { readBody } from '../lib/http.js'
-import { callServiceRpc } from '../lib/supabaseServer.js'
+import { callServiceRpc, createAuthUser, patchRegistration, getRegistrationByOrderId } from '../lib/supabaseServer.js'
 import { midtransConfig, verifyMidtransSignature } from '../lib/midtrans.js'
 
 export default async function handler(req, res) {
@@ -37,6 +37,17 @@ export default async function handler(req, res) {
     const result = await callServiceRpc('handle_payment_notification', { p_payload: payload })
     if (!result?.ok) {
       return sendJson(res, 400, { error: result?.message || 'Notifikasi tidak dapat diproses.' })
+    }
+    if (result.payment_status === 'PAID') {
+      const reg = await getRegistrationByOrderId(payload.order_id)
+      if (reg?.email) {
+        try {
+          await createAuthUser(reg.email, 'Evenlyns123!', { full_name: reg.full_name })
+        } catch (error) {
+          // ignore if user already exists
+        }
+        await patchRegistration(reg.id, { account_status: 'ACTIVE', account_created_at: new Date().toISOString(), account_activated_at: new Date().toISOString() })
+      }
     }
     return sendJson(res, 200, { ok: true })
   } catch (error) {
