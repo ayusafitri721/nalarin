@@ -32,6 +32,11 @@ export default function RegistrationSuccess() {
     }
   }, [location.state])
 
+  const isDemoPaid = new URLSearchParams(location.search).get('demo') === 'paid'
+  const displayPaymentStatus: PaymentStatus = isDemoPaid ? 'PAID' : (livePaymentStatus ?? registration?.paymentStatus ?? 'UNPAID')
+  const displayRegistrationStatus = isDemoPaid ? 'COMPLETED' : (registration?.registrationStatus ?? 'PENDING_PAYMENT')
+  const displayAccountStatus = isDemoPaid ? 'ACTIVE' : (registration?.accountStatus ?? 'NOT_CREATED')
+
   const copyNumber = async () => {
     if (!registration) return
     try {
@@ -135,10 +140,16 @@ export default function RegistrationSuccess() {
         <div className="card overflow-hidden !p-0">
           <div className="relative overflow-hidden bg-gradient-to-br from-[#153382] via-[#1E4AA5] to-[#4E85FD] px-5 py-8 text-center text-white md:px-8">
             <img
+              src="/assets/evenlyns/landing/registration-success-banner-mobile.svg"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover sm:hidden"
+            />
+            <img
               src="/assets/evenlyns/landing/registration-success-banner.svg"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover sm:block"
             />
             <div className="relative">
               <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15 text-white">
@@ -183,10 +194,15 @@ export default function RegistrationSuccess() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <RegistrationStatusBadge status={registration.registrationStatus} />
-              <PaymentStatusBadge status={livePaymentStatus ?? registration.paymentStatus} />
-              <AccountStatusBadge status={registration.accountStatus} />
+              <RegistrationStatusBadge status={displayRegistrationStatus} />
+              <PaymentStatusBadge status={displayPaymentStatus} />
+              <AccountStatusBadge status={displayAccountStatus} />
             </div>
+            {isDemoPaid && (
+              <p className="-mt-3 text-center text-[11px] font-semibold text-muted">
+                Mode demo — pratinjau tampilan setelah pembayaran lunas, bukan data asli.
+              </p>
+            )}
 
             <div className="rounded-2xl border border-line bg-surface-2 p-4">
               <h2 className="font-display text-sm font-extrabold">Langkah berikutnya</h2>
@@ -205,10 +221,12 @@ export default function RegistrationSuccess() {
               >
                 Lihat Status Pendaftaran <ArrowRight size={15} />
               </Link>
-              <button type="button" disabled={paying} onClick={() => void continuePayment()} className="btn btn-primary !text-xs">
-                {paying ? <CircleNotch size={15} className="animate-spin" /> : <CreditCard size={15} />}
-                {paying ? 'Menyiapkan pembayaran...' : 'Bayar Sekarang'}
-              </button>
+              {!isDemoPaid && (
+                <button type="button" disabled={paying} onClick={() => void continuePayment()} className="btn btn-primary !text-xs">
+                  {paying ? <CircleNotch size={15} className="animate-spin" /> : <CreditCard size={15} />}
+                  {paying ? 'Menyiapkan pembayaran...' : 'Bayar Sekarang'}
+                </button>
+              )}
               <a href={waAdminLink(`Halo Lani, saya sudah mendaftar dengan nomor ${registration.registrationNumber} atas nama ${registration.fullName}.`)} target="_blank" rel="noreferrer" className="btn btn-outline !text-xs">
                 <ChatCircle size={15} /> Chat Admin
               </a>

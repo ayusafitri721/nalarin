@@ -46,7 +46,8 @@ export default function RegistrationStatus() {
     setSearched(true)
     try {
       const data = await getRegistrationStatus(cleanNumber, cleanEmail)
-      setResult(data)
+      const isDemoPaid = new URLSearchParams(window.location.search).get('demo') === 'paid'
+      setResult(data && isDemoPaid ? { ...data, paymentStatus: 'PAID', registrationStatus: 'COMPLETED', accountStatus: 'ACTIVE' } : data)
       if (!data) setError('Data pendaftaran tidak ditemukan. Periksa kembali nomor pendaftaran dan email.')
     } catch (err) {
       setResult(null)

@@ -15,7 +15,7 @@ import {
 import { fetchWilayah, searchSchools, type SchoolOption, type WilayahOption } from '@/lib/schoolApi'
 import { schoolMajorOptions, smkMajorOther } from '@/data/schoolMajors'
 import { findUpnCampus, otherPathwayOption, upnCampuses } from '@/data/upnPrograms'
-import { listPublicPrograms, submitRegistration } from '@/lib/registrationApi'
+import { checkEmailAvailable, listPublicPrograms, submitRegistration } from '@/lib/registrationApi'
 import { friendlyRegistrationError, RegistrationError } from '@/lib/registrationErrors'
 import {
   educationLevelLabel, formatRupiah, genderLabel,
@@ -102,6 +102,8 @@ export default function Registration() {
   const [programsLoading, setProgramsLoading] = useState(true)
   const [programsError, setProgramsError] = useState('')
   const [submitError, setSubmitError] = useState('')
+  const [emailChecking, setEmailChecking] = useState(false)
+  const [emailAvailable, setEmailAvailable] = useState(true)
   const [wilayah, setWilayah] = useState<WilayahOption[]>([])
   const [wilayahLoading, setWilayahLoading] = useState(false)
   const [wilayahError, setWilayahError] = useState('')
@@ -501,10 +503,33 @@ export default function Registration() {
                     <FieldGroup title="Kontak">
                       <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Email Aktif" htmlFor="reg-email" required error={errors.email?.message} hint="Dipakai untuk cek status pendaftaran dan informasi pembayaran.">
-                          <input id="reg-email" className="input" type="email" placeholder="nama@email.com" autoComplete="email" {...register('email')} />
+                          <input
+                            id="reg-email"
+                            className="input"
+                            type="email"
+                            placeholder="nama@email.com"
+                            autoComplete="email"
+                            {...register('email')}
+                            onBlur={async (event) => {
+                              await trigger('email')
+                              const value = event.target.value.trim().toLowerCase()
+                              if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return
+                              setEmailChecking(true)
+                              const available = await checkEmailAvailable(value)
+                              setEmailChecking(false)
+                              if (!available) {
+                                setEmailAvailable(false)
+                                setError('email', { type: 'manual', message: 'Email ini sudah terdaftar. Gunakan email lain.' })
+                              } else {
+                                setEmailAvailable(true)
+                                if (errors.email?.type === 'manual') setError('email', { type: 'manual', message: '' })
+                              }
+                            }}
+                          />
+                          {emailChecking && <p className="mt-1.5 text-[11px] text-muted">Memeriksa ketersediaan email...</p>}
                         </Field>
                         <Field label="Nomor WhatsApp" htmlFor="reg-phone" required error={errors.phone?.message} hint="Contoh: 081234567890 atau 6281234567890.">
-                          <input id="reg-phone" className="input" type="tel" placeholder="08xxxxxxxxxx" autoComplete="tel" {...register('phone')} />
+                          <input id="reg-phone" className="input" type="tel" placeholder="08xxxxxxxxxx" autoComplete="tel" {...register('phone')} onBlur={() => void trigger('phone')} />
                         </Field>
                       </div>
                     </FieldGroup>
@@ -1011,7 +1036,7 @@ export default function Registration() {
                 )}
 
                 {step < 4 ? (
-                  <button type="button" onClick={() => void handleNext()} className="btn btn-primary !rounded-xl !text-xs">
+                  <button type="button" onClick={() => void handleNext()} disabled={step === 0 && !emailAvailable} className="btn btn-primary !rounded-xl !text-xs">
                     Lanjut ke {steps[step + 1].title}
                   </button>
                 ) : (

@@ -246,6 +246,13 @@ export async function listPublicPrograms(): Promise<Program[]> {
   return Array.isArray(rows) ? rows.map(mapProgram) : []
 }
 
+export async function checkEmailAvailable(email: string): Promise<boolean> {
+  if (!supabase) return true
+  const { data, error } = await supabase.rpc('check_registration_email_available', { p_email: email })
+  if (error) return true
+  return data === true
+}
+
 export async function submitRegistration(input: RegistrationInput): Promise<Registration> {
   const response = await callRpc<unknown>(supabase, 'submit_registration', { p_payload: toPayload(input) }, () => ({ ok: true, registration: localSubmitRegistration(input) }))
   const data = asRecord(response)
