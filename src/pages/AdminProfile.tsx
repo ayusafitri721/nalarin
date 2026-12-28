@@ -104,7 +104,7 @@ export default function AdminProfile() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="card flex items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Mail size={19} /></span>
-          <div className="min-w-0"><p className="text-xs text-muted">Email admin</p><p className="truncate font-display text-sm font-extrabold">{email || '—'}</p></div>
+          <div className="min-w-0"><p className="text-xs text-muted">Email admin</p><p className="truncate font-display text-sm font-extrabold">{email || '-'}</p></div>
         </div>
         <div className="card flex items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-success/15 text-success"><ShieldCheck size={19} /></span>

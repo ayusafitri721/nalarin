@@ -32,7 +32,7 @@ export function Pagination({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
       <p className="text-xs text-muted">
-        Menampilkan <strong className="text-ink">{start}–{end}</strong> dari <strong className="text-ink">{total}</strong>
+        Menampilkan <strong className="text-ink">{start}-{end}</strong> dari <strong className="text-ink">{total}</strong>
       </p>
       {totalPages > 1 && (
         <nav className="flex items-center gap-1" aria-label="Navigasi halaman">

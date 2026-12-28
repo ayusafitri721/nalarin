@@ -8,7 +8,7 @@ import { fetchAdminUsers, type AdminUser, type AdminUsersResult } from '@/lib/ad
 import { cn, formatNumber } from '@/lib/utils'
 
 const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-const formatDate = (value: string | null) => value ? dateFormat.format(new Date(value)) : '—'
+const formatDate = (value: string | null) => value ? dateFormat.format(new Date(value)) : '-'
 const week = 7 * 24 * 60 * 60 * 1000
 const PAGE_SIZE = 10
 
@@ -104,7 +104,7 @@ export default function AdminUsers() {
           {stats.map((stat) => (
             <div key={stat.label} className="card animate-pulse">
               <p className="text-xs text-muted">{stat.label}</p>
-              <p className="mt-2 font-display text-xl font-extrabold">—</p>
+              <p className="mt-2 font-display text-xl font-extrabold">-</p>
             </div>
           ))}
         </div>

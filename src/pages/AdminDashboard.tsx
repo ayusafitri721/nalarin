@@ -51,7 +51,7 @@ export default function AdminDashboard() {
   })), [topics])
 
   const stats = [
-    { label: 'Pengguna terdaftar', value: users?.length ?? '—', icon: Users, to: '/admin/users' },
+    { label: 'Pengguna terdaftar', value: users?.length ?? '-', icon: Users, to: '/admin/users' },
     { label: 'Topik aktif', value: topics.length, icon: BookOpen, to: '/admin/content' },
     { label: 'Kuis aktif', value: quizzes.length, icon: ClipboardList, to: '/admin/content' },
     { label: 'Pertanyaan', value: totalQuestions, icon: Database, to: '/admin/content' },

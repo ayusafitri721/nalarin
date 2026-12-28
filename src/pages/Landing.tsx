@@ -40,7 +40,7 @@ const testimonialLoop = testimonialSource.length >= 5
 const testimonialRows = [testimonialLoop, [...testimonialLoop].reverse()]
 const testimonialTilts = ['-rotate-2', 'rotate-1', 'rotate-2', '-rotate-1', 'rotate-0']
 
-const waLink = `https://wa.me/6283124708827?text=${encodeURIComponent('Halo Lani, saya ingin bertanya tentang Bimbel Seleksi Mandiri Belanegara Evenlyns.')}`
+const waLink = `https://wa.me/6283124708827?text=${encodeURIComponent('Halo Lani, saya ingin bertanya tentang Bimbel Seleksi Mandiri Bela Negara UPN (Evenlyns).')}`
 
 const navLinks = [
   { label: 'Beranda', href: '#beranda' },
@@ -237,8 +237,8 @@ const advantages = [
 const featuredUniverses = [
   {
     id: 'upnvj',
-    title: 'UPNVJ Jakarta',
-    image: 'topic-history',
+    title: 'Universitas Pembangunan Nasional "Veteran" Jakarta',
+    image: 'logo-upnvj',
     jalur: 'SEMA UPNVJ · Akademik & Prestasi',
     description: 'Persiapan Seleksi Mandiri UPN "Veteran" Jakarta (SEMA UPNVJ) melalui Tes Literasi Bela Negara: 100 soal dalam 110 menit.',
     subcategories: ['Literasi Bela Negara', 'Bahasa Indonesia', 'Bahasa Inggris', 'Numerasi Bela Negara', 'Kewarganegaraan', 'Pancasila', 'Wawasan Kebangsaan'],
@@ -247,8 +247,8 @@ const featuredUniverses = [
   },
   {
     id: 'upnvy',
-    title: 'UPNVY Yogyakarta',
-    image: 'topic-science',
+    title: 'Universitas Pembangunan Nasional "Veteran" Yogyakarta',
+    image: 'logo-upnvy',
     jalur: 'Kapasitas Bela Negara-1 (BN-1) & BN-2',
     description: 'Persiapan Seleksi Mandiri Skema Kapasitas Bela Negara-1 (BN-1) UPN "Veteran" Yogyakarta. Tersedia juga skema BN-2 tanpa tes tulis.',
     subcategories: ['Potensi Skolastik', 'Pancasila', 'Sejarah Kebangsaan', 'Kewarganegaraan', 'Bela Negara'],
@@ -257,8 +257,8 @@ const featuredUniverses = [
   },
   {
     id: 'upnvjt',
-    title: 'UPNVJT Jawa Timur',
-    image: 'topic-digital',
+    title: 'Universitas Pembangunan Nasional "Veteran" Jawa Timur',
+    image: 'logo-upnvjt',
     jalur: 'SM-CBT · Jalur mandiri lainnya',
     description: 'Persiapan Seleksi Mandiri UPN "Veteran" Jawa Timur melalui SM-CBT. Jalur mandiri lain: SM-Unggul, SM-UTBK, dan SM-Prestasi.',
     subcategories: ['Tes Potensi Akademik', 'Literasi Bahasa Indonesia', 'Literasi Bahasa Inggris', 'Tes Matematika'],
@@ -270,7 +270,7 @@ const featuredUniverses = [
 const audiencePills = ['Siswa kelas 12', 'Gap year', 'Alumni SMA/SMK/MA']
 
 const registrationSteps = [
-  { title: 'Pilih kampus & jalur', text: 'Tentukan targetmu: UPNVJ (SEMA), UPNVY (BN-1/BN-2), atau UPNVJT (SM-CBT).' },
+  { title: 'Pilih kampus & jalur', text: 'Tentukan targetmu: UPNVJ (SEMA), UPNVY (BN-1/BN-2), atau UPNVT (SM-CBT).' },
   { title: 'Daftar & konsultasi', text: 'Chat Lani di WhatsApp atau buat akun belajar, lalu ikuti onboarding.' },
   { title: 'Belajar & latihan', text: 'Buka 50+ materi digital, kerjakan latihan soal, try out mingguan, dan kelas Zoom 3 kali seminggu.' },
   { title: 'Ikuti seleksi', text: 'Ikuti timeline kampusmu dengan pendampingan alur pendaftaran dan konsultasi jurusan/IPI.' },
@@ -279,15 +279,15 @@ const registrationSteps = [
 const faqs = [
   {
     q: 'Apa itu Seleksi Mandiri Bela Negara UPN?',
-    a: 'Seleksi mandiri yang diselenggarakan UPN "Veteran" untuk menjaring mahasiswa baru. Setiap kampus punya nama dan skema yang berbeda: UPNVJ (SEMA UPNVJ), UPNVY (Kapasitas Bela Negara-1/2), dan UPNVJT (SM-CBT dan jalur mandiri lainnya).',
+    a: 'Seleksi mandiri yang diselenggarakan UPN "Veteran" untuk menjaring mahasiswa baru. Setiap kampus punya nama dan skema yang berbeda: UPNVJ (SEMA UPNVJ), UPNVY (Kapasitas Bela Negara-1/2), dan UPNVT (SM-CBT dan jalur mandiri lainnya).',
   },
   {
-    q: 'Apa bedanya persiapan untuk UPNVJ, UPNVY, dan UPNVJT?',
-    a: 'UPNVJ menekankan Tes Literasi Bela Negara (100 soal/110 menit). UPNVY BN-1 menguji Potensi Skolastik, Pancasila, Sejarah Kebangsaan, Kewarganegaraan, dan Bela Negara. UPNVJT SM-CBT berbasis nilai UTBK dan akademik. Materi Evenlyns disusun per kampus dan subtes.',
+    q: 'Apa bedanya persiapan untuk UPNVJ, UPNVY, dan UPNVT?',
+    a: 'UPNVJ menekankan Tes Literasi Bela Negara (100 soal/110 menit). UPNVY BN-1 menguji Potensi Skolastik, Pancasila, Sejarah Kebangsaan, Kewarganegaraan, dan Bela Negara. UPNVT SM-CBT berbasis nilai UTBK dan akademik. Materi Evenlyns disusun per kampus dan subtes.',
   },
   {
     q: 'Apakah harus punya nilai UTBK-SNBT?',
-    a: 'Tergantung kampus dan jalur yang dipilih. UPNVJ Jalur Akademik memakai nilai UTBK-SNBT + Tes Literasi Bela Negara; UPNVY BN-1 memakai tes tulis mandiri; UPNVJT SM-CBT mempertimbangkan nilai UTBK dan akademik. Cek jalur pilihanmu di kartu materi atau tanyakan ke Lani.',
+    a: 'Tergantung kampus dan jalur yang dipilih. UPNVJ Jalur Akademik memakai nilai UTBK-SNBT + Tes Literasi Bela Negara; UPNVY BN-1 memakai tes tulis mandiri; UPNVT SM-CBT mempertimbangkan nilai UTBK dan akademik. Cek jalur pilihanmu di kartu materi atau tanyakan ke Lani.',
   },
   {
     q: 'Berapa biaya program dan apa saja yang didapat?',
@@ -295,7 +295,7 @@ const faqs = [
   },
   {
     q: 'Apakah bisa belajar untuk lebih dari satu kampus UPN?',
-    a: 'Bisa. Materi tersedia untuk UPNVJ Jakarta, UPNVY Yogyakarta, dan UPNVJT Jawa Timur, jadi kamu bisa menyiapkan beberapa jalur sekaligus.',
+    a: 'Bisa. Materi tersedia untuk UPNVJ Jakarta, UPNVY Yogyakarta, dan UPNVT Jawa Timur, jadi kamu bisa menyiapkan beberapa jalur sekaligus.',
   },
   {
     q: 'Bagaimana cara mendaftar?',
@@ -527,10 +527,10 @@ export default function Landing() {
             <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6">
               <div className="min-w-0 max-w-md md:max-w-[560px] lg:max-w-[640px]">
                 <h1 data-anim className="anim anim-hero-title font-display text-[30px] font-extrabold leading-[1.06] tracking-tight text-[#153382] sm:text-[40px] md:text-[clamp(48px,3.6vw,72px)]">
-                  Belajar untuk<br />Seleksi Mandiri<br /><span className="text-accent">Belanegara.</span>
+                  Belajar untuk<br />Seleksi Mandiri<br /><span className="text-accent">Bela Negara UPN.</span>
                 </h1>
                 <p data-anim className="anim anim-hero-copy mt-4 max-w-md text-[13px] leading-relaxed text-[#5D7198] md:text-[clamp(13px,0.95vw,16px)]">
-                  Bimbel online Evenlyns membantu kamu belajar 50+ materi digital, mengerjakan latihan soal, dan mengikuti try out mingguan. Kelas Zoom tiga kali seminggu dan pendampingan pendaftaran sudah termasuk.
+                  Bimbel Seleksi Mandiri Bela Negara UPN untuk masuk PTN kampus UPN: UPNVJ, UPNVY, dan UPNVT. Belajar 50+ materi digital, latihan soal, try out mingguan, kelas Zoom tiga kali seminggu, dan pendampingan pendaftaran.
                 </p>
                 <div data-anim className="anim anim-hero-copy mt-4 flex flex-wrap gap-2 text-[11px] font-bold md:text-xs">
                   <span className="rounded-lg bg-[#153382] px-3 py-1.5 text-white">Biaya program: hanya 55K</span>
@@ -550,7 +550,7 @@ export default function Landing() {
         <section id="program" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-8 md:px-6 md:py-10">
           <div data-anim className="anim anim-slide-left">
             <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Program Belajar & Benefit</h2>
-            <p className="mt-2 text-sm text-muted">Yang kamu dapatkan setelah mendaftar di Bimbel Seleksi Mandiri Belanegara.</p>
+            <p className="mt-2 text-sm text-muted">Yang kamu dapatkan setelah mendaftar di Bimbel Seleksi Mandiri Bela Negara UPN.</p>
           </div>
           <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {programBenefits.map((benefit, index) => {
@@ -578,7 +578,7 @@ export default function Landing() {
             <div data-anim className="anim anim-cta-title">
               <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Materi dan Jalur Persiapan</h2>
               <p className="mt-1.5 text-sm text-muted">
-                Materi disusun khusus untuk Seleksi Mandiri Bela Negara di seluruh kampus UPN "Veteran": UPNVJ Jakarta, UPNVY Yogyakarta, dan UPNVJT Jawa Timur. Klik salah satu untuk melihat cakupan materinya.
+                Materi disusun khusus untuk Seleksi Mandiri Bela Negara di seluruh kampus UPN "Veteran": Universitas Pembangunan Nasional "Veteran" Jakarta, Yogyakarta, dan Jawa Timur. Klik salah satu untuk melihat cakupan materinya.
               </p>
             </div>
             <Link to="/daftar" className="group hidden shrink-0 items-center gap-1 text-xs font-bold text-accent hover:underline sm:inline-flex">
@@ -598,13 +598,13 @@ export default function Landing() {
               >
                 <div className="h-24 w-full">
                   <img
-                    src={asset(universe.image, 'svg')}
-                    alt=""
+                    src={asset(universe.image, 'webp')}
+                    alt={`Logo ${universe.title}`}
                     className="asset-float h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
                     style={{ animationDelay: `${(index % 4) * 450}ms` }}
                   />
                 </div>
-                <p className="mt-2 font-display text-[13px] font-extrabold leading-tight">{universe.title}</p>
+                <p className="mt-2 text-balance font-display text-[13px] font-extrabold leading-tight">{universe.title}</p>
                 <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-muted">{universe.subcategories.slice(0, 3).join(' · ')}</p>
               </button>
             ))}
@@ -831,7 +831,7 @@ export default function Landing() {
             <div data-anim className="anim anim-slide-left">
               <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Tentang Evenlyns</h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-                Evenlyns adalah bimbel Seleksi Mandiri Belanegara. Programnya mencakup latihan soal berbasis website, try out mingguan, kelas Zoom tiga kali seminggu, konsultasi jurusan dan IPI, serta pendampingan pendaftaran.
+                Evenlyns adalah bimbel Seleksi Mandiri Bela Negara UPN untuk masuk PTN kampus UPN: UPNVJ, UPNVY, dan UPNVT. Programnya mencakup latihan soal berbasis website, try out mingguan, kelas Zoom tiga kali seminggu, konsultasi jurusan dan IPI, serta pendampingan pendaftaran.
               </p>
             </div>
             <div data-anim className="anim anim-slide-right space-y-1.5 text-xs leading-relaxed text-muted">
@@ -846,11 +846,11 @@ export default function Landing() {
             <div className="relative z-10 flex max-w-lg flex-col justify-center px-6 py-10 md:px-12 md:py-12 lg:h-full lg:max-w-[580px] lg:px-10 lg:py-3 xl:py-5">
               <p className="mb-2 text-sm font-extrabold text-white lg:mb-1 lg:text-xs">Biaya program: hanya 55K</p>
               <h2 className="font-display text-[24px] font-extrabold leading-tight text-white md:text-[34px] lg:text-[30px] xl:text-[32px]">
-                Daftar Bimbel<br />Seleksi Mandiri Belanegara.
+                Daftar Bimbel<br />Seleksi Mandiri<br />Bela Negara UPN.
               </h2>
               <p className="mt-3 text-sm text-white/90 lg:mt-1.5 lg:text-[13px]">Daftar lewat WhatsApp atau buat akun untuk mulai belajar di platform.</p>
               <div className="mt-6 flex flex-wrap gap-2 lg:mt-3">
-                <a href="https://wa.me/6283124708827?text=Halo%20Lani%2C%20saya%20ingin%20mendaftar%20Bimbel%20Seleksi%20Mandiri%20Belanegara." target="_blank" rel="noreferrer" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90 lg:!py-2"><MessageCircle size={15} /> Chat Lani di WhatsApp</a>
+                <a href="https://wa.me/6283124708827?text=Halo%20Lani%2C%20saya%20ingin%20mendaftar%20Bimbel%20Seleksi%20Mandiri%20Bela%20Negara%20UPN." target="_blank" rel="noreferrer" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90 lg:!py-2"><MessageCircle size={15} /> Chat Lani di WhatsApp</a>
                 <Link to="/daftar" className="btn border border-white/40 bg-white/10 !px-5 !py-2.5 !text-xs !text-white hover:bg-white/20 lg:!py-2">Buat Akun Belajar</Link>
               </div>
               <p className="mt-3 text-[11px] text-white/80 lg:mt-1.5 lg:text-[10px]">Info pendaftaran dan testimoni: WhatsApp 083124708827 (Lani)</p>
@@ -870,11 +870,11 @@ export default function Landing() {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent-soft">
-                  <img src={asset(selectedUniverse.image, 'svg')} alt="" className="h-11 w-11 object-contain" />
+                <span className="grid h-14 w-14 shrink-0 place-items-center">
+                  <img src={asset(selectedUniverse.image, 'webp')} alt={`Logo ${selectedUniverse.title}`} className="h-14 w-14 object-contain" />
                 </span>
                 <div>
-                  <h2 id="universe-dialog-title" className="font-display text-lg font-extrabold">{selectedUniverse.title}</h2>
+                  <h2 id="universe-dialog-title" className="text-balance font-display text-base font-extrabold leading-tight md:text-lg">{selectedUniverse.title}</h2>
                   <p className="text-[11px] font-bold text-accent">Materi seleksi mandiri</p>
                 </div>
               </div>
@@ -934,7 +934,7 @@ export default function Landing() {
             </button>
             <img
               src={selectedTestimonial.src}
-              alt={`Testimoni siswa Evenlyns — ${selectedTestimonial.name}`}
+              alt={`Testimoni siswa Evenlyns: ${selectedTestimonial.name}`}
               className="mx-auto block h-auto max-h-[86vh] w-auto max-w-full rounded-xl object-contain"
             />
           </div>
@@ -945,7 +945,7 @@ export default function Landing() {
         <div data-anim className="anim anim-footer mx-auto grid max-w-[1200px] gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:px-6">
           <div>
             <Logo />
-            <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted">Bimbel Seleksi Mandiri Belanegara. Evenlyns for Future, Fights to Win.</p>
+            <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted">Bimbel Seleksi Mandiri Bela Negara UPN. Evenlyns for Future, Fights to Win.</p>
             <p className="mt-2 text-xs font-bold text-accent"><a href={waLink} target="_blank" rel="noreferrer" className="hover:underline">WhatsApp 083124708827 (Lani)</a></p>
             <div className="mt-4 flex gap-2">
               <a href={waLink} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="Chat WhatsApp 083124708827 (Lani)">
