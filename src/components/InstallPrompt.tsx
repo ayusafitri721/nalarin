@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MonitorSmartphone, X } from 'lucide-react'
+import { Devices, X } from '@phosphor-icons/react'
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -91,8 +91,8 @@ export function InstallPrompt() {
         </button>
         <div className="flex items-start gap-3 pr-5">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent sm:h-12 sm:w-12 sm:rounded-2xl">
-            <MonitorSmartphone size={21} className="sm:hidden" />
-            <MonitorSmartphone size={24} className="hidden sm:block" />
+            <Devices size={21} className="sm:hidden" />
+            <Devices size={24} className="hidden sm:block" />
           </span>
           <div className="min-w-0">
             <h2 className="font-display text-sm font-extrabold sm:text-base">Pasang Evenlyns di perangkat ini</h2>

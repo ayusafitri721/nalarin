@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Check, CircleHelp, Eye, KeyRound, Link2, LogOut, Monitor, Moon, Palette, RotateCcw, ShieldCheck, Sun, UserRound, Users } from 'lucide-react'
+import { Bell, Check, Question, Eye, Key, LinkSimple, SignOut, Monitor, Moon, Palette, ArrowCounterClockwise, ShieldCheck, Sun, UserCircle, Users } from '@phosphor-icons/react'
 import { Toggle } from '@/components/Toggle'
 import { accentPresets } from '@/data/content'
 import { cn, contrastRatio, isHexColor } from '@/lib/utils'
@@ -12,14 +12,14 @@ import { readNotificationPrefs, writeNotificationPrefs } from '@/lib/notificatio
 import { requestNotificationPermission, showBrowserNotification } from '@/lib/notifications'
 
 const sections = [
-  { id: 'akun', label: 'Akun admin', icon: UserRound },
+  { id: 'akun', label: 'Akun admin', icon: UserCircle },
   { id: 'penampilan', label: 'Penampilan', icon: Palette },
   { id: 'notifikasi', label: 'Notifikasi', icon: Bell },
   { id: 'privasi', label: 'Privasi data', icon: ShieldCheck },
-  { id: 'keamanan', label: 'Keamanan', icon: KeyRound },
+  { id: 'keamanan', label: 'Keamanan', icon: Key },
   { id: 'aksesibilitas', label: 'Aksesibilitas', icon: Eye },
-  { id: 'terhubung', label: 'Layanan Terhubung', icon: Link2 },
-  { id: 'bantuan', label: 'Bantuan', icon: CircleHelp },
+  { id: 'terhubung', label: 'Layanan Terhubung', icon: LinkSimple },
+  { id: 'bantuan', label: 'Bantuan', icon: Question },
 ] as const
 
 type SectionId = (typeof sections)[number]['id']
@@ -142,11 +142,11 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
               </div>
               <p className="text-xs text-muted">Akses admin ditentukan oleh email yang terdaftar di daftar admin. Akun admin terpisah dari akun peserta didik.</p>
               <div className="flex flex-wrap gap-2">
-                <Link to="/admin/profile" className="btn btn-soft !text-xs"><UserRound size={15} /> Edit profil admin</Link>
+                <Link to="/admin/profile" className="btn btn-soft !text-xs"><UserCircle size={15} /> Edit profil admin</Link>
                 <Link to="/admin/users" className="btn btn-outline !text-xs"><Users size={15} /> Lihat pengguna terdaftar</Link>
               </div>
               <div className="border-t border-line pt-4">
-                <button onClick={() => void logout()} className="btn btn-outline !text-danger hover:!border-danger"><LogOut size={15} /> Keluar dari area admin</button>
+                <button onClick={() => void logout()} className="btn btn-outline !text-danger hover:!border-danger"><SignOut size={15} /> Keluar dari area admin</button>
               </div>
             </div>
           )}
@@ -233,7 +233,7 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
                 </div>
               </div>
 
-              <button onClick={resetTheme} className="btn btn-outline !text-xs"><RotateCcw size={14} /> Reset ke tema awal</button>
+              <button onClick={resetTheme} className="btn btn-outline !text-xs"><ArrowCounterClockwise size={14} /> Reset ke tema awal</button>
             </div>
           )}
 
@@ -270,7 +270,7 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
               <div className="rounded-2xl bg-bg p-4 text-sm text-muted">
                 Daftar email admin saat ini: {adminEmails.map((item) => <span key={item} className="mr-1.5 inline-block rounded-full bg-surface px-2 py-0.5 text-xs font-bold">{item}</span>)}
               </div>
-              <button onClick={() => void logout()} className="btn btn-outline !text-xs"><LogOut size={15} /> Keluar dari perangkat ini</button>
+              <button onClick={() => void logout()} className="btn btn-outline !text-xs"><SignOut size={15} /> Keluar dari perangkat ini</button>
             </div>
           )}
 

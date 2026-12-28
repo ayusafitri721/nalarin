@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle } from '@phosphor-icons/react'
 import { AppShell } from '@/components/AppShell'
 import AdminShell from '@/components/AdminShell'
 import { EmptyState } from '@/components/ui'
@@ -10,6 +10,9 @@ import { isAdmin } from '@/lib/adminAuth'
 import { adminSupabase } from '@/lib/supabase'
 import Landing from '@/pages/Landing'
 
+const Registration = lazy(() => import('@/pages/Registration'))
+const RegistrationSuccess = lazy(() => import('@/pages/RegistrationSuccess'))
+const RegistrationStatus = lazy(() => import('@/pages/RegistrationStatus'))
 const Login = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Login })))
 const Register = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Register })))
 const ForgotPassword = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.ForgotPassword })))
@@ -47,6 +50,8 @@ const AdminLogin = lazy(() => import('@/pages/AdminLogin'))
 const AdminDashboard = lazy(() => import('@/pages/AdminDashboard'))
 const AdminContent = lazy(() => import('@/pages/AdminContent'))
 const AdminUsers = lazy(() => import('@/pages/AdminUsers'))
+const AdminRegistrations = lazy(() => import('@/pages/AdminRegistrations'))
+const AdminPrograms = lazy(() => import('@/pages/AdminPrograms'))
 const AdminSettings = lazy(() => import('@/pages/AdminSettings'))
 const AdminProfile = lazy(() => import('@/pages/AdminProfile'))
 const Notifications = lazy(() => import('@/pages/Notifications'))
@@ -98,7 +103,7 @@ function Verification() {
   return (
     <div className="grid min-h-screen place-items-center bg-bg px-4">
       <div className="card max-w-md text-center">
-        <CheckCircle2 size={40} className="mx-auto text-success" />
+        <CheckCircle size={40} className="mx-auto text-success" />
         <h1 className="mt-4 font-display text-xl font-extrabold">Verifikasi email</h1>
         <p className="mt-2 text-sm text-muted">Tautan verifikasi akan dikirim ke emailmu. Periksa kotak masuk dan folder spam.</p>
         <Link to="/masuk" className="btn btn-primary mt-5">Kembali ke Masuk</Link>
@@ -124,6 +129,9 @@ export default function App() {
     <BackendGate>
     <Suspense fallback={<div className="grid min-h-screen place-items-center bg-bg"><span className="animate-pulse font-display font-extrabold text-accent">Memuat Evenlyns...</span></div>}>
       <Routes>
+      <Route path="/pendaftaran" element={<Registration />} />
+      <Route path="/pendaftaran/sukses" element={<RegistrationSuccess />} />
+      <Route path="/pendaftaran/status" element={<RegistrationStatus />} />
       <Route element={<GuestRoute />}>
         <Route path="/" element={<Landing />} />
         <Route path="/jelajahi" element={<Landing />} />
@@ -142,6 +150,8 @@ export default function App() {
       <Route element={<AdminRoute />}>
         <Route element={<AdminShell />}>
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/registrations" element={<AdminRegistrations />} />
+          <Route path="/admin/programs" element={<AdminPrograms />} />
           <Route path="/admin/content" element={<AdminContent />} />
           <Route path="/admin/users" element={<AdminUsers />} />
           <Route path="/admin/profile" element={<AdminProfile />} />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
-import { BookOpen, Check, Coffee, Maximize2, Minimize2, Pause, Play, RotateCcw, Sparkles, Timer, Trophy, X } from 'lucide-react'
+import { BookOpen, Check, Coffee, ArrowsOut, ArrowsIn, Pause, Play, ArrowCounterClockwise, Leaf, Timer, Trophy, X } from '@phosphor-icons/react'
 import { FocusBackdrop, focusBackgrounds, focusBackgroundUrl, type FocusBackgroundId } from '@/components/FocusBackdrop'
 import { Select } from '@/components/Select'
 import { useActiveTrack } from '@/lib/activeTrack'
@@ -14,7 +14,7 @@ import { useFocusStore, type FocusMode } from '@/store/useFocusStore'
 const presets: Array<{ mode: FocusMode; label: string; minutes: number; icon: typeof Timer; hint: string }> = [
   { mode: 'focus', label: 'Fokus', minutes: 25, icon: Timer, hint: 'Sesi belajar utama' },
   { mode: 'short', label: 'Istirahat pendek', minutes: 5, icon: Coffee, hint: 'Napar setelah fokus' },
-  { mode: 'long', label: 'Istirahat panjang', minutes: 15, icon: Sparkles, hint: 'Pemulihan lebih lama' },
+  { mode: 'long', label: 'Istirahat panjang', minutes: 15, icon: Leaf, hint: 'Pemulihan lebih lama' },
 ]
 
 const formatTime = (seconds: number) => {
@@ -220,8 +220,8 @@ export default function Focus() {
             ) : (
               <button onClick={() => void startTimer(mode, Math.max(1, Math.round(durationSec / 60)))} className="btn btn-primary !px-6"><Play size={16} /> Mulai</button>
             )}
-            <button onClick={reset} className="btn btn-outline !text-xs"><RotateCcw size={14} /> Ulangi</button>
-            <button onClick={() => window.open('/app/focus?full=1', '_blank', 'noopener,noreferrer')} className="btn btn-soft !text-xs"><Maximize2 size={14} /> Fokus penuh</button>
+            <button onClick={reset} className="btn btn-outline !text-xs"><ArrowCounterClockwise size={14} /> Ulangi</button>
+            <button onClick={() => window.open('/app/focus?full=1', '_blank', 'noopener,noreferrer')} className="btn btn-soft !text-xs"><ArrowsOut size={14} /> Fokus penuh</button>
           </div>
           <p className="mt-4 text-center text-[11px] text-muted">Selesaikan sesi fokus untuk mendapat +20 XP. Reward hanya diberikan sekali per sesi.</p>
         </section>
@@ -264,7 +264,7 @@ export default function Focus() {
           <FocusBackdrop background={background} bare className="h-full w-full">
             <div className="relative flex min-h-screen flex-col items-center justify-center gap-6 px-4">
               <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-                <span className="pill !bg-surface/80 !text-ink"><Sparkles size={12} /> {current.label}</span>
+                <span className="pill !bg-surface/80 !text-ink"><current.icon size={12} /> {current.label}</span>
                 <span className="pill !bg-surface/80 !text-ink">
                   <span className="h-2 w-2 rounded-full" style={{ background: 'var(--accent)' }} />
                   {focusBackgrounds.find((item) => item.id === background)?.label} · {themeMode === 'light' ? 'Terang' : themeMode === 'dark' ? 'Gelap' : 'Sistem'}
@@ -308,10 +308,10 @@ export default function Focus() {
                 ) : (
                   <button onClick={() => void startTimer(mode, Math.max(1, Math.round(durationSec / 60)))} className="btn btn-primary !px-8 !py-3"><Play size={18} /> Mulai</button>
                 )}
-                <button onClick={reset} className="btn btn-outline !px-6"><RotateCcw size={16} /> Ulangi</button>
+                <button onClick={reset} className="btn btn-outline !px-6"><ArrowCounterClockwise size={16} /> Ulangi</button>
               </div>
 
-              <button onClick={() => setFullscreen(false)} className="btn btn-outline !text-xs"><Minimize2 size={14} /> Keluar fokus penuh</button>
+              <button onClick={() => setFullscreen(false)} className="btn btn-outline !text-xs"><ArrowsIn size={14} /> Keluar fokus penuh</button>
             </div>
           </FocusBackdrop>
         </div>,

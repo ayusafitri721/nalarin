@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1894 350" preserveAspectRatio="xMaxYMid slice">
+  <rect width="1894" height="350" fill="#163283"/>
+  <!-- halaman buku terbuka -->
+  <g fill="#63a7ef">
+    <path opacity=".12" d="M1340 350C1270 260 1160 225 1050 232C1100 310 1180 350 1260 350ZM1340 350C1410 260 1520 225 1630 232C1580 310 1500 350 1420 350Z"/>
+    <path opacity=".20" d="M1338 338C1300 260 1240 205 1166 184L1172 232C1240 248 1295 290 1338 338ZM1342 338C1380 260 1440 205 1514 184L1508 232C1440 248 1385 290 1342 338Z"/>
+  </g>
+  <!-- garis centang menuju bintang -->
+  <path fill="#f48fab" opacity=".55" d="M1250 176Q1310 196 1350 240Q1500 70 1770 58Q1530 108 1366 316Q1340 222 1250 176Z"/>
+  <path fill="#f48fab" d="M1800 30Q1804 51 1825 55Q1804 59 1800 80Q1796 59 1775 55Q1796 51 1800 30Z"/>
+  <g fill="#fff" opacity=".35"><circle cx="1690" cy="120" r="3"/><circle cx="1855" cy="142" r="2"/><circle cx="1610" cy="40" r="2"/></g>
+</svg>

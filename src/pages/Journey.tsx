@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { BookOpen, Check, Clock, Lock, Map, Trophy } from 'lucide-react'
+import { BookOpen, Check, Clock, Lock, MapTrifold, Trophy } from '@phosphor-icons/react'
 import { ProgressBar } from '@/components/ui'
 import { companionAssets } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
@@ -55,7 +55,7 @@ export default function Journey() {
       />
       <div className="relative z-10 space-y-6">
         <div>
-          <span className="pill"><Map size={13} /> Learning Journey</span>
+          <span className="pill"><MapTrifold size={13} /> Learning Journey</span>
           <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Perjalanan Belajarmu</h1>
           <p className="mt-1.5 text-sm text-muted">Setiap langkah adalah kemajuan. Kamu tetap bebas mengeksplorasi topik lain kapan saja.</p>
         </div>

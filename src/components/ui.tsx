@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Inbox } from 'lucide-react'
+import { Check, Tray } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 import { companionAssets } from '@/data/content'
@@ -34,7 +34,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: React.
   return (
     <div className="card flex flex-col items-center justify-center px-6 py-12 text-center">
       <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-accent">
-        {icon ?? <Inbox size={24} />}
+        {icon ?? <Tray size={24} />}
       </div>
       <h3 className="font-display text-base font-bold">{title}</h3>
       <p className="mt-1.5 max-w-sm text-sm text-muted">{description}</p>

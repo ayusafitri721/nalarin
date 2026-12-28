@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Bookmark, Check, Clock, Play, Target } from 'lucide-react'
+import { ArrowLeft, Bookmark, Check, Clock, Play, Target } from '@phosphor-icons/react'
 import { UniverseArt } from '@/components/Illustrations'
 import { EmptyState, ProgressBar } from '@/components/ui'
 import { useTopic } from '@/store/useContentStore'

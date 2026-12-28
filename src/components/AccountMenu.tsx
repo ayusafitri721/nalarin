@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { ChevronDown, LogOut, type LucideIcon } from 'lucide-react'
+import { CaretDown, SignOut, type Icon } from '@phosphor-icons/react'
 import { Avatar } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
-type MenuItem = { to: string; label: string; icon: LucideIcon }
+type MenuItem = { to: string; label: string; icon: Icon }
 
 export function AccountMenu({
   name,
@@ -109,7 +109,7 @@ export function AccountMenu({
               <span className="block truncate font-display text-sm font-extrabold">{name}</span>
               <span className="block truncate text-xs text-muted">{email}</span>
             </span>
-            <ChevronDown size={14} className={cn('shrink-0 text-muted transition-transform', open && 'rotate-180')} />
+            <CaretDown size={14} className={cn('shrink-0 text-muted transition-transform', open && 'rotate-180')} />
           </>
         )}
       </button>
@@ -137,7 +137,7 @@ export function AccountMenu({
             onClick={() => { setOpen(false); onLogout() }}
             className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
           >
-            <LogOut size={15} /> Keluar
+            <SignOut size={15} /> Keluar
           </button>
           {footer && <p className="px-2.5 pb-1 pt-1.5 text-[10px] text-muted">{footer}</p>}
         </div>,

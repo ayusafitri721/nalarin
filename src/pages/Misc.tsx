@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, CircleHelp, Mail, Send, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, Question, Envelope, PaperPlaneTilt, ShieldCheck } from '@phosphor-icons/react'
 import { Select } from '@/components/Select'
 import { EmptyState } from '@/components/ui'
 import { useAppStore } from '@/store/useAppStore'
@@ -18,7 +18,7 @@ export function Help() {
   ]
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div><span className="pill"><CircleHelp size={13} /> Help & Support</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Butuh bantuan?</h1><p className="mt-1.5 text-sm text-muted">Temukan jawaban atau kirim laporan masalah.</p></div>
+      <div><span className="pill"><Question size={13} /> Help & Support</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Butuh bantuan?</h1><p className="mt-1.5 text-sm text-muted">Temukan jawaban atau kirim laporan masalah.</p></div>
       <div className="card">
         <h2 className="font-display text-base font-extrabold">Pertanyaan umum</h2>
         <div className="mt-4 space-y-3">{faqs.map((f) => <div key={f.q} className="rounded-2xl bg-bg p-4"><p className="font-display text-sm font-extrabold">{f.q}</p><p className="mt-1.5 text-xs leading-relaxed text-muted">{f.a}</p></div>)}</div>
@@ -34,7 +34,7 @@ export function Help() {
               <Select label="Kategori laporan" value={category} onChange={setCategory} options={['Masalah teknis', 'Laporan konten', 'Laporan pengguna', 'Saran'].map((item) => ({ value: item, label: item }))} />
             </div>
             <div><label className="label">Deskripsi</label><textarea className="input min-h-28" placeholder="Ceritakan masalah yang kamu alami..." required /></div>
-            <button className="btn btn-primary"><Send size={15} /> Kirim laporan</button>
+            <button className="btn btn-primary"><PaperPlaneTilt size={15} /> Kirim laporan</button>
           </form>
         )}
       </div>
@@ -82,7 +82,7 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
 export function NotFound() {
   return (
     <div className="grid min-h-screen place-items-center bg-bg px-4">
-      <EmptyState icon={<Mail size={24} />} title="Halaman tidak ditemukan" description="Halaman yang kamu cari tidak tersedia. Coba kembali ke beranda atau dashboard." action={<Link className="btn btn-primary" to="/app">Kembali ke Home</Link>} />
+      <EmptyState icon={<Envelope size={24} />} title="Halaman tidak ditemukan" description="Halaman yang kamu cari tidak tersedia. Coba kembali ke beranda atau dashboard." action={<Link className="btn btn-primary" to="/app">Kembali ke Home</Link>} />
     </div>
   )
 }

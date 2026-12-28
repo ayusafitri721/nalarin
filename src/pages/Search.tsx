@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { BookOpen, Clock, Gamepad2, Search, Target, Trash2, X } from 'lucide-react'
+import { BookOpen, Clock, GameController, MagnifyingGlass, Target, Trash, X } from '@phosphor-icons/react'
 import { EmptyState } from '@/components/ui'
 import { games, quests } from '@/data/content'
 import { fetchFriendsState, type FriendUser } from '@/lib/friends'
@@ -56,7 +56,7 @@ export default function SearchPage() {
       <div>
         <h1 className="font-display text-2xl font-extrabold">Pencarian</h1>
         <form onSubmit={(e) => { e.preventDefault(); submit(input) }} className="relative mt-4">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+          <MagnifyingGlass size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
           <input className="input !py-3 !pl-12 !pr-12" placeholder="Cari topik, game, quest, atau pengguna..." value={input} onChange={(e) => setInput(e.target.value)} aria-label="Cari" />
           {input && <button type="button" onClick={() => setInput('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink" aria-label="Hapus"><X size={17} /></button>}
         </form>
@@ -64,7 +64,7 @@ export default function SearchPage() {
 
       {!query && history.length > 0 && (
         <section className="card">
-          <div className="flex items-center justify-between"><h2 className="font-display text-sm font-extrabold">Riwayat pencarian</h2><button onClick={() => { setHistory([]); localStorage.removeItem('evenlyns-search-history') }} className="inline-flex items-center gap-1 text-xs font-bold text-danger hover:underline"><Trash2 size={13} /> Hapus</button></div>
+          <div className="flex items-center justify-between"><h2 className="font-display text-sm font-extrabold">Riwayat pencarian</h2><button onClick={() => { setHistory([]); localStorage.removeItem('evenlyns-search-history') }} className="inline-flex items-center gap-1 text-xs font-bold text-danger hover:underline"><Trash size={13} /> Hapus</button></div>
           <div className="mt-3 flex flex-wrap gap-2">
             {history.map((h) => <button key={h} onClick={() => submit(h)} className="inline-flex items-center gap-1.5 rounded-full bg-bg px-3 py-1.5 text-xs font-semibold hover:bg-accent-soft"><Clock size={12} /> {h}</button>)}
           </div>
@@ -79,7 +79,7 @@ export default function SearchPage() {
           <p className="text-xs text-muted">{total} hasil untuk “{query}”</p>
 
           {total === 0 ? (
-            <EmptyState icon={<Search size={24} />} title="Tidak ada hasil" description="Coba kata kunci lain atau jelajahi Knowledge Universe." action={<Link className="btn btn-primary" to="/app/explore">Jelajahi materi</Link>} />
+            <EmptyState icon={<MagnifyingGlass size={24} />} title="Tidak ada hasil" description="Coba kata kunci lain atau jelajahi Knowledge Universe." action={<Link className="btn btn-primary" to="/app/explore">Jelajahi materi</Link>} />
           ) : (
             <div className="space-y-2.5">
               {(tab === 'all' || tab === 'topics') && matchedTopics.map((t) => (
@@ -90,7 +90,7 @@ export default function SearchPage() {
               ))}
               {(tab === 'all' || tab === 'games') && matchedGames.map((g) => (
                 <Link key={g.slug} to={`/app/games/${g.slug}`} className="card flex items-center gap-3 hover:shadow-hover">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: `${g.accent}22`, color: g.accent }}><Gamepad2 size={20} /></span>
+                  <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: `${g.accent}22`, color: g.accent }}><GameController size={20} /></span>
                   <div className="min-w-0"><p className="font-display text-sm font-extrabold">{g.title}</p><p className="text-xs text-muted">Game · {g.difficulty}</p></div>
                 </Link>
               ))}

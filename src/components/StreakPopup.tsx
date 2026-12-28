@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Flame } from 'lucide-react'
+import { Flame } from '@phosphor-icons/react'
 import { useAppStore } from '@/store/useAppStore'
 
 const sparks = [
@@ -32,7 +32,7 @@ export function StreakPopup() {
     <div className="pointer-events-none fixed inset-x-0 top-20 z-[60] flex justify-center px-4">
       <div className="streak-popup relative flex items-center gap-3 overflow-hidden rounded-2xl border border-warning/30 bg-surface px-5 py-3 shadow-modal">
         <div className="relative grid h-12 w-12 shrink-0 place-items-center">
-          <Flame className="streak-flame" size={38} strokeWidth={2.4} />
+          <Flame className="streak-flame" size={38} weight="fill" />
           {sparks.map((spark) => (
             <Flame
               key={spark.left}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Bell, CheckCheck, Info, MessageCircle, BookOpen } from 'lucide-react'
+import { Medal, Bell, Checks, Info, ChatCircle, BookOpen } from '@phosphor-icons/react'
 import { EmptyState } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
@@ -14,7 +14,7 @@ const tabs = [
   { id: 'system', label: 'Sistem' },
 ] as const
 
-const icons = { learning: BookOpen, social: MessageCircle, achievement: Award, system: Info }
+const icons = { learning: BookOpen, social: ChatCircle, achievement: Medal, system: Info }
 
 export default function Notifications() {
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('all')
@@ -37,7 +37,7 @@ export default function Notifications() {
         </div>
         {unread > 0 && (
           <button className="btn btn-outline !text-xs" onClick={() => markAllRead(items.map((item) => item.id))}>
-            <CheckCheck size={15} /> Tandai semua dibaca
+            <Checks size={15} /> Tandai semua dibaca
           </button>
         )}
       </div>

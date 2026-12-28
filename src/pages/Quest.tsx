@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Check, Clock, Gift, ScrollText, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Check, Clock, Gift, Scroll, Flag } from '@phosphor-icons/react'
 import { ProgressBar } from '@/components/ui'
 import { quests } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
@@ -43,7 +43,7 @@ export default function Quest() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="pill"><ScrollText size={13} /> Quest Center</span>
+        <span className="pill"><Scroll size={13} /> Quest Center</span>
         <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Quest</h1>
         <p className="mt-1.5 text-sm text-muted">Tantangan kecil yang membantu menjaga konsistensi belajarmu.</p>
       </div>
@@ -62,7 +62,7 @@ export default function Quest() {
             <div key={q.id} className={cn('card', done && 'border-success/40')}>
               <div className="flex items-start gap-3">
                 <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-2xl', done ? 'bg-success/15 text-success' : 'bg-accent-soft text-accent')}>
-                  {done ? <Check size={21} /> : <Sparkles size={20} />}
+                  {done ? <Check size={21} /> : <Flag size={20} />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

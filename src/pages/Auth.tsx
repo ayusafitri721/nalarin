@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, AtSign, Check, Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react'
+import { ArrowRight, At, Check, Eye, EyeSlash, Lock, Envelope, UserCircle } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
@@ -150,7 +150,7 @@ export function Login() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
         <Field label="Email atau Username" error={errors.email?.message}>
           <div className="relative">
-            <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <At size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input !pl-11" placeholder="nama@email.com" autoComplete="username" {...register('email')} />
           </div>
         </Field>
@@ -159,7 +159,7 @@ export function Login() {
             <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input !pl-11 !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Masukkan password" autoComplete="current-password" {...register('password')} />
             <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </Field>
@@ -262,19 +262,19 @@ export function Register() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
         <Field label="Nama lengkap" error={errors.name?.message}>
           <div className="relative">
-            <UserRound size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <UserCircle size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input !pl-11" placeholder="Nama kamu" autoComplete="name" {...register('name')} />
           </div>
         </Field>
         <Field label="Username" error={errors.username?.message}>
           <div className="relative">
-            <AtSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <At size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input !pl-11" placeholder="username_kamu" autoComplete="username" {...register('username')} />
           </div>
         </Field>
         <Field label="Email" error={errors.email?.message}>
           <div className="relative">
-            <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <Envelope size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input !pl-11" type="email" placeholder="nama@email.com" autoComplete="email" {...register('email')} />
           </div>
         </Field>
@@ -284,7 +284,7 @@ export function Register() {
               <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
               <input className="input !pl-11 !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Min. 8 karakter" autoComplete="new-password" {...register('password')} />
               <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </Field>
@@ -293,7 +293,7 @@ export function Register() {
               <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
               <input className="input !pl-11 !pr-11" type={showConfirm ? 'text' : 'password'} placeholder="Ulangi password" autoComplete="new-password" {...register('confirm')} />
               <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'}>
-                {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showConfirm ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </Field>
@@ -349,7 +349,7 @@ export function ForgotPassword() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
           <Field label="Email" error={errors.email?.message}>
-            <div className="relative"><Mail size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input className="input !pl-10" type="email" placeholder="nama@email.com" {...register('email')} /></div>
+            <div className="relative"><Envelope size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input className="input !pl-10" type="email" placeholder="nama@email.com" {...register('email')} /></div>
           </Field>
           <button className="btn btn-primary w-full py-3" disabled={isSubmitting}>Kirim Instruksi <ArrowRight size={16} /></button>
           <p className="text-center text-xs text-muted">Untuk keamanan, kami tidak mengungkapkan apakah email terdaftar atau tidak.</p>
@@ -435,7 +435,7 @@ export function ResetPassword() {
             <div className="relative">
               <input className="input !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Minimal 8 karakter" autoComplete="new-password" {...register('password')} />
               <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password baru' : 'Tampilkan password baru'}>
-                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                {showPassword ? <EyeSlash size={17} /> : <Eye size={17} />}
               </button>
             </div>
           </Field>
@@ -443,7 +443,7 @@ export function ResetPassword() {
             <div className="relative">
               <input className="input !pr-11" type={showConfirm ? 'text' : 'password'} placeholder="Ulangi password baru" autoComplete="new-password" {...register('confirm')} />
               <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'}>
-                {showConfirm ? <EyeOff size={17} /> : <Eye size={17} />}
+                {showConfirm ? <EyeSlash size={17} /> : <Eye size={17} />}
               </button>
             </div>
           </Field>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, Clock3, MessageCircle, Search, Send, ShieldCheck, Swords, Trophy, UserPlus, Users, X } from 'lucide-react'
+import { ArrowLeft, Check, ClockCountdown, ChatCircle, MagnifyingGlass, PaperPlaneTilt, ShieldCheck, Sword, Trophy, UserPlus, Users, X } from '@phosphor-icons/react'
 import { Pagination } from '@/components/Pagination'
 import { Select } from '@/components/Select'
 import { Avatar, EmptyState } from '@/components/ui'
@@ -76,9 +76,9 @@ export function Friends() {
   const totalUnread = Object.values(unread).reduce((sum, value) => sum + value, 0)
   const tabs = [
     { id: 'friends' as const, label: 'Temanmu', icon: Users, count: friends.length },
-    { id: 'discover' as const, label: 'Cari teman', icon: Search, count: null },
+    { id: 'discover' as const, label: 'Cari teman', icon: MagnifyingGlass, count: null },
     { id: 'requests' as const, label: 'Permintaan', icon: UserPlus, count: state.incoming.length },
-    { id: 'messages' as const, label: 'Pesan', icon: MessageCircle, count: totalUnread },
+    { id: 'messages' as const, label: 'Pesan', icon: ChatCircle, count: totalUnread },
   ]
 
   return (
@@ -137,14 +137,14 @@ export function Friends() {
                 </div>
                 <div className="mt-4 flex gap-2">
                   <Link to={`/app/messages/${friend.username}`} className="btn btn-soft relative flex-1 !py-2 !text-xs">
-                    <MessageCircle size={14} /> Chat
+                    <ChatCircle size={14} /> Chat
                     {(unread[friend.id] ?? 0) > 0 && (
                       <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-extrabold text-white ring-2 ring-surface">
                         {unread[friend.id] > 9 ? '9+' : unread[friend.id]}
                       </span>
                     )}
                   </Link>
-                  <Link to="/app/duel" className="btn btn-outline flex-1 !py-2 !text-xs"><Swords size={14} /> Tantang</Link>
+                  <Link to="/app/duel" className="btn btn-outline flex-1 !py-2 !text-xs"><Sword size={14} /> Tantang</Link>
                 </div>
               </div>
             ))}
@@ -155,11 +155,11 @@ export function Friends() {
       {tab === 'discover' && (
         <div className="space-y-3">
           <div className="relative">
-            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+            <MagnifyingGlass size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama atau username..." aria-label="Cari pengguna" className="input !pl-10" />
           </div>
           {pageUsers.length === 0 ? (
-            <EmptyState icon={<Search size={24} />} title="Tidak ada pengguna" description="Coba kata kunci lain. Akun yang sudah berteman atau punya permintaan tidak ditampilkan di sini." />
+            <EmptyState icon={<MagnifyingGlass size={24} />} title="Tidak ada pengguna" description="Coba kata kunci lain. Akun yang sudah berteman atau punya permintaan tidak ditampilkan di sini." />
           ) : (
             <div className="card !p-0">
               <ul className="divide-y divide-line">
@@ -214,7 +214,7 @@ export function Friends() {
                 const target = byId.get(request.addresseeId)
                 return (
                   <div key={request.id} className="flex items-center gap-2 rounded-xl bg-bg px-3 py-2">
-                    <Clock3 size={14} className="text-warning" />
+                    <ClockCountdown size={14} className="text-warning" />
                     <p className="min-w-0 flex-1 truncate text-xs font-semibold">{target?.name ?? 'Pengguna'}</p>
                     <button onClick={() => void run(`cancel-${request.id}`, () => cancelFriendRequest(request.id))} disabled={busy === `cancel-${request.id}`} className="text-[11px] font-bold text-danger hover:underline">Batal</button>
                   </div>
@@ -229,7 +229,7 @@ export function Friends() {
       {tab === 'messages' && (
         conversations.length === 0 ? (
           <EmptyState
-            icon={<MessageCircle size={24} />}
+            icon={<ChatCircle size={24} />}
             title="Belum ada pesan"
             description="Buka profil teman untuk memulai percakapan."
             action={<Link className="btn btn-primary !text-xs" to="/app/messages">Buka Chat</Link>}
@@ -318,8 +318,8 @@ export function FriendProfile() {
           <div className="mt-5 flex flex-wrap gap-2">
             {isFriend ? (
               <>
-                <Link to={`/app/messages/${friend.username}`} className="btn btn-primary flex-1"><MessageCircle size={15} /> Chat</Link>
-                <Link to="/app/duel" className="btn btn-outline flex-1"><Swords size={15} /> Tantang</Link>
+                <Link to={`/app/messages/${friend.username}`} className="btn btn-primary flex-1"><ChatCircle size={15} /> Chat</Link>
+                <Link to="/app/duel" className="btn btn-outline flex-1"><Sword size={15} /> Tantang</Link>
                 <button onClick={() => void act(() => removeFriendship(friend.id))} disabled={busy} className="btn btn-outline !text-danger">Hapus teman</button>
               </>
             ) : incoming ? (
@@ -328,7 +328,7 @@ export function FriendProfile() {
                 <button onClick={() => void act(() => respondFriendRequest(incoming.id, false))} disabled={busy} className="btn btn-outline flex-1"><X size={15} /> Tolak</button>
               </>
             ) : outgoing ? (
-              <button onClick={() => void act(() => cancelFriendRequest(outgoing.id))} disabled={busy} className="btn btn-outline w-full"><Clock3 size={15} /> Menunggu konfirmasi · Batalkan</button>
+              <button onClick={() => void act(() => cancelFriendRequest(outgoing.id))} disabled={busy} className="btn btn-outline w-full"><ClockCountdown size={15} /> Menunggu konfirmasi · Batalkan</button>
             ) : (
               <button onClick={() => void act(() => sendFriendRequest(friend.id))} disabled={busy} className="btn btn-primary w-full"><UserPlus size={15} /> Kirim permintaan pertemanan</button>
             )}
@@ -443,7 +443,7 @@ export function Messages() {
           </div>
           <form onSubmit={(event) => void send(event)} className="flex gap-2 border-t border-line p-3">
             <input className="input" placeholder="Tulis pesan..." value={input} onChange={(event) => setInput(event.target.value)} aria-label="Pesan" maxLength={2000} />
-            <button className="btn btn-primary !px-4" disabled={!input.trim() || sending} aria-label="Kirim"><Send size={16} /></button>
+            <button className="btn btn-primary !px-4" disabled={!input.trim() || sending} aria-label="Kirim"><PaperPlaneTilt size={16} /></button>
           </form>
           <p className="px-4 pb-3 text-[11px] text-muted">Pesan tersimpan di akun kamu dan penerima.</p>
         </div>
@@ -453,9 +453,9 @@ export function Messages() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div><span className="pill"><MessageCircle size={13} /> Messages</span><h1 className="mt-3 font-display text-2xl font-extrabold">Chat</h1><p className="mt-1.5 text-sm text-muted">Lanjutkan percakapan dengan temanmu.</p></div>
+      <div><span className="pill"><ChatCircle size={13} /> Messages</span><h1 className="mt-3 font-display text-2xl font-extrabold">Chat</h1><p className="mt-1.5 text-sm text-muted">Lanjutkan percakapan dengan temanmu.</p></div>
       {conversations.length === 0 ? (
-        <EmptyState icon={<MessageCircle size={24} />} title="Belum ada percakapan" description="Buka Friends, pilih teman, lalu mulai chat dari profilnya." action={<Link className="btn btn-primary !text-xs" to="/app/friends">Cari teman</Link>} />
+        <EmptyState icon={<ChatCircle size={24} />} title="Belum ada percakapan" description="Buka Friends, pilih teman, lalu mulai chat dari profilnya." action={<Link className="btn btn-primary !text-xs" to="/app/friends">Cari teman</Link>} />
       ) : (
         <div className="space-y-2.5">
           {conversations.map((conversation) => (
@@ -540,7 +540,7 @@ export function Duel() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div><span className="pill"><Swords size={13} /> Knowledge Duel</span><h1 className="mt-3 font-display text-2xl font-extrabold">Duel Pengetahuan</h1><p className="mt-1.5 text-sm text-muted">Ajak teman, jawab pertanyaan yang setara, dan lihat hasilnya.</p></div>
+      <div><span className="pill"><Sword size={13} /> Knowledge Duel</span><h1 className="mt-3 font-display text-2xl font-extrabold">Duel Pengetahuan</h1><p className="mt-1.5 text-sm text-muted">Ajak teman, jawab pertanyaan yang setara, dan lihat hasilnya.</p></div>
       {!started ? (
         <div className="card">
           <h2 className="font-display text-base font-extrabold">1. Pilih teman</h2>

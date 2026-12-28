@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import {
-  ChevronDown, CircleHelp, Database, LayoutDashboard, Menu, PanelLeftClose,
-  PanelLeftOpen, Settings, ShieldCheck, UserRound, Users, X, type LucideIcon,
-} from 'lucide-react'
+import { CaretDown, Question, ClipboardText, Database, Stack, SquaresFour, List, SidebarSimple, Sidebar, Gear, ShieldCheck, UserCircle, Users, X, type Icon } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
 import { AccountMenu } from '@/components/AccountMenu'
@@ -12,25 +9,28 @@ import { useAppStore } from '@/store/useAppStore'
 import { useAdminProfile } from '@/store/useAdminProfile'
 import { cn } from '@/lib/utils'
 
-type NavEntry = { to: string; label: string; icon: LucideIcon; end?: boolean }
+type NavEntry = { to: string; label: string; icon: Icon; end?: boolean }
 
 const mainNav: NavEntry[] = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin', label: 'Dashboard', icon: SquaresFour, end: true },
+  { to: '/admin/registrations', label: 'Pendaftaran', icon: ClipboardText },
+  { to: '/admin/programs', label: 'Program', icon: Stack },
   { to: '/admin/content', label: 'Konten', icon: Database },
   { to: '/admin/users', label: 'Pengguna', icon: Users },
 ]
 
 const settingsNav: NavEntry[] = [
-  { to: '/admin/profile', label: 'Profil', icon: UserRound },
-  { to: '/admin/settings', label: 'Pengaturan', icon: Settings },
-  { to: '/admin/help', label: 'Bantuan', icon: CircleHelp },
+  { to: '/admin/profile', label: 'Profil', icon: UserCircle },
+  { to: '/admin/settings', label: 'Pengaturan', icon: Gear },
+  { to: '/admin/help', label: 'Bantuan', icon: Question },
 ]
 
 const mobileNav: NavEntry[] = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/content', label: 'Konten', icon: Database },
+  { to: '/admin', label: 'Dashboard', icon: SquaresFour, end: true },
+  { to: '/admin/registrations', label: 'Pendaftaran', icon: ClipboardText },
+  { to: '/admin/programs', label: 'Program', icon: Stack },
   { to: '/admin/users', label: 'Pengguna', icon: Users },
-  { to: '/admin/settings', label: 'Pengaturan', icon: Settings },
+  { to: '/admin/settings', label: 'Pengaturan', icon: Gear },
 ]
 
 const sectionText = 'text-[10px] font-extrabold uppercase tracking-[0.12em] text-muted/70'
@@ -44,7 +44,7 @@ function SectionToggle({ label, open, onToggle }: { label: string; open: boolean
       className={cn('mb-2 flex w-full items-center justify-between px-3 transition-colors hover:text-ink', sectionText)}
     >
       <span>{label}</span>
-      <ChevronDown size={13} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
+      <CaretDown size={13} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
     </button>
   )
 }
@@ -126,7 +126,7 @@ export default function AdminShell() {
             aria-label="Ciutkan sidebar"
             title="Ciutkan sidebar"
           >
-            <PanelLeftClose size={19} />
+            <SidebarSimple size={19} />
           </button>
         ) : null}
       </div>
@@ -180,9 +180,9 @@ export default function AdminShell() {
           compact={compact}
           placement={compact ? 'right' : 'above'}
           items={[
-            { to: '/admin/profile', label: 'Akun admin', icon: UserRound },
-            { to: '/admin/settings', label: 'Pengaturan', icon: Settings },
-            { to: '/admin/help', label: 'Bantuan', icon: CircleHelp },
+            { to: '/admin/profile', label: 'Akun admin', icon: UserCircle },
+            { to: '/admin/settings', label: 'Pengaturan', icon: Gear },
+            { to: '/admin/help', label: 'Bantuan', icon: Question },
           ]}
           onLogout={() => void logout()}
           onNavigate={onClose}
@@ -222,7 +222,7 @@ export default function AdminShell() {
                 aria-label="Buka sidebar"
                 title="Buka sidebar"
               >
-                <PanelLeftOpen size={19} />
+                <Sidebar size={19} />
               </button>
             )}
             <button
@@ -230,7 +230,7 @@ export default function AdminShell() {
               onClick={() => setDrawerOpen(true)}
               aria-label="Buka menu"
             >
-              <Menu size={20} />
+              <List size={20} />
             </button>
             <p className="text-sm font-bold text-muted">Panel Pengelola Evenlyns</p>
             <Link to="/admin/profile" className="ml-auto rounded-full transition-transform hover:scale-105" aria-label="Profil admin">
@@ -254,7 +254,7 @@ export default function AdminShell() {
               end={item.end}
               className={({ isActive }) => cn('flex min-w-[64px] flex-col items-center gap-1 py-2.5 text-[10px] font-bold', isActive ? 'text-accent' : 'text-muted')}
             >
-              {({ isActive }) => (<><Icon size={20} strokeWidth={isActive ? 2.5 : 2} /><span>{item.label}</span></>)}
+              {({ isActive }) => (<><Icon size={20} weight={isActive ? 'fill' : 'duotone'} /><span>{item.label}</span></>)}
             </NavLink>
           )
         })}

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 
 function pageNumbers(page: number, totalPages: number): Array<number | '...'> {
@@ -43,7 +43,7 @@ export function Pagination({
             aria-label="Halaman sebelumnya"
             className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-40"
           >
-            <ChevronLeft size={16} />
+            <CaretLeft size={16} />
           </button>
           {pageNumbers(page, totalPages).map((value, index) => value === '...' ? (
             <span key={`dot-${index}`} className="px-1 text-xs text-muted">…</span>
@@ -68,7 +68,7 @@ export function Pagination({
             aria-label="Halaman berikutnya"
             className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-40"
           >
-            <ChevronRight size={16} />
+            <CaretRight size={16} />
           </button>
         </nav>
       )}

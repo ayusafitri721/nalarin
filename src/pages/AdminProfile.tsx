@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ImagePlus, Mail, Pencil, Settings, ShieldCheck, Trash2 } from 'lucide-react'
+import { Check, ImageSquare, Envelope, Pencil, Gear, ShieldCheck, Trash } from '@phosphor-icons/react'
 import { ProfileBanner } from '@/components/ProfileBanner'
 import { Avatar } from '@/components/ui'
 import { adminSupabase } from '@/lib/supabase'
@@ -69,7 +69,7 @@ export default function AdminProfile() {
           </div>
           <div className="flex shrink-0 gap-2">
             <button onClick={() => setEditing(!editing)} className="btn !border-white/40 !bg-white/10 !py-2 !text-xs !text-white hover:!bg-white/20"><Pencil size={14} /> Edit Profil</button>
-            <Link to="/admin/settings" className="btn !border-white/40 !bg-white/10 !py-2 !text-xs !text-white hover:!bg-white/20"><Settings size={14} /> Pengaturan</Link>
+            <Link to="/admin/settings" className="btn !border-white/40 !bg-white/10 !py-2 !text-xs !text-white hover:!bg-white/20"><Gear size={14} /> Pengaturan</Link>
           </div>
         </ProfileBanner>
         <div className="px-5 pb-5 md:px-7">
@@ -82,9 +82,9 @@ export default function AdminProfile() {
                 <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => void handleAvatarFile(event)} aria-label="Pilih foto profil admin" />
                 <div className="flex flex-wrap items-center gap-3">
                   <Avatar name={name || 'Administrator'} color={avatar} size={56} />
-                  <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-outline !py-2 !text-xs"><ImagePlus size={14} /> Pilih gambar</button>
+                  <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-outline !py-2 !text-xs"><ImageSquare size={14} /> Pilih gambar</button>
                   {avatar.startsWith('data:image/') && (
-                    <button type="button" onClick={() => setAvatar(DEFAULT_AVATAR)} className="btn btn-outline !py-2 !text-xs !text-danger"><Trash2 size={14} /> Hapus foto</button>
+                    <button type="button" onClick={() => setAvatar(DEFAULT_AVATAR)} className="btn btn-outline !py-2 !text-xs !text-danger"><Trash size={14} /> Hapus foto</button>
                   )}
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-muted">PNG, JPG, atau WebP maksimal 5 MB. Gambar dipangkas 256×256 dan disimpan sebagai data URL base64 di perangkat ini.</p>
@@ -103,7 +103,7 @@ export default function AdminProfile() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="card flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Mail size={19} /></span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Envelope size={19} /></span>
           <div className="min-w-0"><p className="text-xs text-muted">Email admin</p><p className="truncate font-display text-sm font-extrabold">{email || '-'}</p></div>
         </div>
         <div className="card flex items-center gap-3">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Eye, EyeSlash, Lock, Envelope, ShieldCheck } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { adminSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { isAdmin } from '@/lib/adminAuth'
@@ -59,7 +59,7 @@ export default function AdminLogin() {
           <div>
             <label className="label">Email admin</label>
             <div className="relative">
-              <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+              <Envelope size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
               <input className="input !pl-11" type="email" placeholder="admin@evenlyns.id" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" />
             </div>
           </div>
@@ -69,7 +69,7 @@ export default function AdminLogin() {
               <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
               <input className="input !pl-11 !pr-11" type={showPassword ? 'text' : 'password'} placeholder="Password akun" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
               <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>

@@ -1,13 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowUp, Award, Bell, BookOpen, Bookmark, CalendarDays, ChevronDown, Compass, Download,
-  ExternalLink, Flame, Gamepad2, Instagram, Lightbulb, ListChecks, Menu, MessageCircle, Palette,
-  Route, ScrollText, Search, ShieldCheck, Smartphone, Sparkles, Swords, Target, Timer, Trophy,
-  Users, X,
-} from 'lucide-react'
+import { ArrowUp, Medal, BookOpen, CaretDown, Coins, Compass, ArrowSquareOut, GameController, InstagramLogo, Lightbulb, ListChecks, List, ChatCircle, Path, ShieldCheck, Target, Timer, Trophy, Users, X } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
-import { games, quests } from '@/data/content'
+import { games } from '@/data/content'
 
 const asset = (name: string, ext: 'webp' | 'svg' = 'webp') => `/assets/evenlyns/landing/${name}.${ext}`
 
@@ -59,7 +54,7 @@ const features = [
   {
     icon: Compass,
     title: 'Materi Seleksi Mandiri',
-    text: 'Materi dibagi per program, subtes, dan mata pelajaran supaya mudah dicari.',
+    text: 'Materi dibagi per kampus, subtes, dan mata pelajaran supaya mudah dicari.',
   },
   {
     icon: BookOpen,
@@ -72,109 +67,19 @@ const features = [
     text: 'Kerjakan soal per topik, lalu baca pembahasan dan lihat riwayat skor.',
   },
   {
-    icon: Gamepad2,
+    icon: GameController,
     title: 'Game edukatif',
     text: `${games.length} game untuk latihan ringan di sela belajar.`,
   },
   {
-    icon: ScrollText,
-    title: 'Quest belajar',
-    text: `${quests.length} quest harian dan mingguan dengan hadiah XP.`,
-  },
-  {
-    icon: Route,
-    title: 'Journey',
-    text: 'Lihat urutan materi yang sudah selesai dan yang belum dipelajari.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Companion',
-    text: 'Pilih karakter pendamping belajarmu.',
-  },
-  {
-    icon: Swords,
-    title: 'Duel pengetahuan',
-    text: 'Ajak teman adu jawaban soal, lalu bandingkan hasilnya.',
-  },
-  {
-    icon: Trophy,
-    title: 'Peringkat',
-    text: 'Lihat posisi belajarmu di leaderboard.',
-  },
-  {
-    icon: Palette,
-    title: 'Personalisasi',
-    text: 'Ganti tema, warna aksen, kepadatan tampilan, dan latar aplikasi.',
-  },
-  {
-    icon: Award,
+    icon: Medal,
     title: 'Progres belajar',
     text: 'XP, level, streak, badge, dan skill passport tersimpan di akunmu.',
-  },
-  {
-    icon: MessageCircle,
-    title: 'Teman dan pesan',
-    text: 'Tambah teman dan kirim pesan langsung dari aplikasi.',
-  },
-  {
-    icon: Users,
-    title: 'Ruang belajar',
-    text: 'Belajar bersama teman dalam satu ruang diskusi.',
-  },
-  {
-    icon: Search,
-    title: 'Pencarian global',
-    text: 'Cari topik, kuis, game, quest, dan pengguna.',
-  },
-  {
-    icon: Bell,
-    title: 'Pusat notifikasi',
-    text: 'Notifikasi aktivitas dan pengingat belajar, termasuk lewat browser.',
-  },
-  {
-    icon: Lightbulb,
-    title: 'Curiosity box',
-    text: 'Simpan pertanyaan yang muncul saat belajar untuk dibahas nanti.',
-  },
-  {
-    icon: CalendarDays,
-    title: 'Ringkasan belajar',
-    text: 'Rekap aktivitas dan pencapaian mingguanmu.',
-  },
-  {
-    icon: Smartphone,
-    title: 'Pasang aplikasi',
-    text: 'Pasang Evenlyns sebagai aplikasi dan buka materi utama saat offline.',
-  },
-  {
-    icon: Flame,
-    title: 'Streak harian',
-    text: 'Streak bertambah setiap ada aktivitas belajar yang tercatat.',
-  },
-  {
-    icon: Target,
-    title: 'Target belajar',
-    text: 'Atur target harian 5 sampai 30 menit saat onboarding. Dashboard dan timer mengikuti target itu.',
   },
   {
     icon: Timer,
     title: 'Focus Timer',
     text: 'Timer fokus dengan empat pilihan suasana, mode layar penuh, alarm, dan hadiah 20 XP.',
-  },
-  {
-    icon: Bookmark,
-    title: 'Koleksi catatan',
-    text: 'Simpan modul dan catatan pribadi untuk dibaca ulang sebelum ujian.',
-  },
-  {
-    icon: Download,
-    title: 'Ekspor PDF',
-    text: 'Unduh materi, kuis, dan catatan sebagai PDF, atau unduh semuanya dalam ZIP per topik.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Keamanan akun',
-    text: 'Login dengan email atau username, verifikasi email, reset kata sandi, dan sesi admin terpisah.',
   },
 ]
 
@@ -213,12 +118,12 @@ const programBenefits = [
 
 const advantages = [
   {
-    icon: Award,
+    icon: Medal,
     title: 'Tentor berpengalaman dari PTN ternama',
     text: 'Kelas dibimbing tentor dari PTN ternama.',
   },
   {
-    icon: Route,
+    icon: Path,
     title: 'Sistem belajar fleksibel dan terstruktur',
     text: 'Materi tersusun berurutan dan bisa diikuti sesuai jadwalmu.',
   },
@@ -228,7 +133,7 @@ const advantages = [
     text: 'Kamu dibantu memahami alur pendaftaran seleksi mandiri.',
   },
   {
-    icon: Sparkles,
+    icon: Coins,
     title: 'Biaya terjangkau dengan fasilitas lengkap',
     text: 'Biaya program 55K dengan akses materi, try out, dan kelas Zoom.',
   },
@@ -479,15 +384,16 @@ export default function Landing() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Link to="/daftar" className="btn btn-primary !px-5 !py-2.5 !text-[13px]">Daftar Sekarang</Link>
+          <div className="flex items-center gap-3">
+            <Link to="/masuk" className="hidden text-[13px] font-semibold text-muted transition-colors hover:text-accent sm:inline-flex">Masuk</Link>
+            <Link to="/pendaftaran" className="btn btn-primary !px-5 !py-2.5 !text-[13px]">Daftar Sekarang</Link>
             <button
               className="grid h-9 w-9 place-items-center rounded-xl text-ink hover:bg-accent-soft md:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
               aria-expanded={menuOpen}
             >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              {menuOpen ? <X size={20} /> : <List size={20} />}
             </button>
           </div>
 
@@ -508,7 +414,8 @@ export default function Landing() {
                   </a>
                 )
               })}
-              <Link to="/daftar" className="btn btn-primary mt-2 !text-xs">Daftar Sekarang</Link>
+              <Link to="/masuk" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-accent hover:bg-accent-soft">Masuk</Link>
+              <Link to="/pendaftaran" onClick={() => setMenuOpen(false)} className="btn btn-primary mt-1 !text-xs">Daftar Sekarang</Link>
             </nav>
           )}
         </div>
@@ -529,17 +436,8 @@ export default function Landing() {
                 <h1 data-anim className="anim anim-hero-title font-display text-[30px] font-extrabold leading-[1.06] tracking-tight text-[#153382] sm:text-[40px] md:text-[clamp(48px,3.6vw,72px)]">
                   Belajar untuk<br />Seleksi Mandiri<br /><span className="text-accent">Bela Negara UPN.</span>
                 </h1>
-                <p data-anim className="anim anim-hero-copy mt-4 max-w-md text-[13px] leading-relaxed text-[#5D7198] md:text-[clamp(13px,0.95vw,16px)]">
-                  Bimbel Seleksi Mandiri Bela Negara UPN untuk masuk PTN kampus UPN: UPNVJ, UPNVY, dan UPNVT. Belajar 50+ materi digital, latihan soal, try out mingguan, kelas Zoom tiga kali seminggu, dan pendampingan pendaftaran.
-                </p>
-                <div data-anim className="anim anim-hero-copy mt-4 flex flex-wrap gap-2 text-[11px] font-bold md:text-xs">
-                  <span className="rounded-lg bg-[#153382] px-3 py-1.5 text-white">Biaya program: hanya 55K</span>
-                  <span className="rounded-lg border border-[#D4E3FC] bg-white/85 px-3 py-1.5 text-[#153382]">Try out mingguan</span>
-                  <span className="rounded-lg border border-[#D4E3FC] bg-white/85 px-3 py-1.5 text-[#153382]">Kelas Zoom 3 kali seminggu</span>
-                  <span className="rounded-lg border border-[#D4E3FC] bg-white/85 px-3 py-1.5 text-[#153382]">600+ siswa lolos</span>
-                </div>
                 <div data-anim className="anim anim-hero-cta mt-6 flex flex-wrap gap-3">
-                  <Link to="/daftar" className="btn btn-primary min-h-11 !px-5 !py-2.5 !text-xs">Daftar Sekarang</Link>
+                  <Link to="/pendaftaran" className="btn btn-primary min-h-11 !px-5 !py-2.5 !text-xs">Daftar Sekarang</Link>
                   <a href="#program" className="btn btn-outline min-h-11 !px-5 !py-2.5 !text-xs">Lihat Program</a>
                 </div>
               </div>
@@ -563,7 +461,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${index * 45}ms` }}
                 >
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
-                    <Icon size={18} strokeWidth={2} />
+                    <Icon size={18} />
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-display text-sm font-extrabold">{benefit.title}</h3>
@@ -581,7 +479,7 @@ export default function Landing() {
                 Materi disusun khusus untuk Seleksi Mandiri Bela Negara di seluruh kampus UPN "Veteran": Universitas Pembangunan Nasional "Veteran" Jakarta, Yogyakarta, dan Jawa Timur. Klik salah satu untuk melihat cakupan materinya.
               </p>
             </div>
-            <Link to="/daftar" className="group hidden shrink-0 items-center gap-1 text-xs font-bold text-accent hover:underline sm:inline-flex">
+            <Link to="/pendaftaran" className="group hidden shrink-0 items-center gap-1 text-xs font-bold text-accent hover:underline sm:inline-flex">
               Daftar Sekarang
             </Link>
           </div>
@@ -654,7 +552,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${index * 45}ms` }}
                 >
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
-                    <Icon size={18} strokeWidth={2} />
+                    <Icon size={18} />
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-display text-sm font-extrabold">{feature.title}</h3>
@@ -685,7 +583,7 @@ export default function Landing() {
                     <span className="pointer-events-none absolute right-1 top-0 font-display text-[64px] font-extrabold leading-none text-accent/10">0{index + 1}</span>
                     <div className="relative flex items-start gap-4">
                       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent text-white shadow-[0_8px_20px_-8px_rgba(78,133,253,.7)]">
-                        <Icon size={22} strokeWidth={2} />
+                        <Icon size={22} />
                       </span>
                       <div className="min-w-0">
                         <h3 className="font-display text-base font-extrabold leading-snug">{advantage.title}</h3>
@@ -713,8 +611,6 @@ export default function Landing() {
           <div data-anim className="anim anim-slide-left relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#153382] via-[#1E4AA5] to-[#4E85FD] px-4 pb-10 pt-8 text-white sm:px-6 md:pb-12 md:pt-10">
             <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-20 -right-12 h-64 w-64 rounded-full bg-[#8FB6FF]/25 blur-3xl" aria-hidden="true" />
-            <Sparkles className="pointer-events-none absolute right-8 top-7 text-white/35" size={28} aria-hidden="true" />
-            <Sparkles className="pointer-events-none absolute left-10 top-24 hidden text-white/20 md:block" size={20} aria-hidden="true" />
 
             <div className="relative mx-auto max-w-2xl text-center">
               <span className="pill !bg-white/15 !text-white">Cerita siswa</span>
@@ -754,7 +650,7 @@ export default function Landing() {
                                 ) : (
                                   <span className="flex h-[300px] w-[210px] flex-col items-center justify-center gap-2 rounded-xl bg-accent-soft px-4 text-center sm:h-[320px] sm:w-[240px] lg:h-[340px] lg:w-[260px]">
                                     <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-accent shadow-card">
-                                      <MessageCircle size={20} />
+                                      <ChatCircle size={20} />
                                     </span>
                                     <span className="font-display text-sm font-extrabold text-[#153382]">Testimoni siswa</span>
                                     <span className="text-[11px] leading-relaxed text-[#5D7198]">Screenshot testimoni akan tampil di sini.</span>
@@ -774,9 +670,9 @@ export default function Landing() {
             <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <p className="text-xs text-white/80">Mau jadi cerita sukses berikutnya?</p>
               <div className="flex flex-wrap justify-center gap-2">
-                <Link to="/daftar" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90">Daftar Sekarang</Link>
+                <Link to="/pendaftaran" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90">Daftar Sekarang</Link>
                 <a href={waLink} target="_blank" rel="noreferrer" className="btn border border-white/40 bg-white/10 !px-5 !py-2.5 !text-xs !text-white hover:bg-white/20">
-                  <MessageCircle size={14} /> Chat Lani
+                  <ChatCircle size={14} /> Chat Lani
                 </a>
               </div>
             </div>
@@ -801,7 +697,7 @@ export default function Landing() {
                     className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left md:px-5"
                   >
                     <span className="font-display text-sm font-extrabold md:text-base">{faq.q}</span>
-                    <ChevronDown size={18} className={`shrink-0 text-accent transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                    <CaretDown size={18} className={`shrink-0 text-accent transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {isOpen && (
                     <p id={`faq-answer-${index}`} className="px-4 pb-4 text-xs leading-relaxed text-muted md:px-5 md:text-sm">{faq.a}</p>
@@ -821,7 +717,7 @@ export default function Landing() {
               <p className="mt-3 text-xs leading-relaxed text-[#5D7198] md:text-sm">
                 Pilih mode terang, gelap, atau ikut sistem. Warna aksen, kepadatan tampilan, dan companion bisa diubah dari menu Personalisasi.
               </p>
-              <Link to="/daftar" className="btn btn-primary mt-6 w-fit !px-5 !py-2.5 !text-xs">Daftar untuk Menyesuaikan</Link>
+              <Link to="/pendaftaran" className="btn btn-primary mt-6 w-fit !px-5 !py-2.5 !text-xs">Daftar untuk Menyesuaikan</Link>
             </div>
           </div>
         </section>
@@ -850,7 +746,7 @@ export default function Landing() {
               </h2>
               <p className="mt-3 text-sm text-white/90 lg:mt-1.5 lg:text-[13px]">Daftar lewat WhatsApp atau buat akun untuk mulai belajar di platform.</p>
               <div className="mt-6 flex flex-wrap gap-2 lg:mt-3">
-                <a href="https://wa.me/6283124708827?text=Halo%20Lani%2C%20saya%20ingin%20mendaftar%20Bimbel%20Seleksi%20Mandiri%20Bela%20Negara%20UPN." target="_blank" rel="noreferrer" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90 lg:!py-2"><MessageCircle size={15} /> Chat Lani di WhatsApp</a>
+                <a href="https://wa.me/6283124708827?text=Halo%20Lani%2C%20saya%20ingin%20mendaftar%20Bimbel%20Seleksi%20Mandiri%20Bela%20Negara%20UPN." target="_blank" rel="noreferrer" className="btn border-0 bg-white !px-5 !py-2.5 !text-xs !text-accent hover:bg-white/90 lg:!py-2"><ChatCircle size={15} /> Chat Lani di WhatsApp</a>
                 <Link to="/daftar" className="btn border border-white/40 bg-white/10 !px-5 !py-2.5 !text-xs !text-white hover:bg-white/20 lg:!py-2">Buat Akun Belajar</Link>
               </div>
               <p className="mt-3 text-[11px] text-white/80 lg:mt-1.5 lg:text-[10px]">Info pendaftaran dan testimoni: WhatsApp 083124708827 (Lani)</p>
@@ -903,12 +799,12 @@ export default function Landing() {
             <p className="mt-4 text-xs leading-relaxed text-muted">
               Sumber resmi:{' '}
               <a href={selectedUniverse.officialUrl} target="_blank" rel="noreferrer" className="font-bold text-accent hover:underline">
-                {selectedUniverse.officialLabel} <ExternalLink size={11} className="inline" />
+                {selectedUniverse.officialLabel} <ArrowSquareOut size={11} className="inline" />
               </a>
             </p>
             <p className="mt-2 text-xs leading-relaxed text-muted">Modul, kuis, dan latihan di program ini bisa dibuka setelah kamu membuat akun.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link to="/daftar" className="btn btn-primary min-h-11 !text-xs">Daftar Sekarang</Link>
+              <Link to="/pendaftaran" className="btn btn-primary min-h-11 !text-xs">Daftar Sekarang</Link>
               <button type="button" onClick={() => setSelectedUniverse(null)} className="btn btn-outline min-h-11 !text-xs">Tutup</button>
             </div>
           </div>
@@ -953,7 +849,7 @@ export default function Landing() {
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.695.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                 </svg>
               </a>
-              <a href="https://www.instagram.com/evenlyns.educa" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="Instagram @evenlyns.educa"><Instagram size={15} /></a>
+              <a href="https://www.instagram.com/evenlyns.educa" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="Instagram @evenlyns.educa"><InstagramLogo size={15} /></a>
               <a href="https://www.tiktok.com/@evenlynsbimbelmandiri" target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white" aria-label="TikTok @evenlynsbimbelmandiri">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
                   <path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" />
@@ -989,7 +885,7 @@ export default function Landing() {
         title="Chat Lani di WhatsApp"
         className="fixed bottom-6 left-6 z-30 grid h-11 w-11 place-items-center rounded-full bg-accent text-accent-on shadow-hover transition-transform duration-300 hover:scale-105"
       >
-        <MessageCircle size={18} />
+        <ChatCircle size={18} />
       </a>
 
       <button

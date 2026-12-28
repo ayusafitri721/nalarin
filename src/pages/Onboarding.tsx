@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Check, Flame, Pencil, Sparkles, Target,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Flame, Pencil, Books, Target } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets, companions, interestTrack } from '@/data/content'
 import { defaultTheme, useAppStore } from '@/store/useAppStore'
@@ -24,7 +22,7 @@ const interests = [
 const goals = [
   { id: 'knowledge', label: 'Memperluas pengetahuan umum', icon: BookOpen },
   { id: 'thinking', label: 'Mengembangkan kemampuan berpikir', icon: Brain },
-  { id: 'skill', label: 'Mempelajari keterampilan baru', icon: Sparkles },
+  { id: 'skill', label: 'Mempelajari keterampilan baru', icon: Books },
   { id: 'career', label: 'Mendukung kebutuhan akademik atau pekerjaan', icon: Target },
   { id: 'explore', label: 'Mengeksplorasi hal baru', icon: Flame },
 ]

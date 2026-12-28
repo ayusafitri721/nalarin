@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import {
-  Bell, Bookmark, Check, ChevronDown, CircleHelp, Compass, Flame, Gamepad2, Home,
-  Menu, PanelLeftClose, PanelLeftOpen, Route, ScrollText, Search, Settings,
-  Sparkles, Timer, UserRound, Users, X, Zap,
-} from 'lucide-react'
+import { Bell, Bookmark, Check, CaretDown, Question, Compass, Flame, GameController, House, List, SidebarSimple, Sidebar, Path, Scroll, MagnifyingGlass, Gear, Cat, Timer, UserCircle, Users, X, Lightning } from '@phosphor-icons/react'
 import { cn, formatNumber } from '@/lib/utils'
 import { useActiveTrack } from '@/lib/activeTrack'
 import { useNotificationFeed } from '@/lib/useNotificationFeed'
@@ -16,31 +12,31 @@ import { AccountMenu } from '@/components/AccountMenu'
 import { FocusTimerBridge } from '@/components/FocusTimerBridge'
 import { universes } from '@/data/content'
 
-type NavEntry = { to: string; label: string; icon: typeof Home; end?: boolean }
+type NavEntry = { to: string; label: string; icon: typeof House; end?: boolean }
 
-const homeNav: NavEntry = { to: '/app', label: 'Home', icon: Home, end: true }
+const homeNav: NavEntry = { to: '/app', label: 'Home', icon: House, end: true }
 
 const mainNav: NavEntry[] = [
   { to: '/app/explore', label: 'Explore', icon: Compass },
-  { to: '/app/journey', label: 'Journey', icon: Route },
-  { to: '/app/games', label: 'Games', icon: Gamepad2 },
-  { to: '/app/quest', label: 'Quest', icon: ScrollText },
+  { to: '/app/journey', label: 'Journey', icon: Path },
+  { to: '/app/games', label: 'Games', icon: GameController },
+  { to: '/app/quest', label: 'Quest', icon: Scroll },
   { to: '/app/focus', label: 'Fokus', icon: Timer },
   { to: '/app/koleksi', label: 'Koleksi', icon: Bookmark },
   { to: '/app/friends', label: 'Friends', icon: Users },
 ]
 
 const bottomNav: NavEntry[] = [
-  { to: '/app/companion', label: 'Companion', icon: Sparkles },
-  { to: '/app/profile', label: 'Profile', icon: UserRound },
-  { to: '/app/settings', label: 'Settings', icon: Settings },
+  { to: '/app/companion', label: 'Companion', icon: Cat },
+  { to: '/app/profile', label: 'Profile', icon: UserCircle },
+  { to: '/app/settings', label: 'Settings', icon: Gear },
 ]
 
 const mobileNav: NavEntry[] = [
-  { to: '/app', label: 'Home', icon: Home, end: true },
+  { to: '/app', label: 'Home', icon: House, end: true },
   { to: '/app/explore', label: 'Explore', icon: Compass },
-  { to: '/app/journey', label: 'Journey', icon: Route },
-  { to: '/app/games', label: 'Games', icon: Gamepad2 },
+  { to: '/app/journey', label: 'Journey', icon: Path },
+  { to: '/app/games', label: 'Games', icon: GameController },
   { to: '/app/friends', label: 'Friends', icon: Users },
 ]
 
@@ -82,7 +78,7 @@ function SectionToggle({ label, open, onToggle }: { label: string; open: boolean
       className={cn('mb-2 flex w-full items-center justify-between px-3 transition-colors hover:text-ink', sectionText)}
     >
       <span>{label}</span>
-      <ChevronDown size={13} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
+      <CaretDown size={13} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
     </button>
   )
 }
@@ -176,7 +172,7 @@ export function AppShell() {
             aria-label="Ciutkan sidebar"
             title="Ciutkan sidebar"
           >
-            <PanelLeftClose size={19} />
+            <SidebarSimple size={19} />
           </button>
         ) : null}
       </div>
@@ -194,7 +190,7 @@ export function AppShell() {
             <span className="min-w-0 flex-1 truncate text-xs font-bold">
               {activeTrack === 'semua' ? 'Semua jalur' : currentUniverse?.title}
             </span>
-            <ChevronDown size={15} className={cn('shrink-0 text-muted transition-transform', trackOpen && 'rotate-180')} />
+            <CaretDown size={15} className={cn('shrink-0 text-muted transition-transform', trackOpen && 'rotate-180')} />
           </button>
 
           {trackOpen && (
@@ -286,9 +282,9 @@ export function AppShell() {
           compact={compact}
           placement={compact ? 'right' : 'above'}
           items={[
-            { to: '/app/profile', label: 'Profil', icon: UserRound },
-            { to: '/app/settings', label: 'Pengaturan', icon: Settings },
-            { to: '/app/help', label: 'Bantuan', icon: CircleHelp },
+            { to: '/app/profile', label: 'Profil', icon: UserCircle },
+            { to: '/app/settings', label: 'Pengaturan', icon: Gear },
+            { to: '/app/help', label: 'Bantuan', icon: Question },
           ]}
           onLogout={() => void handleLogout()}
           onNavigate={onClose}
@@ -326,7 +322,7 @@ export function AppShell() {
               onClick={() => setDrawerOpen(true)}
               aria-label="Buka menu"
             >
-              <Menu size={20} />
+              <List size={20} />
             </button>
             {collapsed && (
               <button
@@ -335,12 +331,12 @@ export function AppShell() {
                 aria-label="Buka sidebar"
                 title="Buka sidebar"
               >
-                <PanelLeftOpen size={19} />
+                <Sidebar size={19} />
               </button>
             )}
             <form onSubmit={submitSearch} className="relative min-w-0 flex-1 md:max-w-sm">
               <button type="submit" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-accent" aria-label="Cari">
-                <Search size={17} />
+                <MagnifyingGlass size={17} />
               </button>
               <input
                 value={query}
@@ -356,7 +352,7 @@ export function AppShell() {
                 <Flame size={15} /> {user?.streak ?? 0} Day
               </span>
               <span className="hidden items-center gap-1.5 rounded-full bg-success/15 px-3 py-1.5 text-xs font-extrabold text-success sm:inline-flex" title="Total XP">
-                <Zap size={15} /> {formatNumber(user?.xp ?? 0)}
+                <Lightning size={15} /> {formatNumber(user?.xp ?? 0)}
               </span>
               <span className="hidden rounded-full bg-accent-soft px-3 py-1.5 text-xs font-extrabold text-accent md:inline-flex">Lv {user?.level ?? 1}</span>
               <Link
@@ -391,7 +387,7 @@ export function AppShell() {
               end={item.end}
               className={({ isActive }) => cn('flex min-w-[64px] flex-col items-center gap-1 py-2.5 text-[10px] font-bold', isActive ? 'text-accent' : 'text-muted')}
             >
-              {({ isActive }) => (<><Icon size={20} strokeWidth={isActive ? 2.5 : 2} /><span>{item.label}</span></>)}
+              {({ isActive }) => (<><Icon size={20} weight={isActive ? 'fill' : 'duotone'} /><span>{item.label}</span></>)}
             </NavLink>
           )
         })}

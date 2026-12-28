@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Eye, KeyRound, Link2, LogOut, Palette, ShieldCheck, UserRound } from 'lucide-react'
+import { Bell, Eye, Key, LinkSimple, SignOut, Palette, ShieldCheck, UserCircle } from '@phosphor-icons/react'
 import { Select } from '@/components/Select'
 import { Toggle } from '@/components/Toggle'
 import { cn } from '@/lib/utils'
@@ -10,13 +10,13 @@ import { readNotificationPrefs, writeNotificationPrefs } from '@/lib/notificatio
 import { requestNotificationPermission, showBrowserNotification } from '@/lib/notifications'
 
 const sections = [
-  { id: 'account', label: 'Akun', icon: UserRound },
+  { id: 'account', label: 'Akun', icon: UserCircle },
   { id: 'appearance', label: 'Penampilan', icon: Palette },
   { id: 'notifications', label: 'Notifikasi', icon: Bell },
   { id: 'privacy', label: 'Privasi', icon: ShieldCheck },
-  { id: 'security', label: 'Keamanan', icon: KeyRound },
+  { id: 'security', label: 'Keamanan', icon: Key },
   { id: 'accessibility', label: 'Aksesibilitas', icon: Eye },
-  { id: 'connected', label: 'Layanan Terhubung', icon: Link2 },
+  { id: 'connected', label: 'Layanan Terhubung', icon: LinkSimple },
 ] as const
 
 export default function Settings() {
@@ -100,7 +100,7 @@ export default function Settings() {
               <p className="text-xs text-muted">Untuk mengubah data profil, gunakan halaman Profile.</p>
               <Link to="/app/profile" className="btn btn-outline !text-xs">Buka Profile</Link>
               <div className="border-t border-line pt-4">
-                <button onClick={logout} className="btn btn-outline !text-danger hover:!border-danger"><LogOut size={15} /> Keluar dari akun</button>
+                <button onClick={logout} className="btn btn-outline !text-danger hover:!border-danger"><SignOut size={15} /> Keluar dari akun</button>
               </div>
             </div>
           )}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bookmark, BookOpen, Download, Search, StickyNote, Trash2 } from 'lucide-react'
+import { Bookmark, BookOpen, Download, MagnifyingGlass, NotePencil, Trash } from '@phosphor-icons/react'
 import { EmptyState } from '@/components/ui'
 import { useAppStore } from '@/store/useAppStore'
 import { useQuizzes, useTopics } from '@/store/useContentStore'
@@ -54,7 +54,7 @@ export default function Collection() {
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-2 shadow-card">
         <div className="flex flex-1 gap-2">
           {([
-            { id: 'notes' as const, label: 'Catatan', icon: StickyNote },
+            { id: 'notes' as const, label: 'Catatan', icon: NotePencil },
             { id: 'saved' as const, label: 'Tersimpan', icon: Bookmark },
           ]).map((item) => {
             const Icon = item.icon
@@ -67,14 +67,14 @@ export default function Collection() {
           })}
         </div>
         <div className="relative w-full sm:w-64">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <MagnifyingGlass size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari koleksi..." aria-label="Cari koleksi" className="input !py-2 !pl-9 text-xs" />
         </div>
       </div>
 
       {entries.length === 0 ? (
         <EmptyState
-          icon={tab === 'notes' ? <StickyNote size={24} /> : <Bookmark size={24} />}
+          icon={tab === 'notes' ? <NotePencil size={24} /> : <Bookmark size={24} />}
           title={tab === 'notes' ? 'Belum ada catatan' : 'Belum ada modul tersimpan'}
           description={tab === 'notes' ? 'Buka modul belajar dan tulis catatan pertamamu.' : 'Tekan ikon bookmark pada modul untuk menyimpannya di sini.'}
           action={<Link to="/app/explore" className="btn btn-primary !text-xs"><BookOpen size={14} /> Jelajahi materi</Link>}
@@ -91,7 +91,7 @@ export default function Collection() {
                     <p className="text-[10px] font-bold uppercase tracking-wide text-accent">{topic.title}</p>
                     <p className="truncate font-display text-sm font-extrabold">{lesson.title}</p>
                   </div>
-                  <button onClick={() => toggleBookmark(lesson.id)} className="grid h-8 w-8 place-items-center rounded-xl text-muted hover:bg-danger/10 hover:text-danger" aria-label="Hapus dari koleksi" title="Hapus dari koleksi"><Trash2 size={15} /></button>
+                  <button onClick={() => toggleBookmark(lesson.id)} className="grid h-8 w-8 place-items-center rounded-xl text-muted hover:bg-danger/10 hover:text-danger" aria-label="Hapus dari koleksi" title="Hapus dari koleksi"><Trash size={15} /></button>
                 </div>
                 {tab === 'notes' ? (
                   <p className="mt-3 line-clamp-4 whitespace-pre-wrap rounded-xl bg-bg p-3 text-xs leading-relaxed text-muted">{note}</p>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronLeft, ClipboardList, Download, FileText, Lightbulb, Minus, Plus, Sparkles, StickyNote, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, CaretLeft, ClipboardText, Download, FileText, Lightbulb, Minus, Plus, ListBullets, NotePencil, X } from '@phosphor-icons/react'
 import { EmptyState, ProgressBar } from '@/components/ui'
 import { Select } from '@/components/Select'
 import { useQuizzes, useTopics } from '@/store/useContentStore'
@@ -11,8 +11,8 @@ import { exportStudyPdf, exportStudyZip, type ExportKind, type ExportScope } fro
 
 const exportFilters: Array<{ id: ExportKind; label: string; hint: string; icon: typeof BookOpen }> = [
   { id: 'material', label: 'Materi', hint: 'Isi modul dan ringkasan', icon: BookOpen },
-  { id: 'quiz', label: 'Kuis', hint: 'Soal, kunci, pembahasan', icon: ClipboardList },
-  { id: 'notes', label: 'Catatan', hint: 'Catatan pribadimu', icon: StickyNote },
+  { id: 'quiz', label: 'Kuis', hint: 'Soal, kunci, pembahasan', icon: ClipboardText },
+  { id: 'notes', label: 'Catatan', hint: 'Catatan pribadimu', icon: NotePencil },
 ]
 
 export default function Learning() {
@@ -89,7 +89,7 @@ export default function Learning() {
           <button onClick={() => setFontSize(Math.max(14, fontSize - 1))} className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:text-accent" aria-label="Kecilkan teks"><Minus size={15} /></button>
           <span className="text-xs font-bold text-muted">{fontSize}px</span>
           <button onClick={() => setFontSize(Math.min(22, fontSize + 1))} className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:text-accent" aria-label="Perbesar teks"><Plus size={15} /></button>
-          <button onClick={() => setShowNotes(!showNotes)} className={cn('btn !px-3 !py-2 !text-xs', showNotes ? 'btn-primary' : 'btn-outline')}><StickyNote size={15} /> Catatan</button>
+          <button onClick={() => setShowNotes(!showNotes)} className={cn('btn !px-3 !py-2 !text-xs', showNotes ? 'btn-primary' : 'btn-outline')}><NotePencil size={15} /> Catatan</button>
           <button onClick={() => toggleBookmark(currentLesson.id)} className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:text-accent" aria-label="Simpan ke koleksi" title="Simpan ke koleksi">
             <Bookmark size={16} fill={bookmarks.includes(currentLesson.id) ? 'currentColor' : 'none'} />
           </button>
@@ -136,7 +136,7 @@ export default function Learning() {
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-            <button disabled={index === 0} onClick={() => navigate(`/app/learn/${topic.lessons[index - 1].id}`)} className="btn btn-outline disabled:opacity-40"><ChevronLeft size={16} /> Sebelumnya</button>
+            <button disabled={index === 0} onClick={() => navigate(`/app/learn/${topic.lessons[index - 1].id}`)} className="btn btn-outline disabled:opacity-40"><CaretLeft size={16} /> Sebelumnya</button>
             {isDone ? (
               <span className="pill !bg-success/15 !text-success"><Check size={14} /> Modul selesai</span>
             ) : (
@@ -159,7 +159,7 @@ export default function Learning() {
             <p className="mt-1 text-xs text-muted">Tulis poin penting agar mudah diulang nanti.</p>
 
             <div className="mt-3 flex flex-wrap gap-1.5">
-              <button onClick={() => appendNote('- ') } className="btn btn-outline !px-2 !py-1 !text-[10px]"><Sparkles size={12} /> Poin</button>
+              <button onClick={() => appendNote('- ') } className="btn btn-outline !px-2 !py-1 !text-[10px]"><ListBullets size={12} /> Poin</button>
               <button onClick={() => appendNote('Pertanyaan: ')} className="btn btn-outline !px-2 !py-1 !text-[10px]"><Lightbulb size={12} /> Pertanyaan</button>
               <button onClick={() => appendNote('Ringkasan: ')} className="btn btn-outline !px-2 !py-1 !text-[10px]"><FileText size={12} /> Ringkasan</button>
             </div>

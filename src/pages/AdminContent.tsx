@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Swal from 'sweetalert2'
-import { ArrowLeft, BookOpen, Check, ChevronDown, ClipboardList, Database, Download, FileSpreadsheet, Filter, Layers3, Pencil, Plus, RotateCcw, Save, Search, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, CaretDown, ClipboardText, Database, Download, FileXls, Funnel, Stack, Pencil, Plus, ArrowCounterClockwise, FloppyDisk, MagnifyingGlass, Trash, Upload } from '@phosphor-icons/react'
 import { Pagination } from '@/components/Pagination'
 import { Select } from '@/components/Select'
 import { EmptyState } from '@/components/ui'
@@ -164,7 +164,7 @@ export default function AdminContent() {
   const selectedTrack = universes.find((universe) => universe.track === track)
   const tabOptions = [
     { value: 'topic' as const, label: 'Topik', icon: BookOpen, count: track ? filteredTopics.length : topics.length },
-    { value: 'quiz' as const, label: 'Kuis', icon: ClipboardList, count: track ? filteredQuizzes.length : quizzes.length },
+    { value: 'quiz' as const, label: 'Kuis', icon: ClipboardText, count: track ? filteredQuizzes.length : quizzes.length },
   ]
 
   const patchTopic = (patch: Partial<Topic>) => setTopicForm((current) => current ? { ...current, ...patch } : current)
@@ -440,9 +440,9 @@ export default function AdminContent() {
             aria-label="Pilih file soal XLSX"
           />
           <button onClick={() => void handleExport()} className="btn btn-soft !text-xs"><Download size={14} /> Export</button>
-          <button onClick={() => void handleTemplate()} className="btn !text-xs border border-success/30 bg-success/15 text-success transition-colors hover:bg-success/25"><FileSpreadsheet size={14} /> Template</button>
+          <button onClick={() => void handleTemplate()} className="btn !text-xs border border-success/30 bg-success/15 text-success transition-colors hover:bg-success/25"><FileXls size={14} /> Template</button>
           <button onClick={() => fileRef.current?.click()} disabled={importing} className="btn !text-xs border border-warning/30 bg-warning/15 text-warning transition-colors hover:bg-warning/25"><Upload size={14} /> {importing ? 'Mengimpor...' : 'Import'}</button>
-          <button onClick={() => void resetAll()} className="btn !text-xs border border-danger/30 bg-danger/10 text-danger transition-colors hover:bg-danger/20"><RotateCcw size={15} /> Kembalikan bawaan</button>
+          <button onClick={() => void resetAll()} className="btn !text-xs border border-danger/30 bg-danger/10 text-danger transition-colors hover:bg-danger/20"><ArrowCounterClockwise size={15} /> Kembalikan bawaan</button>
         </div>
       </div>
 
@@ -489,7 +489,7 @@ export default function AdminContent() {
         {!editing && (
           <>
             <div className="relative min-w-[180px] max-w-sm flex-1">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+              <MagnifyingGlass size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
                 value={query}
                 onChange={(event) => changeQuery(event.target.value)}
@@ -512,16 +512,16 @@ export default function AdminContent() {
                     : 'border-line bg-surface text-muted hover:border-accent/40 hover:bg-accent-soft/60 hover:text-accent',
                 )}
               >
-                <Filter size={14} />
+                <Funnel size={14} />
                 <span className="hidden sm:inline">Jalur</span>
                 <span className="max-w-[120px] truncate text-ink">{selectedTrack?.title ?? 'Semua jalur'}</span>
                 <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-extrabold text-accent">{trackCounts[track || 'semua'] ?? 0}</span>
-                <ChevronDown size={14} className={cn('transition-transform duration-200', trackOpen && 'rotate-180')} />
+                <CaretDown size={14} className={cn('transition-transform duration-200', trackOpen && 'rotate-180')} />
               </button>
 
               {trackOpen && (
                 <div role="listbox" aria-label="Filter jalur belajar" className="absolute left-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-modal">
-                  <p className="flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-muted/70"><Layers3 size={12} /> Filter jalur belajar</p>
+                  <p className="flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-muted/70"><Stack size={12} /> Filter jalur belajar</p>
                   <div className="max-h-72 overflow-y-auto">
                     <button
                       type="button"
@@ -610,7 +610,7 @@ export default function AdminContent() {
                       <div className="flex gap-2">
                         <input className="input flex-1" placeholder="Judul modul" value={lesson.title} onChange={(e) => updateLesson(index, { title: e.target.value })} />
                         <input className="input w-24" type="number" min={1} value={lesson.duration} onChange={(e) => updateLesson(index, { duration: Number(e.target.value) })} />
-                        <button onClick={() => patchTopic({ lessons: topicForm.lessons.filter((_, i) => i !== index) })} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-danger hover:bg-danger/10" aria-label="Hapus modul"><Trash2 size={16} /></button>
+                        <button onClick={() => patchTopic({ lessons: topicForm.lessons.filter((_, i) => i !== index) })} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-danger hover:bg-danger/10" aria-label="Hapus modul"><Trash size={16} /></button>
                       </div>
                       <textarea className="input mt-2 min-h-20" placeholder="Isi materi" value={lesson.blocks.find((block) => block.type === 'paragraph')?.text ?? ''} onChange={(e) => updateLesson(index, { text: e.target.value })} />
                     </div>
@@ -619,7 +619,7 @@ export default function AdminContent() {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <button onClick={submitTopic} className="btn btn-primary !text-xs"><Save size={15} /> Simpan topik</button>
+                <button onClick={submitTopic} className="btn btn-primary !text-xs"><FloppyDisk size={15} /> Simpan topik</button>
                 <button onClick={closeEditor} className="btn btn-outline !text-xs"><ArrowLeft size={15} /> Batal</button>
               </div>
             </>
@@ -635,7 +635,7 @@ export default function AdminContent() {
                   <div key={question.id} className="rounded-xl border border-line p-3">
                     <div className="flex gap-2">
                       <input className="input flex-1" placeholder="Pertanyaan" value={question.prompt} onChange={(e) => updateQuestion(questionIndex, { prompt: e.target.value })} />
-                      <button onClick={() => patchQuiz({ questions: quizForm.questions.filter((_, i) => i !== questionIndex) })} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-danger hover:bg-danger/10" aria-label="Hapus pertanyaan"><Trash2 size={16} /></button>
+                      <button onClick={() => patchQuiz({ questions: quizForm.questions.filter((_, i) => i !== questionIndex) })} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-danger hover:bg-danger/10" aria-label="Hapus pertanyaan"><Trash size={16} /></button>
                     </div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {question.options.map((option) => (
@@ -652,7 +652,7 @@ export default function AdminContent() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => patchQuiz({ questions: [...quizForm.questions, blankQuestion()] })} className="btn btn-outline !text-xs"><Plus size={15} /> Tambah pertanyaan</button>
-                <button onClick={submitQuiz} className="btn btn-primary !text-xs"><Save size={15} /> Simpan kuis</button>
+                <button onClick={submitQuiz} className="btn btn-primary !text-xs"><FloppyDisk size={15} /> Simpan kuis</button>
                 <button onClick={closeEditor} className="btn btn-outline !text-xs"><ArrowLeft size={15} /> Batal</button>
               </div>
             </>
@@ -696,7 +696,7 @@ export default function AdminContent() {
                         aria-label={`Hapus ${title}`}
                         title="Hapus"
                       >
-                        <Trash2 size={16} />
+                        <Trash size={16} />
                       </button>
                     </li>
                   )

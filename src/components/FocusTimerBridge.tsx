@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { GripVertical, Pause, Play, Timer } from 'lucide-react'
+import { DotsSixVertical, Pause, Play, Timer } from '@phosphor-icons/react'
 import { ringFocusAlarm } from '@/lib/focusAlarm'
 import { useAppStore } from '@/store/useAppStore'
 import { useFocusStore } from '@/store/useFocusStore'
@@ -124,7 +124,7 @@ export function FocusTimerBridge() {
           title="Geser panel timer"
           className={`grid h-8 w-8 shrink-0 touch-none place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-accent ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         >
-          <GripVertical size={16} />
+          <DotsSixVertical size={16} />
         </button>
         <button
           type="button"

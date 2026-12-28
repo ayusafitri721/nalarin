@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, BookOpen, Clock, Gamepad2, ScrollText, Sparkles } from 'lucide-react'
+import { ArrowLeft, BookOpen, Clock, GameController, Scroll, CompassRose } from '@phosphor-icons/react'
 import { UniverseArt } from '@/components/Illustrations'
 import { EmptyState, ProgressBar, SectionHeader } from '@/components/ui'
 import { games, getUniverse, quests } from '@/data/content'
@@ -38,7 +38,7 @@ export default function UniverseDetail() {
         <div className="p-5 md:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
-              <span className="pill" style={{ background: universe.soft, color: universe.accent }}><Sparkles size={13} /> Knowledge Universe</span>
+              <span className="pill" style={{ background: universe.soft, color: universe.accent }}><CompassRose size={13} /> Knowledge Universe</span>
               <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">{universe.title}</h1>
               <p className="mt-2 text-sm leading-relaxed text-muted">{universe.description}</p>
             </div>
@@ -50,8 +50,8 @@ export default function UniverseDetail() {
           <div className="mt-6 grid grid-cols-3 gap-3">
             {[
               { icon: Clock, value: universeTopics.length, label: 'Topik' },
-              { icon: Gamepad2, value: games.length, label: 'Game' },
-              { icon: ScrollText, value: quests.length, label: 'Quest' },
+              { icon: GameController, value: games.length, label: 'Game' },
+              { icon: Scroll, value: quests.length, label: 'Quest' },
             ].map((s) => {
               const Icon = s.icon
               return (

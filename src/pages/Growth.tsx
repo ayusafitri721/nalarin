@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts'
-import { Award, BookOpen, Brain, Check, Compass, Flame, Heart, Lightbulb, Sparkles, Star, Sunset, Users } from 'lucide-react'
+import { Medal, BookOpen, Brain, Check, Compass, Flame, Heart, Lightbulb, Cat, MapTrifold, ChartBar, SunHorizon, Users } from '@phosphor-icons/react'
 import { ProgressBar, SectionHeader } from '@/components/ui'
 import { achievements, companionAssets, companions } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
@@ -23,7 +23,7 @@ export function CompanionPage() {
 
   return (
     <div className="space-y-6">
-      <div><span className="pill"><Sparkles size={13} /> My Companion</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Companion-mu</h1><p className="mt-1.5 text-sm text-muted">Teman belajar yang menemani perjalananmu. Tidak ada hukuman emosional di sini.</p></div>
+      <div><span className="pill"><Cat size={13} /> My Companion</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Companion-mu</h1><p className="mt-1.5 text-sm text-muted">Teman belajar yang menemani perjalananmu. Tidak ada hukuman emosional di sini.</p></div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="space-y-5">
@@ -87,7 +87,7 @@ export function SkillPassport() {
 
   return (
     <div className="space-y-6">
-      <div><span className="pill"><Award size={13} /> Skill Passport</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Passport Kemampuanmu</h1><p className="mt-1.5 text-sm text-muted">Gambaran aktivitas yang telah kamu latih, bukan klaim penguasaan.</p></div>
+      <div><span className="pill"><Medal size={13} /> Skill Passport</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Passport Kemampuanmu</h1><p className="mt-1.5 text-sm text-muted">Gambaran aktivitas yang telah kamu latih, bukan klaim penguasaan.</p></div>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="card">
@@ -120,7 +120,7 @@ export function SkillPassport() {
         {[
           { icon: BookOpen, label: 'Lesson diselesaikan', value: completed.length },
           { icon: Flame, label: 'Hari aktif', value: activeDates.length },
-          { icon: Sparkles, label: 'Topik dieksplorasi', value: topicsExplored },
+          { icon: MapTrifold, label: 'Topik dieksplorasi', value: topicsExplored },
         ].map((s) => {
           const Icon = s.icon
           return (
@@ -146,7 +146,7 @@ export function SkillPassport() {
   )
 }
 
-const achievementIcons: Record<string, typeof Award> = {
+const achievementIcons: Record<string, typeof Medal> = {
   a1: Compass, a2: BookOpen, a3: Flame, a4: Brain, a5: Users, a6: Lightbulb,
 }
 
@@ -169,13 +169,13 @@ export function Achievements() {
   const visible = achievements.filter((a) => filter === 'Semua' || (filter === 'Terbuka' ? unlocked[a.id] : !unlocked[a.id]))
   return (
     <div className="space-y-6">
-      <div><span className="pill"><Award size={13} /> Achievement</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Koleksi Badge</h1><p className="mt-1.5 text-sm text-muted">Badge terbuka mengikuti progres belajarmu.</p></div>
+      <div><span className="pill"><Medal size={13} /> Achievement</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Koleksi Badge</h1><p className="mt-1.5 text-sm text-muted">Badge terbuka mengikuti progres belajarmu.</p></div>
       <div className="flex gap-2">
         {['Semua', 'Terbuka', 'Terkunci'].map((f) => <button key={f} onClick={() => setFilter(f)} className={cn('rounded-full px-4 py-2 text-xs font-bold', filter === f ? 'bg-accent text-white' : 'bg-surface text-muted')}>{f}</button>)}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {visible.map((a) => {
-          const Icon = achievementIcons[a.id] ?? Award
+          const Icon = achievementIcons[a.id] ?? Medal
           return (
             <div key={a.id} className={cn('card text-center', !unlocked[a.id] && 'opacity-60')}>
               <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl" style={{ background: `${a.color}22`, color: a.color }}><Icon size={30} /></span>
@@ -243,7 +243,7 @@ export function Curiosity() {
     <div className="mx-auto max-w-2xl space-y-5">
       <div><span className="pill"><Lightbulb size={13} /> Curiosity Box</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Pertanyaan hari ini</h1></div>
       <div className="card overflow-hidden !p-0">
-        <div className="grid h-36 place-items-center bg-accent-soft text-accent"><Sunset size={72} /></div>
+        <div className="grid h-36 place-items-center bg-accent-soft text-accent"><SunHorizon size={72} /></div>
         <div className="p-5">
           <h2 className="font-display text-xl font-extrabold">Mengapa langit berubah warna saat matahari terbenam?</h2>
           <p className="mt-2 text-sm text-muted">Fakta singkat: cahaya matahari melewati lapisan atmosfer yang lebih tebal saat senja, sehingga warna biru tersebar dan warna merah/oranye lebih dominan.</p>
@@ -287,7 +287,7 @@ export function Wrapped() {
   const maxQuizzes = Math.max(1, ...week.map((day) => day.quizzes))
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div><span className="pill"><Star size={13} /> Learning Wrapped</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Ringkasan Belajarmu</h1><p className="mt-1.5 text-sm text-muted">Tujuh hari terakhir, dihitung dari aktivitas yang tersimpan.</p></div>
+      <div><span className="pill"><ChartBar size={13} /> Learning Wrapped</span><h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Ringkasan Belajarmu</h1><p className="mt-1.5 text-sm text-muted">Tujuh hari terakhir, dihitung dari aktivitas yang tersimpan.</p></div>
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           { label: 'Kuis selesai', value: quizResults.length },

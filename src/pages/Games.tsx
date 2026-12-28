@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, CheckCircle2, Clock, Compass, Gamepad2, HelpCircle, KeyRound, Languages, Puzzle, Rocket, RotateCcw, Target, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, CheckCircle, Clock, Compass, GameController, Question, Key, Translate, PuzzlePiece, Rocket, ArrowCounterClockwise, Target, Trophy } from '@phosphor-icons/react'
 import { EmptyState, ProgressBar } from '@/components/ui'
 import { games } from '@/data/content'
 import { cn } from '@/lib/utils'
@@ -10,11 +10,11 @@ const categories = ['Semua', 'Brain', 'Puzzle', 'Word', 'Story', 'Memory', 'Fact
 
 const gameIcons = {
   Brain,
-  Puzzle: KeyRound,
-  Word: Languages,
+  Puzzle: Key,
+  Word: Translate,
   Story: BookOpen,
-  Memory: Puzzle,
-  Fact: CheckCircle2,
+  Memory: PuzzlePiece,
+  Fact: CheckCircle,
   Decision: Compass,
 }
 
@@ -141,13 +141,13 @@ function QuestionGame({ slug, title, xp }: { slug: string; title: string; xp: nu
   if (finished) {
     return (
       <div className="card mx-auto max-w-lg text-center !py-10">
-        {score >= 200 ? <Trophy size={56} className="text-accent" /> : <Gamepad2 size={56} className="text-accent" />}
+        {score >= 200 ? <Trophy size={56} className="text-accent" /> : <GameController size={56} className="text-accent" />}
         <h2 className="mt-4 font-display text-2xl font-extrabold">Game selesai!</h2>
         <p className="mt-2 text-sm text-muted">{title}</p>
         <p className="mt-6 font-display text-4xl font-extrabold text-accent">{score}</p>
         <p className="text-xs text-muted">Skor akhir · +{xp} XP</p>
         <div className="mt-6 flex justify-center gap-3">
-          <button className="btn btn-primary" onClick={reset}><RotateCcw size={15} /> Main lagi</button>
+          <button className="btn btn-primary" onClick={reset}><ArrowCounterClockwise size={15} /> Main lagi</button>
           <Link to="/app/games" className="btn btn-outline">Kembali</Link>
         </div>
       </div>
@@ -193,7 +193,7 @@ function QuestionGame({ slug, title, xp }: { slug: string; title: string; xp: nu
   )
 }
 
-const memoryIcons = [Brain, BookOpen, Compass, Puzzle, Target, Rocket]
+const memoryIcons = [Brain, BookOpen, Compass, PuzzlePiece, Target, Rocket]
 
 function MemoryGrid({ xp }: { xp: number }) {
   const [deck] = useState(() => [...memoryIcons, ...memoryIcons].map((icon, i) => ({ id: i, icon, key: i % memoryIcons.length })).sort(() => Math.random() - 0.5))
@@ -231,14 +231,14 @@ function MemoryGrid({ xp }: { xp: number }) {
   return (
     <div className="mx-auto max-w-lg space-y-4">
       <div className="flex items-center justify-between"><p className="text-sm font-bold text-muted">Cocokkan pasangan kartu</p><span className="pill">Langkah: {moves}</span></div>
-      {done && <div className="card text-center"><p className="font-display text-xl font-extrabold">Semua pasangan cocok!</p><p className="mt-1 text-sm text-muted">+{xp} XP diperoleh, {moves} langkah</p><button className="btn btn-primary mt-4" onClick={reset}><RotateCcw size={15} /> Main lagi</button></div>}
+      {done && <div className="card text-center"><p className="font-display text-xl font-extrabold">Semua pasangan cocok!</p><p className="mt-1 text-sm text-muted">+{xp} XP diperoleh, {moves} langkah</p><button className="btn btn-primary mt-4" onClick={reset}><ArrowCounterClockwise size={15} /> Main lagi</button></div>}
       <div className="grid grid-cols-4 gap-2.5">
         {deck.map((card) => {
           const isFlipped = flipped.includes(card.id) || matched.includes(card.key)
           const Icon = card.icon
           return (
             <button key={card.id} onClick={() => flip(card)} className={cn('grid aspect-square place-items-center rounded-2xl border transition-all', isFlipped ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-muted hover:border-accent/50')} aria-label={isFlipped ? 'Kartu terbuka' : 'Kartu tertutup'}>
-              {isFlipped ? <Icon size={32} /> : <HelpCircle size={28} />}
+              {isFlipped ? <Icon size={32} /> : <Question size={28} />}
             </button>
           )
         })}

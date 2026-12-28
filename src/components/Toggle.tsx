@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 
 export function Toggle({
@@ -35,7 +35,7 @@ export function Toggle({
             checked ? 'translate-x-5' : 'translate-x-0',
           )}
         >
-          {checked ? <Check size={12} strokeWidth={3} className="text-accent" /> : <X size={11} strokeWidth={3} className="text-muted" />}
+          {checked ? <Check size={12} weight="bold" className="text-accent" /> : <X size={11} weight="bold" className="text-muted" />}
         </span>
       </button>
     </div>

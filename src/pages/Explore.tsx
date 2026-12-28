@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Clock, Compass, Filter, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, Clock, Compass, Funnel, MagnifyingGlass, SlidersHorizontal } from '@phosphor-icons/react'
 import { EmptyState, ProgressBar, SectionHeader } from '@/components/ui'
 import { universes } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
@@ -115,7 +115,7 @@ export default function Explore() {
 
       <div>
         <form onSubmit={(e) => e.preventDefault()} className="relative">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+          <MagnifyingGlass size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari topik, universe, game, atau pertanyaan..." aria-label="Cari materi" className="input !py-3 !pl-12 !pr-28" />
           <button type="button" onClick={() => setShowFilters(!showFilters)} className={cn('absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold', showFilters ? 'bg-accent text-white' : 'bg-accent-soft text-accent')}>
             <SlidersHorizontal size={14} /> Filter
@@ -180,7 +180,7 @@ export default function Explore() {
       <section>
         <SectionHeader title="Direkomendasikan untukmu" subtitle={`${filtered.length} topik ditemukan`} />
         {filtered.length === 0 ? (
-          <EmptyState icon={<Filter size={24} />} title="Tidak ada hasil" description="Coba ubah kata kunci atau filter pencarianmu." action={<button className="btn btn-primary" onClick={() => { setQuery(''); setDifficulty('Semua'); setStatus('Semua'); setTrack('Semua'); setGrade('Semua') }}>Reset filter</button>} />
+          <EmptyState icon={<Funnel size={24} />} title="Tidak ada hasil" description="Coba ubah kata kunci atau filter pencarianmu." action={<button className="btn btn-primary" onClick={() => { setQuery(''); setDifficulty('Semua'); setStatus('Semua'); setTrack('Semua'); setGrade('Semua') }}>Reset filter</button>} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((t) => (

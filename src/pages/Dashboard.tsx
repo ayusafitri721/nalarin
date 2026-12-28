@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Zap } from 'lucide-react'
+import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Lightning } from '@phosphor-icons/react'
 import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
 import { companionAssets, companions, quests } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
@@ -136,7 +136,7 @@ export default function Dashboard() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={<Flame size={19} />} label="Streak saat ini" value={`${user?.streak ?? 0} hari`} hint={`Terlama ${user?.longestStreak ?? 0} hari`} />
-        <StatCard icon={<Zap size={19} />} label="Total XP" value={(user?.xp ?? 0).toLocaleString('id-ID')} hint={`Level ${user?.level ?? 1}`} />
+        <StatCard icon={<Lightning size={19} />} label="Total XP" value={(user?.xp ?? 0).toLocaleString('id-ID')} hint={`Level ${user?.level ?? 1}`} />
         <StatCard icon={<Trophy size={19} />} label="Pelajaran selesai" value={completed.length} hint="Dari seluruh modul yang tersedia" />
       </div>
 

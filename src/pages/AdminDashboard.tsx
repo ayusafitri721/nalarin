@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { ArrowRight, BookOpen, ClipboardList, Database, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, ClipboardText, Database, Users } from '@phosphor-icons/react'
 import { achievements, games, quests, universes } from '@/data/content'
 import { fetchAdminUsers, type AdminUser } from '@/lib/adminUsers'
+import { fetchAdminRegistrations } from '@/lib/registrationApi'
 import { useContentStore, useQuizzes, useTopics } from '@/store/useContentStore'
 
 const dayFormat = new Intl.DateTimeFormat('id-ID', { weekday: 'short' })
@@ -14,12 +15,16 @@ export default function AdminDashboard() {
   const quizzes = useQuizzes()
   const overrides = useContentStore((s) => s.topicOverrides)
   const [users, setUsers] = useState<AdminUser[] | null>(null)
+  const [registrationCount, setRegistrationCount] = useState<number | null>(null)
 
   useEffect(() => {
     let active = true
     void fetchAdminUsers().then((result) => {
       if (active) setUsers(result.status === 'ready' ? result.users : [])
     })
+    void fetchAdminRegistrations()
+      .then((rows) => { if (active) setRegistrationCount(rows.length) })
+      .catch(() => { if (active) setRegistrationCount(0) })
     return () => { active = false }
   }, [])
 
@@ -52,8 +57,9 @@ export default function AdminDashboard() {
 
   const stats = [
     { label: 'Pengguna terdaftar', value: users?.length ?? '-', icon: Users, to: '/admin/users' },
+    { label: 'Pendaftaran siswa', value: registrationCount ?? '-', icon: ClipboardText, to: '/admin/registrations' },
     { label: 'Topik aktif', value: topics.length, icon: BookOpen, to: '/admin/content' },
-    { label: 'Kuis aktif', value: quizzes.length, icon: ClipboardList, to: '/admin/content' },
+    { label: 'Kuis aktif', value: quizzes.length, icon: ClipboardText, to: '/admin/content' },
     { label: 'Pertanyaan', value: totalQuestions, icon: Database, to: '/admin/content' },
   ]
 
@@ -65,7 +71,7 @@ export default function AdminDashboard() {
         <p className="mt-1.5 text-sm text-muted">Ringkasan konten yang dipakai seluruh aplikasi Evenlyns.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((stat) => {
           const Icon = stat.icon
           return (
@@ -134,7 +140,9 @@ export default function AdminDashboard() {
           <h2 className="section-title">Aksi cepat</h2>
           <p className="mt-1.5 text-sm text-muted">Kelola materi, soal, dan pantau pengguna tanpa mengubah kode aplikasi.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link to="/admin/content" className="btn btn-primary !text-xs">Buka Kelola Konten <ArrowRight size={14} /></Link>
+            <Link to="/admin/registrations" className="btn btn-primary !text-xs">Kelola Pendaftaran <ArrowRight size={14} /></Link>
+            <Link to="/admin/programs" className="btn btn-outline !text-xs">Kelola Program</Link>
+            <Link to="/admin/content" className="btn btn-outline !text-xs">Buka Kelola Konten</Link>
             <Link to="/admin/users" className="btn btn-outline !text-xs"><Users size={14} /> Lihat Pengguna</Link>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BookOpen, Flame, RefreshCw, Search, ShieldCheck, UserRoundCheck, UserRoundX, Users, Zap } from 'lucide-react'
+import { BookOpen, Flame, ArrowsClockwise, MagnifyingGlass, ShieldCheck, UserCircleCheck, UserCircleMinus, Users, Lightning } from '@phosphor-icons/react'
 import { Pagination } from '@/components/Pagination'
 import { Select } from '@/components/Select'
 import { Avatar, EmptyState, StatCard } from '@/components/ui'
@@ -55,7 +55,7 @@ export default function AdminUsers() {
 
   const stats = [
     { label: 'Total terdaftar', value: formatNumber(users.length), icon: Users },
-    { label: 'Sudah onboarding', value: formatNumber(onboarded), icon: UserRoundCheck },
+    { label: 'Sudah onboarding', value: formatNumber(onboarded), icon: UserCircleCheck },
     { label: 'Aktif 7 hari terakhir', value: formatNumber(active), icon: Flame },
     { label: 'Akun admin', value: formatNumber(admins), icon: ShieldCheck },
   ]
@@ -69,7 +69,7 @@ export default function AdminUsers() {
           <p className="mt-1.5 text-sm text-muted">Pantau akun yang sudah mendaftar dan progres awal mereka di Evenlyns.</p>
         </div>
         <button onClick={() => void load()} disabled={loading} className="btn btn-outline !text-xs" aria-label="Muat ulang daftar pengguna">
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Muat ulang
+          <ArrowsClockwise size={14} className={loading ? 'animate-spin' : ''} /> Muat ulang
         </button>
       </div>
 
@@ -86,16 +86,16 @@ export default function AdminUsers() {
           icon={<ShieldCheck size={24} />}
           title="Daftar pengguna belum bisa diakses"
           description={`${result.message}. Pastikan migrasi 0002_admin_users.sql sudah dijalankan dan email admin terdaftar di tabel public.admin_emails.`}
-          action={<button onClick={() => void load()} className="btn btn-primary !text-xs"><RefreshCw size={14} /> Coba lagi</button>}
+          action={<button onClick={() => void load()} className="btn btn-primary !text-xs"><ArrowsClockwise size={14} /> Coba lagi</button>}
         />
       )}
 
       {result?.status === 'ready' && users.length === 0 && (
         <EmptyState
-          icon={<UserRoundX size={24} />}
+          icon={<UserCircleMinus size={24} />}
           title="Belum ada pengguna terdaftar"
           description="Akun yang mendaftar melalui Supabase Auth akan muncul di sini setelah profilnya dibuat."
-          action={<button onClick={() => void load()} className="btn btn-outline !text-xs"><RefreshCw size={14} /> Muat ulang</button>}
+          action={<button onClick={() => void load()} className="btn btn-outline !text-xs"><ArrowsClockwise size={14} /> Muat ulang</button>}
         />
       )}
 
@@ -122,7 +122,7 @@ export default function AdminUsers() {
           <div className="card !p-0">
             <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative w-full sm:max-w-xs">
-                <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                <MagnifyingGlass size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
@@ -183,7 +183,7 @@ function UserRow({ user, number }: { user: AdminUser; number: number }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pl-[74px] text-xs text-muted sm:justify-end sm:pl-0">
         <span className="inline-flex items-center gap-1.5" title="Level"><ShieldCheck size={14} /> Lv {user.level}</span>
-        <span className="inline-flex items-center gap-1.5" title="Total XP"><Zap size={14} /> {formatNumber(user.xp)}</span>
+        <span className="inline-flex items-center gap-1.5" title="Total XP"><Lightning size={14} /> {formatNumber(user.xp)}</span>
         <span className="inline-flex items-center gap-1.5" title="Streak"><Flame size={14} /> {user.streak}</span>
         <span className="inline-flex items-center gap-1.5" title="Modul selesai"><BookOpen size={14} /> {user.lessonsCompleted}</span>
         <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-extrabold', user.onboardingDone ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning')}>

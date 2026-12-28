@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Monitor, Moon, RotateCcw, Sun } from 'lucide-react'
+import { Check, Monitor, Moon, ArrowCounterClockwise, Sun } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets } from '@/data/content'
 import { cn, contrastRatio, isHexColor } from '@/lib/utils'
@@ -118,7 +118,7 @@ export default function Personalization() {
                 ))}
               </div>
             </div>
-            <button onClick={resetTheme} className="btn btn-outline mt-5 !text-xs"><RotateCcw size={14} /> Reset ke tema awal</button>
+            <button onClick={resetTheme} className="btn btn-outline mt-5 !text-xs"><ArrowCounterClockwise size={14} /> Reset ke tema awal</button>
           </section>
         </div>
 
