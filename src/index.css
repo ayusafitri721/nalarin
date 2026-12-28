@@ -221,6 +221,7 @@ button:disabled {
 
   .input {
     width: 100%;
+    min-width: 0;
     border-radius: var(--radius-control);
     border: 1px solid var(--line);
     background: var(--surface);

@@ -10,10 +10,11 @@ import { useAppStore } from '@/store/useAppStore'
 import {
   educationLevelOptions, genderOptions, graduationYearOptions, normalizePhone,
   referralSourceOptions, registrationSchema, selectionPathwayOptions,
-  selectionYearOptions, targetUniversityOptions, type RegistrationForm,
+  selectionYearOptions, type RegistrationForm,
 } from '@/lib/registrationValidation'
 import { fetchWilayah, searchSchools, type SchoolOption, type WilayahOption } from '@/lib/schoolApi'
 import { schoolMajorOptions, smkMajorOther } from '@/data/schoolMajors'
+import { findUpnCampus, otherPathwayOption, upnCampuses } from '@/data/upnPrograms'
 import { listPublicPrograms, submitRegistration } from '@/lib/registrationApi'
 import { friendlyRegistrationError, RegistrationError } from '@/lib/registrationErrors'
 import {
@@ -49,7 +50,7 @@ function Field({ label, htmlFor, error, required, hint, children }: {
   children: ReactNode
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={htmlFor} className="label">
         {label} {required && <span className="text-danger" aria-hidden="true">*</span>}
       </label>
@@ -62,7 +63,7 @@ function Field({ label, htmlFor, error, required, hint, children }: {
 
 function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-bg/60 p-4 sm:p-5">
+    <div className="min-w-0 rounded-xl border border-line bg-bg/60 p-4 sm:p-5">
       <h3 className="mb-4 flex items-center gap-2 font-display text-xs font-extrabold uppercase tracking-[0.06em] text-[#153382]">
         <span className="h-3 w-[3px] rounded-sm bg-accent" aria-hidden="true" />
         {title}
@@ -112,6 +113,7 @@ export default function Registration() {
   const [schoolSearchError, setSchoolSearchError] = useState('')
   const [manualSchool, setManualSchool] = useState(false)
   const [manualMajor, setManualMajor] = useState(false)
+  const [selectedFaculty, setSelectedFaculty] = useState('')
 
   const {
     register, handleSubmit, watch, setValue, setError, trigger, getValues,
@@ -195,6 +197,12 @@ export default function Registration() {
   const cityOption = wilayah.find((item) => item.code === values.cityCode)
   const schoolCityOption = wilayah.find((item) => item.code === values.schoolCityCode)
   const schoolCode = schoolCityOption?.schoolCode ?? cityOption?.schoolCode ?? ''
+  const selectedCampus = findUpnCampus(values.targetUniversity ?? '')
+  const facultyChoices = selectedCampus?.faculties ?? []
+  const programChoices = facultyChoices.find((faculty) => faculty.name === selectedFaculty)?.programs ?? []
+  const pathwayChoices = selectedCampus
+    ? [...selectedCampus.pathways, otherPathwayOption]
+    : selectionPathwayOptions
 
   useEffect(() => {
     const term = schoolQuery.trim()
@@ -386,8 +394,8 @@ export default function Registration() {
       </div>
 
       <main className="mx-auto max-w-[1120px] px-4 py-7 md:px-6 md:py-10">
-        <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-          <aside className="space-y-4">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+          <aside className="min-w-0 space-y-4">
             <nav aria-label="Langkah pendaftaran" className="rounded-2xl border border-line bg-surface p-4">
               <p className="font-display text-sm font-extrabold text-[#153382]">Alur Pendaftaran</p>
               <p className="mt-0.5 text-[11px] text-muted">Langkah {step + 1} dari {steps.length}</p>
@@ -449,7 +457,7 @@ export default function Registration() {
             </div>
           </aside>
 
-          <section className="rounded-2xl border border-line bg-surface">
+          <section className="min-w-0 rounded-2xl border border-line bg-surface">
             <div className="border-b border-line bg-bg/50 px-5 py-5 sm:px-7">
               <p className="font-display text-[11px] font-extrabold tracking-[0.08em] text-[#2B5FD9]">
                 LANGKAH {String(step + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
@@ -821,23 +829,59 @@ export default function Registration() {
 
                     <FieldGroup title="Target Seleksi">
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Target Universitas" htmlFor="reg-university" required error={errors.targetUniversity?.message} hint="Ketik atau pilih kampus UPN tujuan.">
-                          <input id="reg-university" className="input" list="target-university-list" placeholder="Contoh: UPNVJ" {...register('targetUniversity')} />
-                          <datalist id="target-university-list">
-                            {targetUniversityOptions.map((option) => <option key={option} value={option} />)}
-                          </datalist>
+                        <Field label="Target Universitas" htmlFor="reg-university" required error={errors.targetUniversity?.message} hint="Pilih kampus UPN tujuan.">
+                          <Select
+                            id="reg-university"
+                            label="Target Universitas"
+                            searchable
+                            value={values.targetUniversity ?? ''}
+                            onChange={(value) => {
+                              setValue('targetUniversity', value, { shouldValidate: true })
+                              setSelectedFaculty('')
+                              setValue('targetStudyProgram', '', { shouldValidate: true })
+                              setValue('selectionPathway', '', { shouldValidate: true })
+                            }}
+                            options={upnCampuses.map((campus) => ({ value: campus.name, label: campus.name }))}
+                            placeholder="Pilih kampus UPN"
+                          />
                         </Field>
-                        <Field label="Target Program Studi" htmlFor="reg-study-program" required error={errors.targetStudyProgram?.message}>
-                          <input id="reg-study-program" className="input" placeholder="Contoh: Kedokteran, Teknik Sipil" {...register('targetStudyProgram')} />
+                        <Field label="Fakultas" htmlFor="reg-faculty" required={Boolean(selectedCampus)} hint="Pilih fakultas di kampus terpilih.">
+                          <Select
+                            id="reg-faculty"
+                            label="Fakultas"
+                            searchable
+                            disabled={!selectedCampus}
+                            value={selectedFaculty}
+                            onChange={(value) => {
+                              setSelectedFaculty(value)
+                              setValue('targetStudyProgram', '', { shouldValidate: true })
+                            }}
+                            options={facultyChoices.map((faculty) => ({ value: faculty.name, label: faculty.name }))}
+                            placeholder={selectedCampus ? 'Pilih fakultas' : 'Pilih kampus dulu'}
+                          />
                         </Field>
-                        <Field label="Jalur Seleksi" htmlFor="reg-pathway" required error={errors.selectionPathway?.message}>
+                        <Field label="Target Program Studi" htmlFor="reg-study-program" required error={errors.targetStudyProgram?.message} hint="Pilih program studi dari fakultas terpilih.">
+                          <Select
+                            id="reg-study-program"
+                            label="Target Program Studi"
+                            searchable
+                            disabled={!selectedFaculty}
+                            value={values.targetStudyProgram ?? ''}
+                            onChange={(value) => setValue('targetStudyProgram', value, { shouldValidate: true })}
+                            options={programChoices.map((program) => ({ value: program, label: program }))}
+                            placeholder={selectedFaculty ? 'Pilih program studi' : 'Pilih fakultas dulu'}
+                          />
+                        </Field>
+                        <Field label="Jalur Seleksi" htmlFor="reg-pathway" required error={errors.selectionPathway?.message} hint={selectedCampus ? `Jalur mandiri yang tersedia di ${selectedCampus.shortName}.` : 'Pilih kampus dulu untuk melihat jalur mandiri.'}>
                           <Select
                             id="reg-pathway"
                             label="Jalur Seleksi"
+                            searchable
+                            disabled={!selectedCampus}
                             value={values.selectionPathway ?? ''}
                             onChange={(value) => setValue('selectionPathway', value, { shouldValidate: true })}
-                            options={selectionPathwayOptions}
-                            placeholder="Pilih jalur seleksi"
+                            options={pathwayChoices.map((option) => ({ value: option.value, label: option.label }))}
+                            placeholder={selectedCampus ? 'Pilih jalur seleksi' : 'Pilih kampus dulu'}
                           />
                         </Field>
                         <Field label="Tahun Seleksi" htmlFor="reg-selection-year" required error={errors.selectionYear?.message}>

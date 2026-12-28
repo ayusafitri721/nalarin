@@ -1,9 +1,11 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import wilayahHandler from './api/wilayah.js'
 import sekolahHandler from './api/sekolah.js'
+import paymentCreateHandler from './api/payment/create.js'
+import paymentWebhookHandler from './api/payment/webhook.js'
 
 function localApi(): Plugin {
   return {
@@ -13,13 +15,19 @@ function localApi(): Plugin {
         const pathname = req.url?.split('?')[0]
         if (pathname === '/api/wilayah') return void wilayahHandler(req, res)
         if (pathname === '/api/sekolah') return void sekolahHandler(req, res)
+        if (pathname === '/api/payment/create') return void paymentCreateHandler(req, res)
+        if (pathname === '/api/payment/webhook') return void paymentWebhookHandler(req, res)
         next()
       })
     },
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  Object.assign(process.env, env)
+
+  return {
   plugins: [react(), tailwindcss(), localApi()],
   server: {
     watch: {
@@ -32,4 +40,5 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  }
 })

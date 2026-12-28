@@ -13,6 +13,7 @@ export function Select({
   placeholder = 'Pilih...',
   className,
   searchable = false,
+  disabled = false,
   id,
 }: {
   value: string
@@ -22,6 +23,7 @@ export function Select({
   placeholder?: string
   className?: string
   searchable?: boolean
+  disabled?: boolean
   id?: string
 }) {
   const [open, setOpen] = useState(false)
@@ -34,12 +36,13 @@ export function Select({
   const updatePosition = useCallback(() => {
     const rect = buttonRef.current?.getBoundingClientRect()
     if (!rect) return
+    const width = Math.max(160, Math.min(rect.width, window.innerWidth - 24))
     setStyle({
       position: 'fixed',
-      top: Math.min(rect.bottom + 6, window.innerHeight - (searchable ? 320 : 260)),
-      left: Math.min(rect.left, window.innerWidth - 220),
-      width: rect.width,
-      minWidth: 200,
+      top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - (searchable ? 320 : 260))),
+      left: Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)),
+      width,
+      minWidth: Math.min(200, width),
       visibility: 'visible',
     })
   }, [searchable])
@@ -79,6 +82,7 @@ export function Select({
     : options
 
   const toggleOpen = () => {
+    if (disabled) return
     const next = !open
     setOpen(next)
     if (!next) setSearch('')
@@ -90,17 +94,19 @@ export function Select({
         ref={buttonRef}
         id={id}
         type="button"
+        disabled={disabled}
         onClick={toggleOpen}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
         className={cn(
-          'input flex items-center justify-between gap-2 text-left transition-colors',
+          'input flex min-w-0 items-center justify-between gap-2 text-left transition-colors',
           open && '!border-accent',
+          disabled && 'cursor-not-allowed opacity-60',
           className,
         )}
       >
-        <span className={cn('truncate', !selected && 'text-muted')}>{selected?.label ?? placeholder}</span>
+        <span className={cn('min-w-0 truncate', !selected && 'text-muted')}>{selected?.label ?? placeholder}</span>
         <CaretDown size={15} className={cn('shrink-0 text-muted transition-transform duration-200', open && 'rotate-180')} />
       </button>
 
@@ -143,11 +149,11 @@ export function Select({
                 aria-selected={active}
                 onClick={() => { onChange(option.value); setOpen(false); setSearch('') }}
                 className={cn(
-                  'flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors',
+                  'flex min-w-0 w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors',
                   active ? 'bg-accent-soft font-bold text-ink' : 'text-muted hover:bg-accent-soft/60 hover:text-ink',
                 )}
               >
-                <span className="flex-1 text-left">{option.label}</span>
+                <span className="min-w-0 flex-1 break-words text-left">{option.label}</span>
                 {active && <Check size={14} className="shrink-0 text-accent" />}
               </button>
             )

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { otherPathwayOption, selectionPathwayByCampus, upnCampuses } from '@/data/upnPrograms'
 
 export const genderOptions = [
   { value: 'LAKI_LAKI', label: 'Laki-laki' },
@@ -22,24 +23,9 @@ export const referralSourceOptions = [
   { value: 'OTHER', label: 'Other' },
 ]
 
-export const selectionPathwayOptions = [
-  { value: 'SEMA_UPNVJ', label: 'SEMA UPNVJ - Jalur Akademik' },
-  { value: 'PRESTASI_UPNVJ', label: 'SEMA UPNVJ - Jalur Prestasi' },
-  { value: 'BN1_UPNVY', label: 'Kapasitas Bela Negara-1 (BN-1) UPNVY' },
-  { value: 'BN2_UPNVY', label: 'Kapasitas Bela Negara-2 (BN-2) UPNVY' },
-  { value: 'PRESTASI_WIMAYA', label: 'Prestasi Wimaya UPNVY' },
-  { value: 'SM_CBT_UPNVT', label: 'SM-CBT UPNVT' },
-  { value: 'SM_UTBK_UPNVT', label: 'SM-UTBK UPNVT' },
-  { value: 'SM_UNGGUL_UPNVT', label: 'SM-Unggul UPNVT' },
-  { value: 'SM_PRESTASI_UPNVT', label: 'SM-Prestasi UPNVT' },
-  { value: 'LAINNYA', label: 'Jalur mandiri lainnya' },
-]
+export const selectionPathwayOptions = [...selectionPathwayByCampus, otherPathwayOption]
 
-export const targetUniversityOptions = [
-  'Universitas Pembangunan Nasional "Veteran" Jakarta (UPNVJ)',
-  'Universitas Pembangunan Nasional "Veteran" Yogyakarta (UPNVY)',
-  'Universitas Pembangunan Nasional "Veteran" Jawa Timur (UPNVT)',
-]
+export const targetUniversityOptions = upnCampuses.map((campus) => campus.name)
 
 export const phoneRegex = /^(\+62|62|0)8[1-9][0-9]{6,11}$/
 

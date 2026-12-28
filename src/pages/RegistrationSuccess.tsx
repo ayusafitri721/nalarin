@@ -1,14 +1,15 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import Swal from 'sweetalert2'
-import { ArrowRight, CheckCircle, Copy, CreditCard, FileMagnifyingGlass, ChatCircle } from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, CircleNotch, Copy, CreditCard, FileMagnifyingGlass, ChatCircle } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import {
   AccountStatusBadge, PaymentStatusBadge, RegistrationStatusBadge,
 } from '@/components/RegistrationBadges'
 import { useAppStore } from '@/store/useAppStore'
 import { formatRupiah } from '@/lib/registrationFormat'
-import type { Registration } from '@/types/registration'
+import { createPaymentCheckout, openMidtransSnap } from '@/lib/paymentApi'
+import { getRegistrationStatus } from '@/lib/registrationApi'
+import type { PaymentStatus, Registration } from '@/types/registration'
 
 const waAdminLink = (message: string) => `https://wa.me/6283124708827?text=${encodeURIComponent(message)}`
 
@@ -16,6 +17,8 @@ export default function RegistrationSuccess() {
   const location = useLocation()
   const navigate = useNavigate()
   const showToast = useAppStore((state) => state.showToast)
+  const [paying, setPaying] = useState(false)
+  const [livePaymentStatus, setLivePaymentStatus] = useState<PaymentStatus | null>(null)
 
   const registration = useMemo<Registration | null>(() => {
     const state = location.state as { registration?: Registration } | null
@@ -39,26 +42,60 @@ export default function RegistrationSuccess() {
     }
   }
 
-  const continuePayment = async () => {
+  const refreshPaymentStatus = async () => {
     if (!registration) return
-    const result = await Swal.fire({
-      title: 'Lanjutkan Pembayaran',
-      html: `<p style="font-size:13px;line-height:1.6">Integrasi payment gateway akan tersedia pada tahap berikutnya. Untuk sementara, admin akan mengirim informasi pembayaran melalui WhatsApp. Simpan nomor pendaftaran <strong>${registration.registrationNumber}</strong>.</p>`,
-      icon: 'info',
-      showCancelButton: true,
-      confirmButtonText: 'Chat Admin via WhatsApp',
-      cancelButtonText: 'Tutup',
-      confirmButtonColor: '#4E85FD',
-      cancelButtonColor: '#5D7198',
-      background: 'var(--surface)',
-      color: 'var(--ink)',
-    })
-    if (result.isConfirmed) {
-      window.open(
-        waAdminLink(`Halo Lani, saya sudah mendaftar dengan nomor ${registration.registrationNumber} atas nama ${registration.fullName}. Saya ingin melanjutkan pembayaran.`),
-        '_blank',
-        'noopener,noreferrer',
-      )
+    try {
+      const status = await getRegistrationStatus(registration.registrationNumber, registration.email)
+      if (status) {
+        setLivePaymentStatus(status.paymentStatus)
+        const updated: Registration = {
+          ...registration,
+          paymentStatus: status.paymentStatus,
+          registrationStatus: status.registrationStatus,
+          accountStatus: status.accountStatus,
+        }
+        sessionStorage.setItem('evenlyns-registration-success', JSON.stringify(updated))
+      }
+    } catch {
+      // Status terbaru tetap bisa dicek manual di halaman status.
+    }
+  }
+
+  const continuePayment = async () => {
+    if (!registration || paying) return
+    setPaying(true)
+    try {
+      const checkout = await createPaymentCheckout({
+        registrationNumber: registration.registrationNumber,
+        email: registration.email,
+      })
+      if ('alreadyPaid' in checkout && checkout.alreadyPaid) {
+        showToast('Pembayaran sudah lunas.', 'success')
+        setLivePaymentStatus('PAID')
+        return
+      }
+      if (!('snapToken' in checkout)) return
+      await openMidtransSnap(checkout, {
+        onSuccess: () => {
+          showToast('Pembayaran berhasil. Status akun akan segera diperbarui.', 'success')
+          void refreshPaymentStatus()
+        },
+        onPending: () => {
+          showToast('Pembayaran sedang diproses. Cek status secara berkala.', 'info')
+          void refreshPaymentStatus()
+        },
+        onError: () => {
+          showToast('Pembayaran gagal. Silakan coba lagi.', 'error')
+          void refreshPaymentStatus()
+        },
+        onClose: () => {
+          void refreshPaymentStatus()
+        },
+      })
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Gagal memulai pembayaran.', 'error')
+    } finally {
+      setPaying(false)
     }
   }
 
@@ -147,7 +184,7 @@ export default function RegistrationSuccess() {
 
             <div className="flex flex-wrap items-center justify-center gap-2">
               <RegistrationStatusBadge status={registration.registrationStatus} />
-              <PaymentStatusBadge status={registration.paymentStatus} />
+              <PaymentStatusBadge status={livePaymentStatus ?? registration.paymentStatus} />
               <AccountStatusBadge status={registration.accountStatus} />
             </div>
 
@@ -155,7 +192,7 @@ export default function RegistrationSuccess() {
               <h2 className="font-display text-sm font-extrabold">Langkah berikutnya</h2>
               <ol className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
                 <li>1. Simpan nomor pendaftaran <strong className="text-ink">{registration.registrationNumber}</strong>.</li>
-                <li>2. Tunggu informasi pembayaran dari admin melalui WhatsApp.</li>
+                <li>2. Klik <strong className="text-ink">Bayar Sekarang</strong> untuk membayar langsung di website (QRIS, VA, atau e-wallet).</li>
                 <li>3. Cek status pendaftaran secara berkala memakai nomor pendaftaran dan email.</li>
                 <li>4. Setelah pembayaran terverifikasi, akun belajar akan diaktifkan sesuai jadwal.</li>
               </ol>
@@ -168,8 +205,9 @@ export default function RegistrationSuccess() {
               >
                 Lihat Status Pendaftaran <ArrowRight size={15} />
               </Link>
-              <button type="button" onClick={() => void continuePayment()} className="btn btn-outline !text-xs">
-                <CreditCard size={15} /> Lanjutkan Pembayaran
+              <button type="button" disabled={paying} onClick={() => void continuePayment()} className="btn btn-primary !text-xs">
+                {paying ? <CircleNotch size={15} className="animate-spin" /> : <CreditCard size={15} />}
+                {paying ? 'Menyiapkan pembayaran...' : 'Bayar Sekarang'}
               </button>
               <a href={waAdminLink(`Halo Lani, saya sudah mendaftar dengan nomor ${registration.registrationNumber} atas nama ${registration.fullName}.`)} target="_blank" rel="noreferrer" className="btn btn-outline !text-xs">
                 <ChatCircle size={15} /> Chat Admin

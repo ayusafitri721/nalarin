@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CircleNotch, MagnifyingGlass } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowRight, CircleNotch, CreditCard, MagnifyingGlass } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import {
   AccountStatusBadge, PaymentStatusBadge, RegistrationStatusBadge,
@@ -8,6 +8,8 @@ import {
 import { getRegistrationStatus } from '@/lib/registrationApi'
 import { friendlyRegistrationError } from '@/lib/registrationErrors'
 import { formatDateTime, formatRupiah } from '@/lib/registrationFormat'
+import { createPaymentCheckout, openMidtransSnap } from '@/lib/paymentApi'
+import { useAppStore } from '@/store/useAppStore'
 import type { RegistrationStatusSummary } from '@/types/registration'
 
 export default function RegistrationStatus() {
@@ -29,6 +31,8 @@ export default function RegistrationStatus() {
   const [error, setError] = useState('')
   const [result, setResult] = useState<RegistrationStatusSummary | null>(null)
   const [searched, setSearched] = useState(false)
+  const [paying, setPaying] = useState(false)
+  const showToast = useAppStore((state) => state.showToast)
 
   const lookup = useCallback(async (number: string, mail: string) => {
     const cleanNumber = number.trim()
@@ -64,6 +68,44 @@ export default function RegistrationStatus() {
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     void lookup(registrationNumber, email)
+  }
+
+  const startPayment = async () => {
+    if (!result || paying) return
+    setPaying(true)
+    try {
+      const checkout = await createPaymentCheckout({
+        registrationNumber: result.registrationNumber,
+        email: result.email,
+      })
+      if ('alreadyPaid' in checkout && checkout.alreadyPaid) {
+        showToast('Pembayaran sudah lunas.', 'success')
+        void lookup(result.registrationNumber, result.email)
+        return
+      }
+      if (!('snapToken' in checkout)) return
+      await openMidtransSnap(checkout, {
+        onSuccess: () => {
+          showToast('Pembayaran berhasil. Status akan segera diperbarui.', 'success')
+          void lookup(result.registrationNumber, result.email)
+        },
+        onPending: () => {
+          showToast('Pembayaran sedang diproses. Cek status secara berkala.', 'info')
+          void lookup(result.registrationNumber, result.email)
+        },
+        onError: () => {
+          showToast('Pembayaran gagal. Silakan coba lagi.', 'error')
+          void lookup(result.registrationNumber, result.email)
+        },
+        onClose: () => {
+          void lookup(result.registrationNumber, result.email)
+        },
+      })
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal memulai pembayaran.', 'error')
+    } finally {
+      setPaying(false)
+    }
   }
 
   return (
@@ -154,12 +196,17 @@ export default function RegistrationStatus() {
               </div>
             </div>
             <p className="rounded-xl bg-accent-soft/60 p-3 text-xs leading-relaxed text-muted">
-              {result.registrationStatus === 'PENDING_PAYMENT' && 'Pendaftaranmu menunggu pembayaran. Admin akan mengirim informasi pembayaran melalui WhatsApp.'}
+              {result.registrationStatus === 'PENDING_PAYMENT' && 'Pendaftaranmu menunggu pembayaran. Klik Bayar Sekarang untuk membayar langsung di website (QRIS, VA, atau e-wallet).'}
               {result.registrationStatus === 'COMPLETED' && 'Pendaftaranmu sudah selesai. Silakan cek informasi aktivasi akun dari admin.'}
               {result.registrationStatus === 'CANCELLED' && 'Pendaftaran ini sudah dibatalkan. Hubungi admin jika ingin mendaftar ulang.'}
               {result.registrationStatus === 'EXPIRED' && 'Pendaftaran ini sudah kedaluwarsa. Hubungi admin untuk menanyakan proses pendaftaran ulang.'}
             </p>
             <div className="flex flex-wrap gap-2">
+              {(result.registrationStatus === 'PENDING_PAYMENT' || result.registrationStatus === 'EXPIRED') && result.paymentStatus !== 'PAID' && (
+                <button type="button" disabled={paying} onClick={() => void startPayment()} className="btn btn-primary !text-xs">
+                  {paying ? <><CircleNotch size={15} className="animate-spin" /> Menyiapkan...</> : <><CreditCard size={15} /> Bayar Sekarang</>}
+                </button>
+              )}
               <a
                 href={`https://wa.me/6283124708827?text=${encodeURIComponent(`Halo Lani, saya ingin menanyakan status pendaftaran dengan nomor ${result.registrationNumber}.`)}`}
                 target="_blank"
