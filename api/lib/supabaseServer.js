@@ -40,6 +40,8 @@ export async function getRegistrationByOrderId(orderId) {
   const reg = Array.isArray(row.registrations) ? row.registrations[0] : row.registrations
   return reg || null
 }
+
+export async function patchRegistration(registrationId, payload) {
   const { url, serviceKey } = supabaseServerConfig()
   const response = await fetch(`${url}/rest/v1/registrations?id=eq.${registrationId}`, {
     method: 'PATCH',
@@ -57,6 +59,8 @@ export async function getRegistrationByOrderId(orderId) {
   if (!response.ok) throw new Error(data?.message || `Gagal update registrasi (${response.status}).`)
   return data
 }
+
+export async function callServiceRpc(name, args = {}) {
   const { url, serviceKey } = supabaseServerConfig()
   const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: 'POST',

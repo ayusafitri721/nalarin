@@ -39,14 +39,19 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { error: result?.message || 'Notifikasi tidak dapat diproses.' })
     }
     if (result.payment_status === 'PAID') {
-      const reg = await getRegistrationByOrderId(payload.order_id)
-      if (reg?.email) {
-        try {
-          await createAuthUser(reg.email, 'Evenlyns123!', { full_name: reg.full_name })
-        } catch (error) {
-          // ignore if user already exists
+      try {
+        const reg = await getRegistrationByOrderId(payload.order_id)
+        if (reg?.email) {
+          try {
+            await createAuthUser(reg.email, 'Evenlyns123!', { full_name: reg.full_name })
+          } catch {
+            // ignore if user already exists
+          }
+          const now = new Date().toISOString()
+          await patchRegistration(reg.id, { account_status: 'ACTIVE', account_created_at: now, account_activated_at: now })
         }
-        await patchRegistration(reg.id, { account_status: 'ACTIVE', account_created_at: new Date().toISOString(), account_activated_at: new Date().toISOString() })
+      } catch (error) {
+        console.error('Gagal membuat akun setelah pembayaran PAID:', error)
       }
     }
     return sendJson(res, 200, { ok: true })

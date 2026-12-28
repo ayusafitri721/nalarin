@@ -249,6 +249,9 @@ export async function listPublicPrograms(): Promise<Program[]> {
 export async function submitRegistration(input: RegistrationInput): Promise<Registration> {
   const response = await callRpc<unknown>(supabase, 'submit_registration', { p_payload: toPayload(input) }, () => ({ ok: true, registration: localSubmitRegistration(input) }))
   const data = asRecord(response)
+  if (data.ok === false) {
+    throw new RegistrationError(text(data.code) || 'VALIDATION_ERROR', text(data.message) || 'Pendaftaran gagal diproses.')
+  }
   const registrationData = data.registration ?? data
   return mapRegistration(registrationData)
 }
