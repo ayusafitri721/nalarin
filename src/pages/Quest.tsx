@@ -14,7 +14,6 @@ const questLinks: Record<string, string> = {
   qd2: '/app/explore',
   qd3: '/app/explore',
   qw1: '/app/streak',
-  qw2: '/app/games',
   qr1: '/app/curiosity',
 }
 
@@ -25,7 +24,6 @@ export default function Quest() {
   const claimReward = useAppStore((s) => s.claimReward)
   const completed = useAppStore((s) => s.completedLessons)
   const quizResults = useAppStore((s) => s.quizResults)
-  const gameScores = useAppStore((s) => s.gameScores)
   const notes = useAppStore((s) => s.notes)
   const user = useAppStore((s) => s.user)
   const visible = tab === 'Semua' ? quests : quests.filter((q) => q.category === tab)
@@ -35,7 +33,6 @@ export default function Quest() {
     if (id === 'qd2') return quizResults.length
     if (id === 'qd3') return topics.filter((topic) => topic.lessons.some((lesson) => completed.includes(lesson.id)) || quizResults.some((result) => result.quizId === topic.quizId)).length
     if (id === 'qw1') return user?.streak ?? 0
-    if (id === 'qw2') return Object.keys(gameScores).length
     if (id === 'qr1') return Object.keys(notes).length
     return 0
   }

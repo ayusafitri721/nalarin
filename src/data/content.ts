@@ -323,7 +323,6 @@ export const quests: Quest[] = [
   { id: 'qd2', title: 'Selesaikan 5 kuis', description: 'Uji pemahamanmu lewat kuis apa pun.', category: 'Harian', reward: 30, target: 5 },
   { id: 'qd3', title: 'Jelajahi 2 universe', description: 'Kunjungi dua dunia pengetahuan berbeda.', category: 'Harian', reward: 25, target: 2 },
   { id: 'qw1', title: 'Belajar 3 hari berturut-turut', description: 'Jaga konsistensi dengan aktivitas belajar harian.', category: 'Mingguan', reward: 100, target: 3, deadline: 'Minggu ini' },
-  { id: 'qw2', title: 'Mainkan 2 mini game', description: 'Belajar sambil bermain di Games Center.', category: 'Mingguan', reward: 60, target: 2, deadline: 'Minggu ini' },
   { id: 'qr1', title: 'Tanya satu hal baru', description: 'Tulis satu pertanyaan yang muncul saat belajar.', category: 'Dunia Nyata', reward: 40, target: 1 },
 ]
 
