@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, CaretDown, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { CaretDown, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { cn } from '@/lib/utils'
 
 export type SelectOption = { value: string; label: string }

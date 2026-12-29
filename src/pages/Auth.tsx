@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, At, Check, Eye, EyeSlash, Lock, Envelope, UserCircle } from '@phosphor-icons/react'
+import { ArrowRight, At, Eye, EyeSlash, Lock, Envelope, UserCircle } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { Logo } from '@/components/Illustrations'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
@@ -341,7 +342,7 @@ export function ForgotPassword() {
     <AuthLayout title="Lupa Password?" subtitle="Kami akan mengirimkan instruksi pemulihan ke emailmu." tabs={<AuthTabs active="masuk" />}>
       {sent ? (
         <div className="card text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-success/15 text-success"><Check size={22} /></span>
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-success/15 text-success"><Check size={22} animate /></span>
           <h2 className="mt-4 font-display text-lg font-extrabold">Instruksi terkirim</h2>
           <p className="mt-2 text-sm text-muted">Jika email terdaftar, kamu akan menerima tautan pemulihan. Periksa folder spam juga, ya.</p>
           <Link to="/masuk" className="btn btn-primary mt-5">Kembali ke Masuk</Link>

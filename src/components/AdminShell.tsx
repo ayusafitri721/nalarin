@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { CaretDown, Question, ClipboardText, Database, Stack, SquaresFour, List, SidebarSimple, Sidebar, Gear, ShieldCheck, UserCircle, Users, X, type Icon } from '@phosphor-icons/react'
+import { CaretDown, Question, ClipboardText, Clock, Database, Stack, SquaresFour, List, SidebarSimple, Sidebar, Gear, ShieldCheck, UserCircle, Users, X, type Icon } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { Avatar } from '@/components/ui'
 import { AccountMenu } from '@/components/AccountMenu'
@@ -17,6 +17,7 @@ const mainNav: NavEntry[] = [
   { to: '/admin/programs', label: 'Program', icon: Stack },
   { to: '/admin/content', label: 'Konten', icon: Database },
   { to: '/admin/users', label: 'Pengguna', icon: Users },
+  { to: '/admin/audit', label: 'Log Audit', icon: Clock },
 ]
 
 const settingsNav: NavEntry[] = [

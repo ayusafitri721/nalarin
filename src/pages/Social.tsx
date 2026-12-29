@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, ClockCountdown, ChatCircle, MagnifyingGlass, PaperPlaneTilt, ShieldCheck, Sword, Trophy, UserPlus, Users, X } from '@phosphor-icons/react'
+import { ArrowLeft, ClockCountdown, ChatCircle, MagnifyingGlass, PaperPlaneTilt, ShieldCheck, Sword, Trophy, UserPlus, Users, X } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { Pagination } from '@/components/Pagination'
 import { Select } from '@/components/Select'
 import { Avatar, EmptyState } from '@/components/ui'

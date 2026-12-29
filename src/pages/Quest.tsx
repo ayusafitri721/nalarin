@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Check, Clock, Gift, Scroll, Flag } from '@phosphor-icons/react'
+import { ArrowUpRight, Clock, Gift, Scroll, Flag } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { ProgressBar } from '@/components/ui'
 import { quests } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'

@@ -1,6 +1,6 @@
 import { sendJson } from '../lib/cache.js'
 import { readBody } from '../lib/http.js'
-import { callServiceRpc, createAuthUser, patchRegistration, getRegistrationByOrderId } from '../lib/supabaseServer.js'
+import { callServiceRpc, createAuthUser, getRegistrationByOrderId } from '../lib/supabaseServer.js'
 import { midtransConfig, verifyMidtransSignature } from '../lib/midtrans.js'
 
 export default async function handler(req, res) {
@@ -43,12 +43,11 @@ export default async function handler(req, res) {
         const reg = await getRegistrationByOrderId(payload.order_id)
         if (reg?.email) {
           try {
-            await createAuthUser(reg.email, 'Evenlyns123!', { full_name: reg.full_name })
+            const initialPassword = process.env.NEW_ACCOUNT_INITIAL_PASSWORD || 'Evenlyns123!'
+            await createAuthUser(reg.email, initialPassword, { full_name: reg.full_name })
           } catch {
             // ignore if user already exists
           }
-          const now = new Date().toISOString()
-          await patchRegistration(reg.id, { account_status: 'ACTIVE', account_created_at: now, account_activated_at: now })
         }
       } catch (error) {
         console.error('Gagal membuat akun setelah pembayaran PAID:', error)

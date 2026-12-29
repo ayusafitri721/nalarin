@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Flame, Pencil, Books, Target } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Flame, Pencil, Books, Target } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets, companions, interestTrack } from '@/data/content'
 import { findUpnCampus } from '@/data/upnPrograms'

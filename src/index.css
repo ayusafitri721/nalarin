@@ -450,6 +450,17 @@ button:disabled {
   animation: streak-spark 1.5s ease-out infinite;
 }
 
+@keyframes check-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.check-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: check-draw calc(340ms * var(--motion-scale, 1)) cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
 @keyframes backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }

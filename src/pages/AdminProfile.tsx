@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ImageSquare, Envelope, Pencil, Gear, ShieldCheck, Trash } from '@phosphor-icons/react'
+import { ImageSquare, Envelope, Pencil, Gear, ShieldCheck, Trash } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { ProfileBanner } from '@/components/ProfileBanner'
 import { Avatar } from '@/components/ui'
 import { adminSupabase } from '@/lib/supabase'
+import { fetchAdminAccess } from '@/lib/adminAccess'
 import { DEFAULT_AVATAR, fileToAvatarDataUrl, normalizeAvatar } from '@/lib/avatarImage'
 import { useAdminProfile } from '@/store/useAdminProfile'
 import { useAppStore } from '@/store/useAppStore'
@@ -13,6 +15,7 @@ export default function AdminProfile() {
   const update = useAdminProfile((state) => state.update)
   const showToast = useAppStore((state) => state.showToast)
   const [email, setEmail] = useState('')
+  const [role, setRole] = useState('Administrator')
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(profile.name)
   const [username, setUsername] = useState(profile.username)
@@ -22,7 +25,12 @@ export default function AdminProfile() {
 
   useEffect(() => {
     if (!adminSupabase) return
-    void adminSupabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
+    void adminSupabase.auth.getUser().then(async ({ data }) => {
+      const currentEmail = data.user?.email ?? ''
+      setEmail(currentEmail)
+      const access = await fetchAdminAccess(currentEmail)
+      setRole(access.role)
+    })
   }, [])
 
   useEffect(() => {
@@ -108,7 +116,7 @@ export default function AdminProfile() {
         </div>
         <div className="card flex items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-success/15 text-success"><ShieldCheck size={19} /></span>
-          <div><p className="text-xs text-muted">Peran</p><p className="font-display text-sm font-extrabold">Administrator</p></div>
+          <div><p className="text-xs text-muted">Peran</p><p className="font-display text-sm font-extrabold">{role}</p></div>
         </div>
       </div>
 

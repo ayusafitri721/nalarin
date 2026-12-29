@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, Check, Clock, Lightbulb, Confetti, ArrowCounterClockwise, X } from '@phosphor-icons/react'
+import { ArrowRight, Clock, Lightbulb, Confetti, ArrowCounterClockwise, X } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { EmptyState, ProgressBar } from '@/components/ui'
 import { useQuizzes } from '@/store/useContentStore'
 import { cn } from '@/lib/utils'

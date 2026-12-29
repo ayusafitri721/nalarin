@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, Monitor, Moon, ArrowCounterClockwise, Sun } from '@phosphor-icons/react'
+import { Monitor, Moon, ArrowCounterClockwise, Sun } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets } from '@/data/content'
 import { cn, contrastRatio, isHexColor } from '@/lib/utils'

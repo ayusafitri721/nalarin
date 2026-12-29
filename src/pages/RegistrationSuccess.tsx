@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, CheckCircle, CircleNotch, Copy, CreditCard, FileMagnifyingGlass, ChatCircle } from '@phosphor-icons/react'
+import { ArrowRight, CircleNotch, Copy, CreditCard, FileMagnifyingGlass, ChatCircle } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { Logo } from '@/components/Illustrations'
 import {
   AccountStatusBadge, PaymentStatusBadge, RegistrationStatusBadge,
@@ -153,7 +154,7 @@ export default function RegistrationSuccess() {
             />
             <div className="relative">
               <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15 text-white">
-                <CheckCircle size={34} />
+                <Check size={34} animate />
               </span>
               <h1 className="mt-4 font-display text-2xl font-extrabold md:text-3xl">Pendaftaran Berhasil</h1>
               <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-white/85">

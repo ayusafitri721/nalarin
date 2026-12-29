@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Question, Envelope, PaperPlaneTilt, ShieldCheck } from '@phosphor-icons/react'
+import { ArrowRight, Question, Envelope, PaperPlaneTilt, ShieldCheck } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { Select } from '@/components/Select'
 import { EmptyState } from '@/components/ui'
 import { useAppStore } from '@/store/useAppStore'
@@ -26,7 +27,7 @@ export function Help() {
       <div className="card">
         <h2 className="font-display text-base font-extrabold">Kirim laporan</h2>
         {sent ? (
-          <div className="mt-4 rounded-2xl bg-success/10 p-5 text-center text-sm font-bold text-success"><Check size={22} className="mx-auto" /> Laporan terkirim. Terima kasih!</div>
+          <div className="mt-4 rounded-2xl bg-success/10 p-5 text-center text-sm font-bold text-success"><Check size={22} animate className="mx-auto" /> Laporan terkirim. Terima kasih!</div>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); setSent(true); showToast('Laporan berhasil dikirim', 'success') }} className="mt-4 space-y-3">
             <div>

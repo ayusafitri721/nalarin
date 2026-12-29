@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import { CheckCircle } from '@phosphor-icons/react'
+import { CheckCircle } from '@/components/CheckIcon'
 import { AppShell } from '@/components/AppShell'
 import AdminShell from '@/components/AdminShell'
 import { EmptyState } from '@/components/ui'
 import { useAppStore } from '@/store/useAppStore'
 import { useBackendReady } from '@/lib/useBackendReady'
-import { isAdmin } from '@/lib/adminAuth'
+import { fetchAdminAccess, type AdminAccess } from '@/lib/adminAccess'
 import { adminSupabase } from '@/lib/supabase'
 import Landing from '@/pages/Landing'
 
@@ -54,6 +54,7 @@ const AdminRegistrations = lazy(() => import('@/pages/AdminRegistrations'))
 const AdminPrograms = lazy(() => import('@/pages/AdminPrograms'))
 const AdminSettings = lazy(() => import('@/pages/AdminSettings'))
 const AdminProfile = lazy(() => import('@/pages/AdminProfile'))
+const AdminAudit = lazy(() => import('@/pages/AdminAudit'))
 const Notifications = lazy(() => import('@/pages/Notifications'))
 const Personalization = lazy(() => import('@/pages/Personalization'))
 const Profile = lazy(() => import('@/pages/Profile'))
@@ -72,7 +73,7 @@ function GuestRoute() {
 }
 
 function AdminRoute() {
-  const [email, setEmail] = useState<string | null>(null)
+  const [access, setAccess] = useState<AdminAccess | null>(null)
   const [checking, setChecking] = useState(true)
 
   useEffect(() => {
@@ -80,16 +81,20 @@ function AdminRoute() {
       setChecking(false)
       return
     }
-    adminSupabase.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? null)
+    let active = true
+    void adminSupabase.auth.getUser().then(async ({ data }) => {
+      const result = await fetchAdminAccess(data.user?.email ?? null)
+      if (!active) return
+      setAccess(result)
       setChecking(false)
     })
+    return () => { active = false }
   }, [])
 
   if (checking) {
     return <div className="grid min-h-screen place-items-center bg-bg"><span className="animate-pulse font-display font-extrabold text-accent">Memuat area admin...</span></div>
   }
-  if (!isAdmin(email)) return <Navigate to="/admin/login" replace />
+  if (!access?.isAdmin) return <Navigate to="/admin/login" replace />
   return <Outlet />
 }
 
@@ -103,7 +108,7 @@ function Verification() {
   return (
     <div className="grid min-h-screen place-items-center bg-bg px-4">
       <div className="card max-w-md text-center">
-        <CheckCircle size={40} className="mx-auto text-success" />
+        <CheckCircle size={40} animate className="mx-auto text-success" />
         <h1 className="mt-4 font-display text-xl font-extrabold">Verifikasi email</h1>
         <p className="mt-2 text-sm text-muted">Tautan verifikasi akan dikirim ke emailmu. Periksa kotak masuk dan folder spam.</p>
         <Link to="/masuk" className="btn btn-primary mt-5">Kembali ke Masuk</Link>
@@ -154,6 +159,7 @@ export default function App() {
           <Route path="/admin/programs" element={<AdminPrograms />} />
           <Route path="/admin/content" element={<AdminContent />} />
           <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/audit" element={<AdminAudit />} />
           <Route path="/admin/profile" element={<AdminProfile />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/admin/help" element={<AdminSettings initial="bantuan" />} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, Bookmark, Check, CaretDown, Question, Compass, Flame, House, List, SidebarSimple, Sidebar, Path, Scroll, MagnifyingGlass, Gear, Cat, Timer, UserCircle, X, Lightning } from '@phosphor-icons/react'
+import { Bell, Bookmark, CaretDown, Question, Compass, Flame, House, List, SidebarSimple, Sidebar, Path, Scroll, MagnifyingGlass, Gear, Cat, Timer, UserCircle, X, Lightning } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { cn, formatNumber } from '@/lib/utils'
 import { useActiveTrack } from '@/lib/activeTrack'
 import { useNotificationFeed } from '@/lib/useNotificationFeed'

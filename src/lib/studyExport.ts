@@ -20,6 +20,9 @@ const WIDTH = 210
 const HEIGHT = 297
 const MARGIN = 18
 const CONTENT = WIDTH - MARGIN * 2
+const HEADER_VIEWBOX_WIDTH = 794
+const HEADER_VIEWBOX_HEIGHT = 210
+const HEADER_MM = WIDTH * HEADER_VIEWBOX_HEIGHT / HEADER_VIEWBOX_WIDTH
 
 type RGB = [number, number, number]
 
@@ -49,6 +52,79 @@ function safe(value: string): string {
 
 function slug(value: string): string {
   return safe(value).toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') || 'materi'
+}
+
+function escapeXml(value: string): string {
+  return safe(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}
+
+function fitFontSize(text: string, maxChars: number, base: number, min: number): number {
+  return text.length <= maxChars ? base : Math.max(min, Math.round(base * maxChars / text.length))
+}
+
+let headerTemplateCache: Promise<string | null> | null = null
+const headerImageCache = new Map<string, string>()
+
+function loadHeaderTemplate(): Promise<string | null> {
+  if (headerTemplateCache) return headerTemplateCache
+  headerTemplateCache = fetch('/assets/evenlyns/header-pdf.svg')
+    .then((response) => response.ok ? response.text() : null)
+    .catch(() => null)
+  return headerTemplateCache
+}
+
+function svgToPng(svg: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    const image = new Image()
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = HEADER_VIEWBOX_WIDTH * 2
+        canvas.height = HEADER_VIEWBOX_HEIGHT * 2
+        const context = canvas.getContext('2d')
+        if (!context) return resolve(null)
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/png'))
+      } catch {
+        resolve(null)
+      }
+    }
+    image.onerror = () => resolve(null)
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  })
+}
+
+async function loadHeader(title: string, subtitle: string): Promise<string | null> {
+  const template = await loadHeaderTemplate()
+  if (!template) return null
+  const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+  const key = `${title}|${subtitle}|${date}`
+  const cached = headerImageCache.get(key)
+  if (cached) return cached
+
+  const titleSize = fitFontSize(title, 38, 30, 18)
+  const svg = template
+    .replace(
+      '<text x="738" y="69" font-size="12" fill="#5b6475" text-anchor="end">29 Desember 2026</text>',
+      `<text x="738" y="69" font-size="12" fill="#5b6475" text-anchor="end">${escapeXml(date)}</text>`,
+    )
+    .replace(
+      '<text x="56" y="132" font-size="13" fill="#5b6475">Ringkasan Belajar</text>',
+      `<text x="56" y="132" font-size="13" fill="#5b6475">${escapeXml(subtitle)}</text>`,
+    )
+    .replace(
+      '<text x="56" y="166" font-size="30" font-weight="bold" fill="#06367B">Nama Modul di Sini</text>',
+      `<text x="56" y="166" font-size="${titleSize}" font-weight="bold" fill="#06367B">${escapeXml(title)}</text>`,
+    )
+
+  const png = await svgToPng(svg)
+  if (png) headerImageCache.set(key, png)
+  return png
 }
 
 let logoCache: Promise<string | null> | null = null
@@ -89,11 +165,18 @@ class PdfDocument {
   y = 0
   accent: RGB
   soft: RGB
+  private sectionCount = 0
 
-  constructor(accent: string, title: string, subtitle: string, logo: string | null) {
+  constructor(accent: string, title: string, subtitle: string, logo: string | null, header: string | null) {
     this.doc = new jsPDF({ unit: 'mm', format: 'a4' })
     this.accent = toRgb(accent)
     this.soft = soften(this.accent)
+
+    if (header) {
+      this.doc.addImage(header, 'PNG', 0, 0, WIDTH, HEADER_MM)
+      this.y = HEADER_MM + 8
+      return
+    }
 
     const [r, g, b] = this.accent
     this.doc.setFillColor(r, g, b)
@@ -132,7 +215,17 @@ class PdfDocument {
     return this.doc.splitTextToSize(safe(text), width) as string[]
   }
 
+  divider(gap = 5) {
+    this.y += gap
+    this.ensure(26)
+    this.doc.setDrawColor(226, 233, 247)
+    this.doc.line(MARGIN, this.y - 4, WIDTH - MARGIN, this.y - 4)
+    this.y += 4
+  }
+
   section(title: string) {
+    if (this.sectionCount > 0) this.divider(8)
+    this.sectionCount += 1
     this.ensure(16)
     const [sr, sg, sb] = this.soft
     const [r, g, b] = this.accent
@@ -196,6 +289,7 @@ class PdfDocument {
     this.heading(`${title}${saved ? '  (tersimpan di koleksi)' : ''}`, 11)
     const rows = this.lines(text, 10, CONTENT - 10)
     this.callout('Catatan', rows.join(' '))
+    this.y += 4
   }
 
   question(index: number, prompt: string, options: Array<{ id: string; label: string }>, correct: string, explanation: string) {
@@ -204,7 +298,7 @@ class PdfDocument {
     options.forEach((option) => this.paragraph(`   ${option.id.toUpperCase()}. ${option.label}`, 9.5, [80, 76, 96]))
     this.paragraph(`Kunci jawaban: ${correct.toUpperCase()}`, 9.5, [35, 140, 95], true)
     this.paragraph(`Pembahasan: ${explanation}`, 9.5, [70, 66, 88])
-    this.y += 2
+    this.y += 5
   }
 
   finish() {
@@ -222,15 +316,19 @@ class PdfDocument {
 
 async function buildPdf(options: StudyExportOptions, topics: Topic[], kinds: ExportKind[], title: string, subtitle: string): Promise<jsPDF> {
   const { lessonId, quizzes, notes, bookmarks, accent } = options
-  const pdf = new PdfDocument(accent, title, subtitle, await loadLogo())
+  const header = await loadHeader(title, subtitle)
+  const pdf = new PdfDocument(accent, title, subtitle, header ? null : await loadLogo(), header)
 
   if (kinds.includes('material')) {
     pdf.section('Materi Pembelajaran')
+    let drawn = 0
     topics.forEach((topic) => {
       const lessons = lessonId && topic.lessons.some((item) => item.id === lessonId)
         ? topic.lessons.filter((item) => item.id === lessonId)
         : topic.lessons
       if (!lessons.length) return
+      if (drawn > 0) pdf.divider()
+      drawn += 1
       pdf.heading(topic.title, 13)
       lessons.forEach((lesson) => {
         pdf.heading(lesson.title, 11)
@@ -242,16 +340,19 @@ async function buildPdf(options: StudyExportOptions, topics: Topic[], kinds: Exp
           else if (block.type === 'quote') pdf.paragraph(`"${block.text}"`, 10, [90, 86, 108])
           else if (block.type === 'summary') pdf.callout('Ringkasan', block.text)
         })
-        pdf.y += 3
+        pdf.y += 5
       })
     })
   }
 
   if (kinds.includes('quiz')) {
     pdf.section('Kuis dan Pembahasan')
+    let drawn = 0
     topics.forEach((topic) => {
       const quiz = quizzes.find((item) => item.id === topic.quizId || item.topicTitle === topic.title)
       if (!quiz?.questions.length) return
+      if (drawn > 0) pdf.divider()
+      drawn += 1
       pdf.heading(topic.title, 13)
       quiz.questions.forEach((question, index) => pdf.question(index + 1, question.prompt, question.options, question.correctId, question.explanation))
     })

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Medal, BookOpen, Brain, Check, Compass, Flame, ImageSquare, Lightbulb, Pencil, Gear, CompassRose, MapTrifold, Trash, Users, Lightning } from '@phosphor-icons/react'
+import { Medal, BookOpen, Brain, Compass, Flame, ImageSquare, Lightbulb, Pencil, Gear, CompassRose, MapTrifold, Trash, Users, Lightning } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { ProfileBanner } from '@/components/ProfileBanner'
 import { Toggle } from '@/components/Toggle'
 import { Avatar, StatCard } from '@/components/ui'

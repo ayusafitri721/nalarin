@@ -1,4 +1,5 @@
-import { Check, X } from '@phosphor-icons/react'
+import { X } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { cn } from '@/lib/utils'
 
 export function Toggle({
@@ -35,7 +36,7 @@ export function Toggle({
             checked ? 'translate-x-5' : 'translate-x-0',
           )}
         >
-          {checked ? <Check size={12} weight="bold" className="text-accent" /> : <X size={11} weight="bold" className="text-muted" />}
+          {checked ? <Check size={12} weight="bold" className="text-[#2b5bc9]" /> : <X size={11} weight="bold" className="text-muted" />}
         </span>
       </button>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Tray } from '@phosphor-icons/react'
+import { Tray } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 import { companionAssets } from '@/data/content'
@@ -86,7 +87,7 @@ export function ToastHost() {
     <div className="fixed bottom-20 right-4 z-[100] max-w-[calc(100vw-2rem)] md:bottom-6" role="status" aria-live="polite">
       <div className="card flex items-center gap-3 !py-3 shadow-modal">
         <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', toast.tone === 'error' ? 'bg-danger/15 text-danger' : toast.tone === 'info' ? 'bg-accent-soft text-accent' : 'bg-success/15 text-success')}>
-          {toast.tone === 'error' ? '!' : <Check size={16} />}
+          {toast.tone === 'error' ? '!' : <Check size={16} animate />}
         </span>
         <p className="text-sm font-semibold">{toast.message}</p>
         <button onClick={clearToast} className="ml-2 text-xs font-bold text-muted hover:text-ink" aria-label="Tutup notifikasi">Tutup</button>

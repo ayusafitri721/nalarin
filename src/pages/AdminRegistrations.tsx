@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Swal from 'sweetalert2'
-import { ArrowsDownUp, CheckCircle, ClipboardText, Clock, CreditCard, ChatCircle, ArrowsClockwise, MagnifyingGlass, ShieldCheck, UserCheck, UserCircleMinus, Users, Wallet, X } from '@phosphor-icons/react'
+import { ArrowsDownUp, ClipboardText, Clock, CreditCard, ChatCircle, ArrowsClockwise, MagnifyingGlass, ShieldCheck, UserCheck, UserCircleMinus, Users, Wallet, X } from '@phosphor-icons/react'
+import { CheckCircle } from '@/components/CheckIcon'
 import { Pagination } from '@/components/Pagination'
 import { Select } from '@/components/Select'
 import { EmptyState } from '@/components/ui'
@@ -13,6 +14,7 @@ import {
   cancelRegistration, fetchAdminRegistrationDetail, fetchAdminRegistrations,
   logRegistrationAction, resendActivation, resendPaymentInfo, updateAccountStatus,
 } from '@/lib/registrationApi'
+import { auditActionLabels } from '@/lib/auditLabels'
 import { friendlyRegistrationError } from '@/lib/registrationErrors'
 import {
   educationLevelLabel, formatDate, formatDateTime, formatRupiah,
@@ -38,21 +40,6 @@ const paymentFilterOptions = [
   { value: '', label: 'Semua status pembayaran' },
   ...Object.entries(paymentStatusLabels).map(([value, label]) => ({ value, label })),
 ]
-
-const auditActionLabels: Record<string, string> = {
-  SUBMITTED: 'Pendaftaran dikirim',
-  CANCEL_REGISTRATION: 'Pendaftaran dibatalkan',
-  RESEND_PAYMENT_INFO: 'Kirim ulang info pembayaran',
-  RESEND_ACTIVATION: 'Kirim ulang email aktivasi',
-  ACCOUNT_STATUS_CHANGED: 'Status akun diubah',
-  ACTIVATION_ISSUE: 'Kendala aktivasi dicatat',
-  FOLLOW_UP_EXPIRED: 'Tindak lanjut daftar ulang',
-  PAYMENT_RETRY: 'Peringatan coba bayar lagi',
-  CREATE_PROGRAM: 'Program ditambahkan',
-  UPDATE_PROGRAM: 'Program diperbarui',
-  ACTIVATE_PROGRAM: 'Program diaktifkan',
-  DEACTIVATE_PROGRAM: 'Program dinonaktifkan',
-}
 
 const localDateKey = (iso: string) => {
   const date = new Date(iso)
@@ -576,6 +563,13 @@ export default function AdminRegistrations() {
                     <InfoRow label="Tanggal pembuatan akun" value={formatDateTime(detail.registration.accountCreatedAt)} />
                     <InfoRow label="Tanggal aktivasi" value={formatDateTime(detail.registration.accountActivatedAt)} />
                   </DetailSection>
+
+                  {detail.registration.registrationStatus === 'CANCELLED' && detail.registration.cancellationReason && (
+                    <div className="rounded-2xl border border-danger/30 bg-danger/10 p-4">
+                      <p className="text-xs font-extrabold text-danger">Alasan pembatalan</p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink">{detail.registration.cancellationReason}</p>
+                    </div>
+                  )}
 
                   <DetailSection title="Aksi Admin" icon={<ShieldCheck size={14} className="text-muted" />}>
                     <div className="flex flex-wrap gap-2 pt-3">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, CheckCircle, Clock, Compass, GameController, Question, Key, Translate, PuzzlePiece, Rocket, ArrowCounterClockwise, Target, Trophy } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Clock, Compass, GameController, Question, Key, Translate, PuzzlePiece, Rocket, ArrowCounterClockwise, Target, Trophy } from '@phosphor-icons/react'
+import { Check, CheckCircle } from '@/components/CheckIcon'
 import { EmptyState, ProgressBar } from '@/components/ui'
 import { games } from '@/data/content'
 import { cn } from '@/lib/utils'

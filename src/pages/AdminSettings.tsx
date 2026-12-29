@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Check, Question, Eye, Key, LinkSimple, SignOut, Monitor, Moon, Palette, ArrowCounterClockwise, ShieldCheck, Sun, UserCircle, Users } from '@phosphor-icons/react'
+import { Bell, Question, Eye, Key, LinkSimple, SignOut, Monitor, Moon, Palette, ArrowCounterClockwise, ShieldCheck, Sun, UserCircle, Users } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { Toggle } from '@/components/Toggle'
 import { accentPresets } from '@/data/content'
 import { cn, contrastRatio, isHexColor } from '@/lib/utils'
@@ -8,6 +9,7 @@ import { adminSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { useAppStore } from '@/store/useAppStore'
 import { useAdminThemeStore } from '@/store/useAdminThemeStore'
 import { adminEmails } from '@/lib/adminAuth'
+import { fetchAdminAccess, type AdminAccess } from '@/lib/adminAccess'
 import { readNotificationPrefs, writeNotificationPrefs } from '@/lib/notificationPrefs'
 import { requestNotificationPermission, showBrowserNotification } from '@/lib/notifications'
 
@@ -40,6 +42,7 @@ const backgrounds = [
 export default function AdminSettings({ initial = 'akun' }: { initial?: SectionId }) {
   const [active, setActive] = useState<SectionId>(initial)
   const [email, setEmail] = useState('')
+  const [access, setAccess] = useState<AdminAccess | null>(null)
   const [learningNotif, setLearningNotif] = useState(() => readNotificationPrefs('admin').learning)
   const [socialNotif, setSocialNotif] = useState(() => readNotificationPrefs('admin').social)
   const [achievementNotif, setAchievementNotif] = useState(() => readNotificationPrefs('admin').achievement)
@@ -61,7 +64,11 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
 
   useEffect(() => {
     if (!adminSupabase) return
-    void adminSupabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
+    void adminSupabase.auth.getUser().then(async ({ data }) => {
+      const currentEmail = data.user?.email ?? ''
+      setEmail(currentEmail)
+      setAccess(await fetchAdminAccess(currentEmail))
+    })
   }, [])
 
   useEffect(() => {
@@ -137,8 +144,8 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
             <div className="space-y-4">
               <h2 className="section-title">Akun admin</h2>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div><label className="label">Email</label><input className="input" defaultValue={email} readOnly /></div>
-                <div><label className="label">Peran</label><input className="input" defaultValue="Administrator" readOnly /></div>
+                <div><label className="label">Email</label><input className="input" value={email} readOnly /></div>
+                <div><label className="label">Peran</label><input className="input" value={access?.role ?? 'Administrator'} readOnly /></div>
               </div>
               <p className="text-xs text-muted">Akses admin ditentukan oleh email yang terdaftar di daftar admin. Akun admin terpisah dari akun peserta didik.</p>
               <div className="flex flex-wrap gap-2">
@@ -268,7 +275,11 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
               <h2 className="section-title">Keamanan</h2>
               <div className="rounded-2xl bg-bg p-4 text-sm text-muted">Login admin memakai Supabase Auth. Hanya email dalam daftar admin yang diizinkan masuk ke area ini.</div>
               <div className="rounded-2xl bg-bg p-4 text-sm text-muted">
-                Daftar email admin saat ini: {adminEmails.map((item) => <span key={item} className="mr-1.5 inline-block rounded-full bg-surface px-2 py-0.5 text-xs font-bold">{item}</span>)}
+                <p className="font-bold text-ink">Daftar email admin ({access?.source === 'database' ? 'sumber database' : 'fallback lokal'})</p>
+                <p className="mt-1">Sumber utama adalah tabel <code className="font-mono text-xs">public.admin_emails</code>. Semua aksi admin juga divalidasi terhadap tabel ini di server.</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {(access?.emails ?? adminEmails).map((item) => <span key={item} className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold">{item}</span>)}
+                </div>
               </div>
               <button onClick={() => void logout()} className="btn btn-outline !text-xs"><SignOut size={15} /> Keluar dari perangkat ini</button>
             </div>
@@ -300,7 +311,7 @@ export default function AdminSettings({ initial = 'akun' }: { initial?: SectionI
               <h2 className="section-title">Bantuan admin</h2>
               <div className="rounded-2xl bg-bg p-4 text-sm text-muted"><p className="font-bold text-ink">Dari mana daftar pengguna berasal?</p><p className="mt-1">Dari tabel <code className="font-mono text-xs">profiles</code> yang dibuat otomatis saat akun mendaftar melalui Supabase Auth.</p></div>
               <div className="rounded-2xl bg-bg p-4 text-sm text-muted"><p className="font-bold text-ink">Mengapa daftar pengguna kosong?</p><p className="mt-1">Pastikan Supabase terkonfigurasi dan migrasi <code className="font-mono text-xs">0002_admin_users.sql</code> sudah dijalankan di SQL Editor.</p></div>
-              <div className="rounded-2xl bg-bg p-4 text-sm text-muted"><p className="font-bold text-ink">Bagaimana cara menambah admin?</p><p className="mt-1">Tambahkan email ke <code className="font-mono text-xs">VITE_ADMIN_EMAILS</code> dan ke tabel <code className="font-mono text-xs">public.admin_emails</code>, lalu deploy ulang aplikasi.</p></div>
+              <div className="rounded-2xl bg-bg p-4 text-sm text-muted"><p className="font-bold text-ink">Bagaimana cara menambah admin?</p><p className="mt-1">Tambahkan email ke tabel <code className="font-mono text-xs">public.admin_emails</code>. Isi <code className="font-mono text-xs">VITE_ADMIN_EMAILS</code> hanya sebagai cadangan bila RPC <code className="font-mono text-xs">admin_get_access</code> belum tersedia.</p></div>
             </div>
           )}
         </div>

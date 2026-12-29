@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { BookOpen, Check, Clock, Lock, MapTrifold, Trophy } from '@phosphor-icons/react'
+import { BookOpen, Clock, Lock, MapTrifold, Trophy } from '@phosphor-icons/react'
+import { Check } from '@/components/CheckIcon'
 import { ProgressBar } from '@/components/ui'
 import { companionAssets } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
