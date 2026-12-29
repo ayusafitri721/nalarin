@@ -1,62 +1,27 @@
 import type { Achievement, Game, LearningTrack, Quest, Quiz, Topic, Universe } from '@/types'
-import { examQuiz, lessonContent, questionContent } from './topicContent'
+import { examQuiz, lessonContent, questionContent, P, C, L, S, type LessonSeed, type QuestionSeed } from './topicContent'
 
 export const universes: Universe[] = [
   {
-    id: 'u1', slug: 'tk', title: 'TK', accent: '#4E85FD', soft: '#EAF1FF',
-    description: 'Belajar untuk usia 4-6 tahun melalui tema yang dekat dengan keseharian.',
-    icon: 'Sparkles', art: 'studio',
-    subcategories: ['Warna & Bentuk', 'Angka & Huruf', 'Hewan & Tumbuhan', 'Cerita Singkat'],
-    track: 'tk',
-  },
-  {
-    id: 'u2', slug: 'sd', title: 'SD', accent: '#5E94F0', soft: '#EAF1FD',
-    description: 'Materi dasar untuk kelas 1 sampai 6 dengan bahasa yang mudah diikuti.',
-    icon: 'BookOpen', art: 'island',
-    subcategories: ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
-    track: 'sd',
-  },
-  {
-    id: 'u3', slug: 'smp', title: 'SMP', accent: '#3D72CE', soft: '#D6E4FC',
-    description: 'Materi kelas 7 sampai 9 untuk mata pelajaran utama.',
-    icon: 'FlaskConical', art: 'castle',
-    subcategories: ['Kelas 7', 'Kelas 8', 'Kelas 9'],
-    track: 'smp',
-  },
-  {
-    id: 'u4', slug: 'sma', title: 'SMA', accent: '#2E60B8', soft: '#D6E4FC',
-    description: 'Materi kelas 10 sampai 12 sebagai dasar sebelum ujian masuk perguruan tinggi.',
-    icon: 'GraduationCap', art: 'brain',
-    subcategories: ['Kelas 10', 'Kelas 11', 'Kelas 12'],
-    track: 'sma',
-  },
-  {
-    id: 'u5', slug: 'snbt', title: 'SNBT', accent: '#4EA8FD', soft: '#D6E4FC',
-    description: 'Latihan 7 subtes resmi UTBK-SNBT: Tes Potensi Skolastik dan Tes Literasi.',
+    id: 'u1', slug: 'upnvj', title: 'UPNVJ', accent: '#4E85FD', soft: '#EAF1FF',
+    description: 'Persiapan Seleksi Mandiri UPN "Veteran" Jakarta — TPS, TWK, TIU, TKP, dan literasi Bahasa Indonesia & Inggris.',
     icon: 'GraduationCap', art: 'castle',
-    subcategories: ['Penalaran Umum', 'Pengetahuan dan Pemahaman Umum', 'Pemahaman Bacaan dan Menulis', 'Pengetahuan Kuantitatif', 'Literasi Bahasa Indonesia', 'Literasi Bahasa Inggris', 'Penalaran Matematika'],
-    track: 'snbt',
+    subcategories: ['TPS Penalaran Umum', 'TWK Kebangsaan', 'TIU Intelegensia', 'TKP Karakteristik', 'Literasi Bahasa'],
+    track: 'UPNVJ',
   },
   {
-    id: 'u6', slug: 'skd', title: 'SKD', accent: '#2C6BD6', soft: '#EAF1FD',
-    description: 'Persiapan Seleksi Kompetensi Dasar sesuai kisi-kisi BKN: TWK, TIU, dan TKP.',
-    icon: 'ClipboardCheck', art: 'city',
-    subcategories: ['Tes Wawasan Kebangsaan', 'Tes Intelegensia Umum', 'Tes Karakteristik Pribadi'],
-    track: 'skd',
+    id: 'u2', slug: 'upnvy', title: 'UPNVY', accent: '#5E94F0', soft: '#EAF1FD',
+    description: 'Persiapan Seleksi Mandiri UPN "Veteran" Yogyakarta — TPS, TWK, TIU, TKP, dan literasi Bahasa Indonesia & Inggris.',
+    icon: 'BookOpen', art: 'island',
+    subcategories: ['TPS Penalaran Umum', 'TWK Kebangsaan', 'TIU Intelegensia', 'TKP Karakteristik', 'Literasi Bahasa'],
+    track: 'UPNVY',
   },
   {
-    id: 'u7', slug: 'tka', title: 'TKA', accent: '#153382', soft: '#EAF1FF',
-    description: 'Latihan Tes Kemampuan Akademik sesuai mapel wajib dan pilihan Kemdikdasmen.',
-    icon: 'BadgeCheck', art: 'vault',
-    subcategories: ['Bahasa Indonesia', 'Matematika', 'Bahasa Inggris', 'Fisika', 'Biologi'],
-    track: 'tka',
-  },
-  {
-    id: 'u8', slug: 'teknologi', title: 'Teknologi', accent: '#72A2F5', soft: '#EAF1FF',
-    description: 'Pahami internet, kecerdasan buatan, keamanan digital, dan dasar komputasi.',
-    icon: 'Cpu', art: 'sphere',
-    subcategories: ['Internet', 'Artificial Intelligence', 'Cyber Safety', 'Computing'],
-    track: 'teknologi',
+    id: 'u3', slug: 'upnvt', title: 'UPNVT', accent: '#3D72CE', soft: '#D6E4FC',
+    description: 'Persiapan Seleksi Mandiri UPN "Veteran" Jawa Timur — TPS, TWK, TIU, TKP, dan literasi Bahasa Indonesia & Inggris.',
+    icon: 'FlaskConical', art: 'brain',
+    subcategories: ['TPS Penalaran Umum', 'TWK Kebangsaan', 'TIU Intelegensia', 'TKP Karakteristik', 'Literasi Bahasa'],
+    track: 'UPNVT',
   },
 ]
 
@@ -76,225 +41,272 @@ interface TopicSeed {
 }
 
 const topicSeeds: TopicSeed[] = [
+  // UPNVJ topics
   {
-    slug: 'tk-warna-bentuk', universeSlug: 'tk', title: 'Warna dan Bentuk',
-    description: 'Kenali warna dan bentuk lewat contoh benda di sekitar anak.',
-    difficulty: 'Pemula', duration: 8, objectives: ['Menyebutkan warna dasar', 'Mengenali bentuk lingkaran, kotak, dan segitiga', 'Mencocokkan benda dengan warnanya'],
-    art: 'studio', accent: '#4E85FD', soft: '#EAF1FF', track: 'tk',
-  },
-  {
-    slug: 'tk-angka-huruf', universeSlug: 'tk', title: 'Angka dan Huruf',
-    description: 'Mulai mengenal angka 1 sampai 10 dan huruf awal nama benda.',
-    difficulty: 'Pemula', duration: 8, objectives: ['Menyebut angka satu sampai sepuluh', 'Mengenali huruf awal nama benda', 'Meniru bentuk huruf sederhana'],
-    art: 'island', accent: '#4E85FD', soft: '#EAF1FF', track: 'tk',
-  },
-  {
-    slug: 'tk-hewan-tumbuhan', universeSlug: 'tk', title: 'Hewan dan Tumbuhan',
-    description: 'Kenali hewan dan tumbuhan yang dekat dengan keseharian anak.',
-    difficulty: 'Pemula', duration: 9, objectives: ['Menyebut nama hewan umum', 'Mengenali bagian tumbuhan', 'Membedakan hewan dan tumbuhan'],
-    art: 'brain', accent: '#4E85FD', soft: '#EAF1FF', track: 'tk',
-  },
-  {
-    slug: 'sd-1-berhitung', universeSlug: 'sd', title: 'Berhitung Kelas 1',
-    description: 'Belajar menghitung sampai 20 dengan benda di sekitar.',
-    difficulty: 'Pemula', duration: 10, objectives: ['Menghitung benda sampai dua puluh', 'Menulis angka satu sampai dua puluh', 'Menjumlahkan bilangan kecil'],
-    art: 'island', accent: '#5E94F0', soft: '#EAF1FD', track: 'sd', grade: 1,
-  },
-  {
-    slug: 'sd-2-membaca', universeSlug: 'sd', title: 'Membaca Kelas 2',
-    description: 'Latih membaca kalimat pendek dan memahami isinya.',
-    difficulty: 'Pemula', duration: 12, objectives: ['Membaca kalimat pendek dengan lancar', 'Menemukan kata kunci dalam kalimat', 'Menyebutkan isi kalimat dengan bahasa sendiri'],
-    art: 'castle', accent: '#5E94F0', soft: '#EAF1FD', track: 'sd', grade: 2,
-  },
-  {
-    slug: 'sd-3-alam', universeSlug: 'sd', title: 'Mengenal Alam Kelas 3',
-    description: 'Belajar cuaca, musim, dan bagian tubuh makhluk hidup.',
-    difficulty: 'Pemula', duration: 12, objectives: ['Mengenali jenis cuaca', 'Menyebut bagian tubuh hewan', 'Memahami kebutuhan tumbuhan'],
-    art: 'brain', accent: '#5E94F0', soft: '#EAF1FD', track: 'sd', grade: 3,
-  },
-  {
-    slug: 'sd-4-operasi', universeSlug: 'sd', title: 'Operasi Hitung Kelas 4',
-    description: 'Latih penjumlahan, pengurangan, perkalian, dan pembagian.',
-    difficulty: 'Menengah', duration: 14, objectives: ['Menjumlahkan dan mengurangkan bilangan', 'Menghitung perkalian dasar', 'Membagi bilangan dengan tepat'],
-    art: 'city', accent: '#5E94F0', soft: '#EAF1FD', track: 'sd', grade: 4,
-  },
-  {
-    slug: 'sd-5-lingkungan', universeSlug: 'sd', title: 'Lingkungan Kelas 5',
-    description: 'Kenali keragaman budaya dan lingkungan di Indonesia.',
-    difficulty: 'Menengah', duration: 14, objectives: ['Menyebutkan contoh keragaman budaya', 'Memahami hubungan manusia dan lingkungan', 'Menjaga kebersihan lingkungan'],
-    art: 'vault', accent: '#5E94F0', soft: '#EAF1FD', track: 'sd', grade: 5,
-  },
-  {
-    slug: 'sd-6-pecahan', universeSlug: 'sd', title: 'Pecahan Kelas 6',
-    description: 'Pahami pecahan sederhana dan penggunaannya sehari-hari.',
-    difficulty: 'Menengah', duration: 15, objectives: ['Mengenali pecahan biasa', 'Membandingkan dua pecahan', 'Menghitung pecahan dari jumlah benda'],
-    art: 'arena', accent: '#5E94F0', soft: '#EAF1FD', track: 'sd', grade: 6,
-  },
-  {
-    slug: 'smp-7-matematika', universeSlug: 'smp', title: 'Matematika Kelas 7',
-    description: 'Dasar bilangan, aljabar, dan pengukuran untuk SMP.',
-    difficulty: 'Menengah', duration: 18, objectives: ['Memahami bilangan bulat dan rasional', 'Menyederhanakan bentuk aljabar', 'Menghitung luas dan volume sederhana'],
-    art: 'city', accent: '#3D72CE', soft: '#D6E4FC', track: 'smp', grade: 7,
-  },
-  {
-    slug: 'smp-8-ipa', universeSlug: 'smp', title: 'IPA Kelas 8',
-    description: 'Sistem tubuh, energi, dan makhluk hidup.',
-    difficulty: 'Menengah', duration: 20, objectives: ['Menyebut sistem organ utama', 'Memahami perpindahan energi', 'Mengenal klasifikasi makhluk hidup'],
-    art: 'castle', accent: '#3D72CE', soft: '#D6E4FC', track: 'smp', grade: 8,
-  },
-  {
-    slug: 'smp-9-ips', universeSlug: 'smp', title: 'IPS Kelas 9',
-    description: 'Sejarah, geografi, dan ekonomi dasar.',
-    difficulty: 'Menengah', duration: 18, objectives: ['Membaca linimasa sejarah', 'Memahami letak wilayah Indonesia', 'Menjelaskan kegiatan ekonomi dasar'],
-    art: 'vault', accent: '#3D72CE', soft: '#D6E4FC', track: 'smp', grade: 9,
-  },
-  {
-    slug: 'sma-10-matematika', universeSlug: 'sma', title: 'Matematika Kelas 10',
-    description: 'Fungsi, persamaan, dan logika matematika.',
-    difficulty: 'Menengah', duration: 22, objectives: ['Memahami konsep fungsi', 'Menyelesaikan persamaan linear', 'Menggunakan logika matematika'],
-    art: 'city', accent: '#2E60B8', soft: '#D6E4FC', track: 'sma', grade: 10,
-  },
-  {
-    slug: 'sma-11-fisika', universeSlug: 'sma', title: 'Fisika Kelas 11',
-    description: 'Gerak, gaya, energi, dan gelombang.',
-    difficulty: 'Menengah', duration: 24, objectives: ['Menganalisis gerak lurus', 'Memahami hukum Newton', 'Menjelaskan sifat gelombang'],
-    art: 'castle', accent: '#2E60B8', soft: '#D6E4FC', track: 'sma', grade: 11,
-  },
-  {
-    slug: 'sma-12-literasi', universeSlug: 'sma', title: 'Literasi Kelas 12',
-    description: 'Membaca kritis, menyimpulkan, dan menyusun argumen.',
-    difficulty: 'Menengah', duration: 20, objectives: ['Menemukan argumen utama teks', 'Membedakan fakta dan opini', 'Menyusun simpulan yang logis'],
-    art: 'brain', accent: '#2E60B8', soft: '#D6E4FC', track: 'sma', grade: 12,
-  },
-  {
-    slug: 'snbt-penalaran-umum', universeSlug: 'snbt', title: 'Penalaran Umum',
-    description: 'Subtes TPS UTBK: penalaran induktif, deduktif, dan kuantitatif.',
+    slug: 'upnvj-tps-penalaran', universeSlug: 'upnvj', title: 'TPS Penalaran Umum',
+    description: 'Latihan Tes Potensi Skolastik: penalaran induktif, deduktif, dan kuantitatif untuk seleksi UPNVJ.',
     difficulty: 'Menengah', duration: 30, objectives: ['Menemukan prinsip dari rangkaian fakta', 'Menarik kesimpulan dari premis yang diberikan', 'Bernalar menggunakan hubungan angka sederhana'],
-    art: 'arena', accent: '#4EA8FD', soft: '#D6E4FC', track: 'snbt',
+    art: 'arena', accent: '#4E85FD', soft: '#EAF1FF', track: 'UPNVJ',
   },
   {
-    slug: 'snbt-pengetahuan-umum', universeSlug: 'snbt', title: 'Pengetahuan dan Pemahaman Umum',
-    description: 'Subtes TPS UTBK: leksikal, informasi, dan konteks sosial budaya Indonesia.',
-    difficulty: 'Menengah', duration: 15, objectives: ['Menafsirkan kata dan frasa sesuai konteks', 'Menghubungkan informasi dalam bacaan pendek', 'Menyimpulkan makna dari bacaan panjang'],
-    art: 'castle', accent: '#4EA8FD', soft: '#D6E4FC', track: 'snbt',
+    slug: 'upnvj-twk-kebangsaan', universeSlug: 'upnvj', title: 'TWK Kebangsaan',
+    description: 'Tes Wawasan Kebangsaan: nasionalisme, integritas, bela negara, dan kewargaan untuk UPNVJ.',
+    difficulty: 'Menengah', duration: 25, objectives: ['Menghayati nilai nasionalisme dan integritas', 'Memahami Pancasila, UUD 1945, NKRI', 'Menggunakan Bahasa Indonesia secara tepat'],
+    art: 'vault', accent: '#4E85FD', soft: '#EAF1FF', track: 'UPNVJ',
   },
   {
-    slug: 'snbt-pemahaman-bacaan', universeSlug: 'snbt', title: 'Pemahaman Bacaan dan Menulis',
-    description: 'Subtes TPS UTBK: pemilihan, penataan, dan perbaikan gagasan.',
-    difficulty: 'Menengah', duration: 25, objectives: ['Menentukan judul dan diksi yang tepat', 'Mengurutkan kalimat menjadi paragraf yang padu', 'Memperbaiki kalimat mubazir dan tidak baku'],
-    art: 'vault', accent: '#4EA8FD', soft: '#D6E4FC', track: 'snbt',
-  },
-  {
-    slug: 'snbt-pengetahuan-kuantitatif', universeSlug: 'snbt', title: 'Pengetahuan Kuantitatif',
-    description: 'Subtes TPS UTBK: bilangan, aljabar, geometri, analisis data, dan peluang.',
-    difficulty: 'Menengah', duration: 20, objectives: ['Memecahkan soal bilangan dan aljabar', 'Menghitung besaran geometri dan pengukuran', 'Menafsirkan data dan peluang'],
-    art: 'city', accent: '#4EA8FD', soft: '#D6E4FC', track: 'snbt',
-  },
-  {
-    slug: 'snbt-literasi-indonesia', universeSlug: 'snbt', title: 'Literasi dalam Bahasa Indonesia',
-    description: 'Subtes literasi UTBK dengan teks konteks saintek, sosial humaniora, dan personal.',
-    difficulty: 'Menengah', duration: 42, objectives: ['Menemukan informasi dalam teks ilmiah dan sosial', 'Menilai argumen dan kepercayaan penulis', 'Merefleksikan isi teks sastra dan informasi'],
-    art: 'sphere', accent: '#4EA8FD', soft: '#D6E4FC', track: 'snbt',
-  },
-  {
-    slug: 'snbt-literasi-inggris', universeSlug: 'snbt', title: 'Literasi dalam Bahasa Inggris',
-    description: 'Subtes literasi UTBK berbasis teks berbahasa Inggris.',
-    difficulty: 'Menengah', duration: 20, objectives: ['Memahami gagasan utama teks Inggris', 'Mengidentifikasi informasi tersirat', 'Menilai tujuan dan nada penulis'],
-    art: 'island', accent: '#4EA8FD', soft: '#D6E4FC', track: 'snbt',
-  },
-  {
-    slug: 'snbt-penalaran-matematika', universeSlug: 'snbt', title: 'Penalaran Matematika',
-    description: 'Subtes literasi UTBK: merumuskan, menggunakan, dan mengevaluasi model matematika.',
-    difficulty: 'Menengah', duration: 42, objectives: ['Mengubah masalah nyata ke model matematika', 'Menerapkan strategi pemecahan masalah', 'Menilai kewajaran hasil dalam konteks asal'],
-    art: 'brain', accent: '#4EA8FD', soft: '#D6E4FC', track: 'snbt',
-  },
-  {
-    slug: 'skd-twk', universeSlug: 'skd', title: 'Tes Wawasan Kebangsaan',
-    description: 'TWK SKD: nasionalisme, integritas, bela negara, empat konsensus, dan Bahasa Indonesia.',
-    difficulty: 'Menengah', duration: 30, objectives: ['Menghayati nilai nasionalisme dan integritas', 'Memahami Pancasila, UUD 1945, NKRI, dan Bhinneka Tunggal Ika', 'Menggunakan Bahasa Indonesia secara tepat'],
-    art: 'vault', accent: '#2C6BD6', soft: '#EAF1FD', track: 'skd',
-  },
-  {
-    slug: 'skd-tiu', universeSlug: 'skd', title: 'Tes Intelegensia Umum',
-    description: 'TIU SKD: kemampuan verbal, numerik, dan figural.',
+    slug: 'upnvj-tiu-intelegensia', universeSlug: 'upnvj', title: 'TIU Intelegensia Umum',
+    description: 'Tes Intelegensia Umum: kemampuan verbal, numerik, dan figural untuk seleksi UPNVJ.',
     difficulty: 'Menengah', duration: 35, objectives: ['Menyusun silogisme dan penalaran induktif', 'Menghitung deret angka dan perbandingan kuantitatif', 'Menganalisis pola dan penalaran matriks'],
-    art: 'city', accent: '#2C6BD6', soft: '#EAF1FD', track: 'skd',
+    art: 'city', accent: '#4E85FD', soft: '#EAF1FF', track: 'UPNVJ',
   },
   {
-    slug: 'skd-tkp', universeSlug: 'skd', title: 'Tes Karakteristik Pribadi',
-    description: 'TKP SKD: pelayanan publik, jejaring kerja, sosial budaya, TIK, profesionalisme, anti radikalisme.',
-    difficulty: 'Menengah', duration: 45, objectives: ['Memilih respons situasi kerja yang profesional', 'Menghargai keragaman dan menjaga kolaborasi', 'Menggunakan teknologi secara etis'],
-    art: 'studio', accent: '#2C6BD6', soft: '#EAF1FD', track: 'skd',
+    slug: 'upnvj-tkp-karakteristik', universeSlug: 'upnvj', title: 'TKP Karakteristik Pribadi',
+    description: 'Tes Karakteristik Pribadi: profesionalisme, sosial budaya, dan etika kerja untuk UPNVJ.',
+    difficulty: 'Menengah', duration: 30, objectives: ['Memilih respons situasi kerja yang profesional', 'Menghargai keragaman dan menjaga kolaborasi', 'Menggunakan teknologi secara etis'],
+    art: 'studio', accent: '#4E85FD', soft: '#EAF1FF', track: 'UPNVJ',
+  },
+  // UPNVY topics
+  {
+    slug: 'upnvy-tps-penalaran', universeSlug: 'upnvy', title: 'TPS Penalaran Umum',
+    description: 'Latihan Tes Potensi Skolastik: penalaran induktif, deduktif, dan kuantitatif untuk seleksi UPNVY.',
+    difficulty: 'Menengah', duration: 30, objectives: ['Menemukan prinsip dari rangkaian fakta', 'Menarik kesimpulan dari premis yang diberikan', 'Bernalar menggunakan hubungan angka sederhana'],
+    art: 'arena', accent: '#5E94F0', soft: '#EAF1FD', track: 'UPNVY',
   },
   {
-    slug: 'tka-bahasa-indonesia', universeSlug: 'tka', title: 'Bahasa Indonesia TKA',
-    description: 'Mata pelajaran wajib TKA SD, SMP, dan SMA: kompetensi berbahasa dan bersastra.',
-    difficulty: 'Menengah', duration: 30, objectives: ['Memahami teks informasi dan sastra', 'Menguasai kaidah kebahasaan', 'Menyusun argumen dan teks tertulis'],
-    art: 'vault', accent: '#153382', soft: '#EAF1FF', track: 'tka',
+    slug: 'upnvy-twk-kebangsaan', universeSlug: 'upnvy', title: 'TWK Kebangsaan',
+    description: 'Tes Wawasan Kebangsaan: nasionalisme, integritas, bela negara, dan kewargaan untuk UPNVY.',
+    difficulty: 'Menengah', duration: 25, objectives: ['Menghayati nilai nasionalisme dan integritas', 'Memahami Pancasila, UUD 1945, NKRI', 'Menggunakan Bahasa Indonesia secara tepat'],
+    art: 'vault', accent: '#5E94F0', soft: '#EAF1FD', track: 'UPNVY',
   },
   {
-    slug: 'tka-matematika', universeSlug: 'tka', title: 'Matematika TKA',
-    description: 'Mata pelajaran wajib TKA di semua jenjang: kompetensi matematika sesuai kurikulum.',
-    difficulty: 'Menengah', duration: 30, objectives: ['Menguasai bilangan dan aljabar', 'Menyelesaikan geometri dan pengukuran', 'Menganalisis data dan peluang'],
-    art: 'city', accent: '#153382', soft: '#EAF1FF', track: 'tka',
+    slug: 'upnvy-tiu-intelegensia', universeSlug: 'upnvy', title: 'TIU Intelegensia Umum',
+    description: 'Tes Intelegensia Umum: kemampuan verbal, numerik, dan figural untuk seleksi UPNVY.',
+    difficulty: 'Menengah', duration: 35, objectives: ['Menyusun silogisme dan penalaran induktif', 'Menghitung deret angka dan perbandingan kuantitatif', 'Menganalisis pola dan penalaran matriks'],
+    art: 'city', accent: '#5E94F0', soft: '#EAF1FD', track: 'UPNVY',
   },
   {
-    slug: 'tka-bahasa-inggris', universeSlug: 'tka', title: 'Bahasa Inggris TKA',
-    description: 'Mata pelajaran wajib TKA jenjang SMA: reading, listening, writing, dan speaking.',
-    difficulty: 'Menengah', duration: 30, objectives: ['Memahami teks dan percakapan bahasa Inggris', 'Menguasai struktur dan kosakata', 'Menyusun teks singkat yang benar'],
-    art: 'island', accent: '#153382', soft: '#EAF1FF', track: 'tka',
+    slug: 'upnvy-tkp-karakteristik', universeSlug: 'upnvy', title: 'TKP Karakteristik Pribadi',
+    description: 'Tes Karakteristik Pribadi: profesionalisme, sosial budaya, dan etika kerja untuk UPNVY.',
+    difficulty: 'Menengah', duration: 30, objectives: ['Memilih respons situasi kerja yang profesional', 'Menghargai keragaman dan menjaga kolaborasi', 'Menggunakan teknologi secara etis'],
+    art: 'studio', accent: '#5E94F0', soft: '#EAF1FD', track: 'UPNVY',
+  },
+  // UPNVT topics
+  {
+    slug: 'upnvt-tps-penalaran', universeSlug: 'upnvt', title: 'TPS Penalaran Umum',
+    description: 'Latihan Tes Potensi Skolastik: penalaran induktif, deduktif, dan kuantitatif untuk seleksi UPNVT.',
+    difficulty: 'Menengah', duration: 30, objectives: ['Menemukan prinsip dari rangkaian fakta', 'Menarik kesimpulan dari premis yang diberikan', 'Bernalar menggunakan hubungan angka sederhana'],
+    art: 'arena', accent: '#3D72CE', soft: '#D6E4FC', track: 'UPNVT',
   },
   {
-    slug: 'tka-fisika', universeSlug: 'tka', title: 'Fisika TKA',
-    description: 'Salah satu mata pelajaran pilihan TKA SMA: konsep dan penalaran fisika.',
-    difficulty: 'Menengah', duration: 30, objectives: ['Menganalisis gerak dan gaya', 'Memahami energi dan gelombang', 'Menyelesaikan masalah fisika sederhana'],
-    art: 'castle', accent: '#153382', soft: '#EAF1FF', track: 'tka',
+    slug: 'upnvt-twk-kebangsaan', universeSlug: 'upnvt', title: 'TWK Kebangsaan',
+    description: 'Tes Wawasan Kebangsaan: nasionalisme, integritas, bela negara, dan kewargaan untuk UPNVT.',
+    difficulty: 'Menengah', duration: 25, objectives: ['Menghayati nilai nasionalisme dan integritas', 'Memahami Pancasila, UUD 1945, NKRI', 'Menggunakan Bahasa Indonesia secara tepat'],
+    art: 'vault', accent: '#3D72CE', soft: '#D6E4FC', track: 'UPNVT',
   },
   {
-    slug: 'tka-biologi', universeSlug: 'tka', title: 'Biologi TKA',
-    description: 'Salah satu mata pelajaran pilihan TKA SMA: makhluk hidup dan prosesnya.',
-    difficulty: 'Menengah', duration: 30, objectives: ['Memahami sel, genetika, dan metabolisme', 'Menganalisis ekologi dan evolusi', 'Menjelaskan sistem organ tubuh'],
-    art: 'brain', accent: '#153382', soft: '#EAF1FF', track: 'tka',
+    slug: 'upnvt-tiu-intelegensia', universeSlug: 'upnvt', title: 'TIU Intelegensia Umum',
+    description: 'Tes Intelegensia Umum: kemampuan verbal, numerik, dan figural untuk seleksi UPNVT.',
+    difficulty: 'Menengah', duration: 35, objectives: ['Menyusun silogisme dan penalaran induktif', 'Menghitung deret angka dan perbandingan kuantitatif', 'Menganalisis pola dan penalaran matriks'],
+    art: 'city', accent: '#3D72CE', soft: '#D6E4FC', track: 'UPNVT',
   },
   {
-    slug: 'internet-works', universeSlug: 'teknologi', title: 'Bagaimana Internet Bekerja',
-    description: 'Dari mengetik alamat website sampai halaman muncul di layarmu, pahami perjalanan data di baliknya.',
-    difficulty: 'Pemula', duration: 18, objectives: ['Menjelaskan peran browser, server, dan DNS', 'Memahami jalur pengiriman data sederhana', 'Mengenali dasar keamanan saat browsing'],
-    art: 'island', accent: '#72A2F5', soft: '#EAF1FF', track: 'teknologi',
-  },
-  {
-    slug: 'teknologi-ai', universeSlug: 'teknologi', title: 'Dasar Kecerdasan Buatan',
-    description: 'Pahami cara kerja AI sederhana dan batasannya.',
-    difficulty: 'Pemula', duration: 16, objectives: ['Menjelaskan pengertian kecerdasan buatan', 'Mengenali contoh AI sehari-hari', 'Memahami batas dan risiko AI'],
-    art: 'brain', accent: '#72A2F5', soft: '#EAF1FF', track: 'teknologi',
-  },
-  {
-    slug: 'teknologi-keamanan', universeSlug: 'teknologi', title: 'Keamanan Digital',
-    description: 'Lindungi akun dan data pribadi saat menggunakan internet.',
-    difficulty: 'Pemula', duration: 14, objectives: ['Mengenali kata sandi yang kuat', 'Mendeteksi tautan mencurigakan', 'Memahami pentingnya verifikasi dua langkah'],
-    art: 'vault', accent: '#72A2F5', soft: '#EAF1FF', track: 'teknologi',
+    slug: 'upnvt-tkp-karakteristik', universeSlug: 'upnvt', title: 'TKP Karakteristik Pribadi',
+    description: 'Tes Karakteristik Pribadi: profesionalisme, sosial budaya, dan etika kerja untuk UPNVT.',
+    difficulty: 'Menengah', duration: 30, objectives: ['Memilih respons situasi kerja yang profesional', 'Menghargai keragaman dan menjaga kolaborasi', 'Menggunakan teknologi secara etis'],
+    art: 'studio', accent: '#3D72CE', soft: '#D6E4FC', track: 'UPNVT',
   },
 ]
 
-export const interestTrack: Record<string, LearningTrack> = {
-  tk: 'tk',
-  sd: 'sd',
-  smp: 'smp',
-  sma: 'sma',
-  snbt: 'snbt',
-  skd: 'skd',
-  tka: 'tka',
-  teknologi: 'teknologi',
+const question = (
+  prompt: string,
+  a: string,
+  b: string,
+  c: string,
+  d: string,
+  correct: 'a' | 'b' | 'c' | 'd',
+  explanation: string,
+): QuestionSeed => ({ prompt, options: [a, b, c, d], correct, explanation })
+
+/** Konten fallback untuk topik UPN (sama materi, contoh disesuaikan kampus). */
+function upnModuleContent(slug: string): { lessons: LessonSeed[]; questions: QuestionSeed[] } {
+  const subject = slug.split('-')[1] ?? 'tps'
+  if (subject === 'twk') {
+    return {
+      lessons: [
+        {
+          title: 'Pancasila sebagai Dasar Negara',
+          duration: 8,
+          blocks: [
+            P('Pancasila adalah dasar negara dan ideologi bangsa Indonesia. Kelima sila menjadi pedoman dalam kehidupan bernegara dan berbangsa.'),
+            L('Ketuhanan Yang Maha Esa', 'Kemanusiaan yang adil dan beradab', 'Persatuan Indonesia', 'Kerakyatan yang dipimpin hikmat kebijaksanaan', 'Keadilan sosial bagi seluruh rakyat Indonesia'),
+            S('Kelima sila bukan lima hal terpisah, melainkan satu kebenaran yang terwujud dalam kehidupan bernegara.'),
+          ],
+        },
+        {
+          title: 'UUD 1945 dan Hukum Negara',
+          duration: 8,
+          blocks: [
+            P('UUD 1945 adalah konstitusi Indonesia yang mengatur kekuasaan negara, hak warga negara, dan pembagian lembaga.'),
+            L('Pasal dan ayat menjadi rujukan hukum', 'Pemisahan legislatif, eksekutif, dan yudikatif', 'Hak asasi manusia dilindungi negara', 'Perubahan UUD mengikuti prosedur yang ditetapkan'),
+            C('Setiap kebijakan negara harus selaras dengan konstitusi dan hukum yang berlaku.'),
+            S('UUD 1945 menjadi dasar hukum nasional; pelaksanaan pemerintahan harus berpihak pada kepentingan rakyat.'),
+          ],
+        },
+        {
+          title: 'Integritas, Bela Negara, dan Kewargaan',
+          duration: 9,
+          blocks: [
+            P('Integritas berarti konsisten antara nilai, janji, dan tindakan. Bela negara dapat dimulai dari tanggung jawab sehari-hari sebagai warga negara.'),
+            L('Menjaga kejujuran dalam memilih dan memutuskan', 'Ikut menjaga persatuan di tengah perbedaan', 'Memahami hak dan kewajiban warga negara', 'Menolak tindakan yang merusak kejujuran'),
+            S('Warga negara yang integritas dan sadar hak-kewajibannya ikut menjaga kebersihan dan keamanan bumi pertiwi.'),
+          ],
+        },
+      ],
+      questions: [
+        question('Sila pertama Pancasila adalah...', 'Ketuhanan Yang Maha Esa', 'Kemanusiaan yang adil', 'Persatuan Indonesia', 'Keadilan sosial', 'a', 'Sila pertama berbicara tentang Ketuhanan Yang Maha Esa.'),
+        question('UUD 1945 berperan sebagai...', 'acuan sekolah', 'dasar hukum negara', 'buku tahfidz', 'alat pemilu', 'b', 'UUD 1945 merupakan konstitusi dan dasar hukum negara.'),
+        question('Contoh tindakan integritas adalah...', 'mencuri uang kas', 'melaporkan temuan yang tidak menguntungkan diri', 'menyembunyikan kesalahan', 'menghindari tanggung jawab', 'b', 'Integritas berarti berani mengevaluasi dan melaporkan hal yang benar.'),
+      ],
+    }
+  }
+  if (subject === 'tiu') {
+    return {
+      lessons: [
+        {
+          title: 'Verbal: Sinonim, Antonim, dan Analogi',
+          duration: 9,
+          blocks: [
+            P('Bagian verbal menguji kemampuan memahami kata. Sinonim adalah kata yang maknanya mirip, antonim kebalikannya, dan analogi membandingkan dua pasangan yang berhubungan.'),
+            L('Sinonim: makna yang mirip', 'Antonim: makna yang berlawanan', 'Analogi: dua pasangan dengan relasi sama', 'Cari relasi lebih dulu sebelum memilih jawaban'),
+            S('Hubungan antarkata adalah kunci; pilih pasangan yang relasinya sama dengan pasangan soal.'),
+          ],
+        },
+        {
+          title: 'Numerik: Deret dan Perbandingan',
+          duration: 9,
+          blocks: [
+            P('Soal numerik meminta mengenali pola angka atau membandingkan besaran. Pola bisa berupa penjumlahan, pengurangan, perkalian, atau kombinasi keduanya.'),
+            L('Cari selisih antar suku', 'Cek apakah polanya berulang atau naik', 'Gunakan perbandingan untuk menilai besaran', 'Hitung ulang langkah yang meragukan'),
+            S('Untuk deret, uji beberapa kemungkinan pola sebelum memilih jawaban yang paling konsisten.'),
+          ],
+        },
+        {
+          title: 'Figural: Pola dan Matriks',
+          duration: 9,
+          blocks: [
+            P('Soal figural meminta menelusuri perubahan gambar atau pola. Meskipun disajikan dalam gambar, logikanya sama: tentukan aturan perpindahan lalu terapkan.'),
+            L('Perhatikan arah dan posisi setiap elemen', 'Cari bentuk yang tetap dan yang berubah', 'Coba terapkan aturan pada baris kedua', 'Pilih jawaban yang memenuhi semua pola'),
+            S('Pada matriks, setiap baris atau kolom biasanya mengikuti aturan yang sama; cek selisih dan posisi.'),
+          ],
+        },
+      ],
+      questions: [
+        question('Kata yang berlawanan dengan "berkilau" adalah...', 'cerah', 'redup', 'sangat', 'berseri', 'b', 'Berkilau berarti bercahaya; redup adalah lawannya.'),
+        question('Deret: 2, 4, 8, 16, ... angka berikutnya adalah...', '20', '24', '32', '64', 'c', 'Setiap suku dikali dua: 16 × 2 = 32.'),
+        question('Hubungan "kuda : kaki" mirip dengan...', 'mobil : roda', 'buah : kulit', 'langit : awan', 'rumah : pintu', 'a', 'Keduanya berpasangan sebagai benda dan bagian penopangnya.'),
+      ],
+    }
+  }
+  if (subject === 'tkp') {
+    return {
+      lessons: [
+        {
+          title: 'Situasi Kerja yang Profesional',
+          duration: 8,
+          blocks: [
+            P('Tes karakteristik menguji cara kamu memutuskan dalam situasi kerja. Jawaban terbaik biasanya yang profesional, etis, dan tetap berpihak pada tujuan bersama.'),
+            L('Fokus pada masalah, bukan menyalahkan orang', 'Pilih tindakan yang bisa dipertanggungjawabkan', 'Komunikasi dengan jelas dan sopan', 'Selesaikan sesuai tenggat yang realistis'),
+            S('Tindakan profesional adalah tindakan yang tepat secara etika dan efektif, bukan sekadar cepat.'),
+          ],
+        },
+        {
+          title: 'Sosial Budaya dan Kolaborasi Tim',
+          duration: 8,
+          blocks: [
+            P('Kerja dalam tim menuntut pemahaman perbedaan dan kemampuan bernegosiasi. Menghargai perbedaan membuat tim lebih kuat, bukan lebih rawan.'),
+            L('Dengarkan pendapat sebelum memutuskan', 'Bagikan tugas sesuai kelebihan', 'Jaga komunikasi terbuka', 'Selesaikan konflik dengan data dan rasa hormat'),
+            S('Kolaborasi baik muncul ketika setiap anggota merasa didengar dan tanggung jawabnya jelas.'),
+          ],
+        },
+        {
+          title: 'Etika, Teknologi, dan Tanggung Jawab',
+          duration: 9,
+          blocks: [
+            P('Teknologi membantu kerja, tetapi penggunaannya tetap tunduk pada etika dan tanggung jawab. Data pribadi, akurasi informasi, dan kejujuran laporan penting.'),
+            L('Konfirmasi informasi sebelum menyebarkannya', 'Jaga kerahasiaan data orang lain', 'Jangan menyembunyikan kesalahan', 'Tetapkan batas waktu penyelesaian'),
+            C('Memakai kecerdasan buatan untuk membantu, bukan menggantikan tanggung jawab manusia.'),
+            S('Etika kerja dan teknologi sejalan bila setiap tindakan tetap dapat dipertanggungjawabkan.'),
+          ],
+        },
+      ],
+      questions: [
+        question('Kesalahan data ditemukan sebelum laporan dikirim. Tindakan paling profesional adalah...', 'menyembunyikan kesalahan', 'mengoreksi dan melaporkan dengan jujur', 'mengirim apa adanya', 'menugaskan orang lain', 'b', 'Jujur dan cepat mengoreksi menunjukkan integritas.'),
+        question('Teman tim mengusung rencana yang merugikan orang lain. Respons terbaik adalah...', 'mengikuti tanpa bicara', 'menunjukkan kekhawatiran dan mencari alternatif', 'menghindari proyek', 'menyebarkan komentar di grup', 'b', 'Kritik yang sopan dan solutis melindungi kepentingan bersama.'),
+        question('Penggunaan data pribadi yang paling tepat adalah...', 'dibagikan sebanyak mungkin', 'hanya untuk keperluan yang sah dan diizinkan', 'diunggah ke media sosial', 'dibeli oleh siapa saja', 'b', 'Data pribadi harus dilindungi dan dipakai sesuai tujuan.'),
+      ],
+    }
+  }
+  return {
+    lessons: [
+      {
+        title: 'Logika dan Kesimpulan',
+        duration: 8,
+        blocks: [
+          P('Penalaran adalah proses menarik kesimpulan dari informasi yang diberikan. Dua cara berpikir yang sering muncul dalam soal TPS adalah penalaran induktif dan deduktif.'),
+          L('Induktif: dari banyak contoh ke pola umum', 'Deduktif: dari premis umum ke kesimpulan khusus', 'Kesimpulan harus konsisten dengan semua data', 'Waspadai kata kunci: semua, beberapa, tidak pernah'),
+          C('Jika salah satu premis tidak benar, kesimpulan yang ditarik juga bisa salah. Cek ulang data sebelum menyimpulkan.'),
+          S('Induktif menutup kesimpulan dari contoh, sedangkan deduktif membuka kesimpulan dari premis. Kesimpulan yang kuat harus didukung seluruh data.'),
+        ],
+      },
+      {
+        title: 'Pola Angka dan Rasio',
+        duration: 8,
+        blocks: [
+          P('Soal kuantitatif sering meminta menemukan pola atau membandingkan dua besaran. Rasio menunjukkan perbandingan nilai, sedangkan proporsi memastikan perbandingan tersebut tetap.'),
+          L('Pola: cari selisih atau penggandaan antar suku', 'Rasio a:b berarti a untuk setiap b', 'Sederhanakan rasio sebelum menghitung', 'Perhatikan satuan agar tidak tertukar'),
+          S('Temukan pola dengan menguji selisih atau perkalian, lalu pakai pola itu untuk melengkapi deret atau menyelesaikan soal rasio.'),
+        ],
+      },
+      {
+        title: 'Persentase, Rata-rata, dan Kecepatan',
+        duration: 9,
+        blocks: [
+          P('Persentase adalah bagian dari nilai per seratus. Rata-rata adalah jumlah semua nilai dibagi banyak nilai. Kecepatan menghubungkan jarak dan waktu.'),
+          L('Persentase = bagian / seluruh × 100%', 'Rata-rata = jumlah nilai / banyak nilai', 'Kecepatan = jarak / waktu', 'Cek hasil dengan perkiraan sederhana'),
+          C('Kenaikan 20% lalu penurunan 20% tidak selalu kembali ke angka awal karena basis perhitungannya berbeda.'),
+          S('Kuantitatif lebih cepat bila rumus diingat dan angka disederhanakan dulu sebelum dihitung.'),
+        ],
+      },
+    ],
+    questions: [
+      question('Penalaran induktif menarik kesimpulan...', 'dari satu premis umum ke contoh khas', 'dari banyak contoh ke pola umum', 'tanpa menggunakan data', 'hanya dari perasaan', 'b', 'Induktif berpindah dari banyak contoh ke pola umum.'),
+      question('Rasio 3:5 berarti...', 'untuk setiap 3 bagian A ada 5 bagian B', 'jumlah A dan B sama', 'A selalu lebih besar dari B', 'B adalah 3 bagian dari A', 'a', 'Rasio 3:5 menyatakan perbandingan 3 bagian terhadap 5 bagian.'),
+      question('Rata-rata dari 40, 50, 60, dan 70 adalah...', '50', '55', '60', '65', 'b', 'Jumlah 220 dibagi 4 menghasilkan 55.'),
+    ],
+  }
 }
 
-export const topics: Topic[] = topicSeeds.map((seed, index) => ({
-  ...seed,
-  id: `t${index + 1}`,
-  quizId: `q${index + 1}`,
-  lessons: (lessonContent[seed.slug] ?? []).map((lesson, index) => ({ ...lesson, id: `${seed.slug}-l${index + 1}` })),
-}))
+export const interestTrack: Record<string, LearningTrack> = {
+  upnvj: 'UPNVJ',
+  upnvy: 'UPNVY',
+  upnvt: 'UPNVT',
+}
 
-export const quizzes: Quiz[] = topics.map((topic) => examQuiz(topic.quizId, topic.title, questionContent[topic.slug] ?? []))
+export const topics: Topic[] = topicSeeds.map((seed, index) => {
+  const fallback = upnModuleContent(seed.slug)
+  return {
+    ...seed,
+    id: `t${index + 1}`,
+    quizId: `q${index + 1}`,
+    lessons: (lessonContent[seed.slug] ?? fallback.lessons).map((lesson, lessonIndex) => ({ ...lesson, id: `${seed.slug}-l${lessonIndex + 1}` })),
+  }
+})
+
+export const quizzes: Quiz[] = topics.map((topic) => {
+  const questions = questionContent[topic.slug] ?? upnModuleContent(topic.slug).questions
+  return examQuiz(topic.quizId, topic.title, questions)
+})
 
 export const games: Game[] = [
   { slug: 'brain-rush', title: 'Brain Rush', description: 'Jawab pertanyaan cepat, kejar skor tertinggi!', category: 'Brain', difficulty: 'Pemula', accent: '#2E60B8', xp: 20 },

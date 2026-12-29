@@ -6,6 +6,7 @@ import wilayahHandler from './api/wilayah.js'
 import sekolahHandler from './api/sekolah.js'
 import paymentCreateHandler from './api/payment/create.js'
 import paymentWebhookHandler from './api/payment/webhook.js'
+import simulatePaymentHandler from './api/dev/simulate-payment.js'
 
 function localApi(): Plugin {
   return {
@@ -17,6 +18,7 @@ function localApi(): Plugin {
         if (pathname === '/api/sekolah') return void sekolahHandler(req, res)
         if (pathname === '/api/payment/create') return void paymentCreateHandler(req, res)
         if (pathname === '/api/payment/webhook') return void paymentWebhookHandler(req, res)
+        if (pathname === '/api/dev/simulate-payment') return void simulatePaymentHandler(req, res)
         next()
       })
     },

@@ -58,14 +58,14 @@ export function Avatar({ color = DEFAULT_AVATAR, name, size = 36 }: { color?: st
   )
 }
 
-export function StatCard({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: string | number; hint?: string }) {
+export function StatCard({ icon, label, value, hint, title }: { icon: React.ReactNode; label: string; value: string | number; hint?: string; title?: string }) {
   return (
-    <div className="card flex items-center gap-3">
+    <div className="card flex h-full items-center gap-3" title={title}>
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">{icon}</span>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="truncate text-xs text-muted">{label}</p>
         <p className="font-display text-lg font-extrabold leading-tight">{value}</p>
-        {hint && <p className="text-[11px] text-muted">{hint}</p>}
+        {hint && <p className="truncate text-[11px] leading-snug text-muted">{hint}</p>}
       </div>
     </div>
   )

@@ -203,7 +203,11 @@ begin
 
   if v_next_status = 'PAID' then
     update public.registrations r
-    set registration_status = 'COMPLETED'
+    set
+      registration_status = 'COMPLETED',
+      account_status = 'ACTIVE',
+      account_created_at = coalesce(r.account_created_at, now()),
+      account_activated_at = now()
     where r.id = v_transaction.registration_id;
 
     update public.enrollments e

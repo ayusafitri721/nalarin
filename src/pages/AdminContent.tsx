@@ -17,7 +17,7 @@ const slugify = (value: string) => value.toLowerCase().trim().replace(/\s+/g, '-
 const blankTopic = (): Topic => ({
   id: `t${Date.now()}`,
   slug: '',
-  universeSlug: 'tk',
+  universeSlug: 'upnvj',
   title: '',
   description: '',
   difficulty: 'Pemula',
@@ -28,7 +28,7 @@ const blankTopic = (): Topic => ({
   art: 'island',
   accent: '#4E85FD',
   soft: '#EAF1FF',
-  track: 'tk',
+  track: 'UPNVJ',
 })
 
 const blankQuestion = (): QuizQuestion => ({
@@ -382,7 +382,7 @@ export default function AdminContent() {
             art: universe?.art ?? 'island',
             accent: universe?.accent ?? '#4E85FD',
             soft: universe?.soft ?? '#EAF1FF',
-            track: universe?.track ?? 'tk',
+            track: universe?.track ?? 'UPNVJ',
           })
         }
         if (!quizId) return

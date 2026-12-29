@@ -11,14 +11,9 @@ import { useActiveTrack } from '@/lib/activeTrack'
 type TrackFilter = 'Semua' | (typeof universes)[number]['track']
 
 const categoryArt: Record<string, string> = {
-  TK: 'topic-creative',
-  SD: 'topic-science',
-  SMP: 'topic-science',
-  SMA: 'topic-mind',
-  SNBT: 'topic-history',
-  SKD: 'topic-history',
-  TKA: 'topic-digital',
-  Teknologi: 'topic-digital',
+  UPNVJ: 'topic-creative',
+  UPNVY: 'topic-science',
+  UPNVT: 'topic-mind',
 }
 
 function topicArt(title: string): string {
@@ -82,13 +77,7 @@ export default function Explore() {
     return matchQuery && matchDifficulty && matchStatus && matchTrack && matchGrade
   })
 
-  const gradeOptions = track === 'sd'
-    ? [1, 2, 3, 4, 5, 6]
-    : track === 'smp'
-      ? [7, 8, 9]
-      : track === 'sma'
-        ? [10, 11, 12]
-        : []
+  const gradeOptions: number[] = []
 
   return (
     <div className="space-y-7">

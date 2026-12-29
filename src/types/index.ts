@@ -9,27 +9,16 @@ export interface ThemeState {
   backgroundStyle: 'minimal' | 'gradient' | 'pattern' | 'illustration'
 }
 
-export interface Interests {
-  tk: boolean
-  sd: boolean
-  smp: boolean
-  sma: boolean
-  snbt: boolean
-  skd: boolean
-  tka: boolean
-  teknologi: boolean
-}
-
 export interface OnboardingData {
   name: string
-  interests: string[]
+  upnCampus: string
   goals: string[]
   dailyGoal: number
   companion: string
   theme: ThemeState
 }
 
-export type LearningTrack = 'tk' | 'sd' | 'smp' | 'sma' | 'snbt' | 'skd' | 'tka' | 'teknologi'
+export type LearningTrack = 'UPNVJ' | 'UPNVY' | 'UPNVT' | 'semua'
 
 export interface Universe {
   id: string

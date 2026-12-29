@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { ArrowRight, BookOpen, Flame, Target, Trophy, Users, Lightning } from '@phosphor-icons/react'
-import { ProgressBar, SectionHeader, StatCard } from '@/components/ui'
+import { ArrowRight, BookOpen, Flame, Target, Trophy, Lightning } from '@phosphor-icons/react'
+import { EmptyState, ProgressBar, SectionHeader, StatCard } from '@/components/ui'
 import { companionAssets, companions, quests } from '@/data/content'
 import { useTopics } from '@/store/useContentStore'
 import { useAppStore } from '@/store/useAppStore'
@@ -12,15 +12,16 @@ import { useActiveTrack } from '@/lib/activeTrack'
 
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
-const interestTopics: Record<string, string[]> = {
-  tk: ['tk-warna-bentuk', 'tk-angka-huruf', 'tk-hewan-tumbuhan'],
-  sd: ['sd-1-berhitung', 'sd-2-membaca', 'sd-3-alam'],
-  smp: ['smp-7-matematika', 'smp-8-ipa', 'smp-9-ips'],
-  sma: ['sma-10-matematika', 'sma-11-fisika', 'sma-12-literasi'],
-  snbt: ['snbt-penalaran-umum', 'snbt-pengetahuan-umum', 'snbt-literasi-indonesia'],
-  skd: ['skd-twk', 'skd-tiu', 'skd-tkp'],
-  tka: ['tka-bahasa-indonesia', 'tka-matematika', 'tka-bahasa-inggris'],
-  teknologi: ['internet-works', 'teknologi-ai', 'teknologi-keamanan'],
+const campusTopics: Record<string, string[]> = {
+  UPNVJ: ['upnvj-tps-penalaran', 'upnvj-twk-kebangsaan', 'upnvj-tiu-intelegensia', 'upnvj-tkp-karakteristik'],
+  UPNVY: ['upnvy-tps-penalaran', 'upnvy-twk-kebangsaan', 'upnvy-tiu-intelegensia', 'upnvy-tkp-karakteristik'],
+  UPNVT: ['upnvt-tps-penalaran', 'upnvt-twk-kebangsaan', 'upnvt-tiu-intelegensia', 'upnvt-tkp-karakteristik'],
+}
+
+const campusNames: Record<string, string> = {
+  UPNVJ: 'UPN "Veteran" Jakarta',
+  UPNVY: 'UPN "Veteran" Yogyakarta',
+  UPNVT: 'UPN "Veteran" Jawa Timur',
 }
 
 function localDateKey(date: Date) {
@@ -48,17 +49,20 @@ export default function Dashboard() {
   const scopedTopics = activeTrack === 'semua' ? topics : topics.filter((topic) => topic.track === activeTrack)
 
   const recommendedTopics = useMemo(() => {
-    const interests = onboarding?.interests ?? []
+    const campus = onboarding?.upnCampus?.toLowerCase()
     const fallback = scopedTopics.slice(0, 3)
-    if (!interests.length) return fallback
-    const slugs = interests.flatMap((id) => interestTopics[id] ?? [])
+    if (!campus) return fallback
+    const slugs = campusTopics[campus] ?? []
     const picked = slugs
       .map((slug) => scopedTopics.find((topic) => topic.slug === slug))
       .filter((topic): topic is (typeof topics)[number] => Boolean(topic))
     const unique = Array.from(new Set(picked))
     return unique.length ? unique.slice(0, 3) : fallback
-  }, [onboarding?.interests, activeTrack])
+  }, [onboarding?.upnCampus, activeTrack])
   const companion = user?.companion ?? 'nori'
+  const campusCode = onboarding?.upnCampus?.toLowerCase() ?? ''
+  const campusFullName = campusCode ? campusNames[campusCode.toUpperCase()] ?? '' : ''
+  const totalLessons = topics.reduce((sum, topic) => sum + topic.lessons.length, 0)
 
   let backgroundHue = hueFromHex(accent) - 250
   if (backgroundHue > 180) backgroundHue -= 360
@@ -76,15 +80,18 @@ export default function Dashboard() {
     return { topic, done, total: lessonIds.length, percent: Math.round((lessonValue + quizValue) / 2) }
   })
   const recommendedIds = new Set(recommendedTopics.map((topic) => topic.id))
+  const topicsWithLessons = topicStates.filter((state) => state.topic.lessons.length > 0)
+  const playableStates = topicsWithLessons.length ? topicsWithLessons : topicStates
   const active = activeTrack === 'semua'
-    ? topicStates.find((t) => t.done > 0 && t.done < t.total)
-      ?? topicStates.find((t) => t.done < t.total)
-      ?? topicStates[0]
-    : topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done > 0 && t.done < t.total)
-      ?? topicStates.find((t) => recommendedIds.has(t.topic.id) && t.done < t.total)
-      ?? topicStates.find((t) => t.done > 0 && t.done < t.total)
-      ?? topicStates.find((t) => t.done < t.total)
-      ?? topicStates[0]
+    ? playableStates.find((t) => t.done > 0 && t.done < t.total)
+      ?? playableStates.find((t) => t.done < t.total)
+      ?? playableStates[0]
+    : playableStates.find((t) => recommendedIds.has(t.topic.id) && t.done > 0 && t.done < t.total)
+      ?? playableStates.find((t) => recommendedIds.has(t.topic.id) && t.done < t.total)
+      ?? playableStates.find((t) => t.done > 0 && t.done < t.total)
+      ?? playableStates.find((t) => t.done < t.total)
+      ?? playableStates[0]
+  const firstLesson = active?.topic.lessons[0]
 
   const activity = lastSevenDays().map((day) => ({
     day: day.label,
@@ -119,13 +126,25 @@ export default function Dashboard() {
   const dailyQuest = quests.find((quest) => quest.id === 'qd1')
   const questDone = Math.min(completed.length, dailyQuest?.target ?? 1)
 
-  const focusHistory = useFocusStore((state) => state.history)
+  const focusHistory = useFocusStore((state) => state.history) ?? []
   const dailyGoal = onboarding?.dailyGoal ?? 10
   const todayKey = new Date().toISOString().slice(0, 10)
   const focusMinutesToday = focusHistory
     .filter((session) => session.completedAt.slice(0, 10) === todayKey)
     .reduce((total, session) => total + session.minutes, 0)
   const targetPercent = dailyGoal > 0 ? Math.min(100, Math.round((focusMinutesToday / dailyGoal) * 100)) : 100
+
+  if (!active) {
+    return (
+      <div className="grid min-h-[60vh] place-items-center px-4">
+        <EmptyState
+          title="Belum ada materi"
+          description="Topik yang tersedia belum punya modul. Coba muat ulang atau pilih topik lain."
+          action={<Link to="/app/explore">Kembali ke Explore</Link>}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-7">
@@ -134,10 +153,17 @@ export default function Dashboard() {
         <p className="mt-1 text-sm text-muted">Lanjutkan dari tempat kamu berhenti terakhir kali.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          icon={<Target size={19} />}
+          label="Kampus target"
+          value={campusCode ? campusCode.toUpperCase() : '—'}
+          hint={campusCode ? (campusFullName.replace(/"/g, '') || 'kampus UPN') : 'Lengkapi onboarding dulu'}
+          title={campusCode ? `${campusFullName || 'kampus UPN'} · sesuai pendaftaranmu` : 'Kampus belum diatur'}
+        />
         <StatCard icon={<Flame size={19} />} label="Streak saat ini" value={`${user?.streak ?? 0} hari`} hint={`Terlama ${user?.longestStreak ?? 0} hari`} />
         <StatCard icon={<Lightning size={19} />} label="Total XP" value={(user?.xp ?? 0).toLocaleString('id-ID')} hint={`Level ${user?.level ?? 1}`} />
-        <StatCard icon={<Trophy size={19} />} label="Pelajaran selesai" value={completed.length} hint="Dari seluruh modul yang tersedia" />
+        <StatCard icon={<Trophy size={19} />} label="Pelajaran selesai" value={completed.length} hint={totalLessons > 0 ? `dari ${totalLessons} modul` : 'Dari seluruh modul yang tersedia'} />
       </div>
 
       <section className="card flex flex-wrap items-center gap-4">
@@ -189,7 +215,11 @@ export default function Dashboard() {
                     <ProgressBar value={active.percent} tone="rgba(255,255,255,.9)" className="flex-1 !h-2 !bg-white/25" />
                     <span className="text-xs font-bold text-white">{active.percent}%</span>
                   </div>
-                  <Link to={`/app/learn/${active.topic.lessons[0].id}`} className="btn mt-3 min-h-10 !bg-white !py-2 !text-[#153382]">Lanjutkan <ArrowRight size={15} /></Link>
+                  {firstLesson ? (
+                    <Link to={`/app/learn/${firstLesson.id}`} className="btn mt-3 min-h-10 !bg-white !py-2 !text-[#153382]">Lanjutkan <ArrowRight size={15} /></Link>
+                  ) : (
+                    <span className="mt-3 inline-flex w-fit items-center rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-white/90">Belum ada modul untuk topik ini</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -352,7 +382,9 @@ export default function Dashboard() {
       <section>
         <SectionHeader
           title="Pilih topik"
-          subtitle={recommendedTopics.length ? 'Dipilih sesuai minat yang kamu pilih saat onboarding.' : 'Topik yang bisa kamu mulai dari katalog Evenlyns.'}
+          subtitle={onboarding?.upnCampus
+            ? `Rekomendasi untuk ${campusFullName || 'kampus kamu'}. Silakan pilih topik yang ingin kamu pelajari.`
+            : 'Topik yang bisa kamu mulai dari katalog Evenlyns.'}
           href="/app/explore"
           linkLabel="Jelajahi"
         />
@@ -368,11 +400,6 @@ export default function Dashboard() {
           ))}
         </div>
       </section>
-
-      <div className="flex flex-wrap gap-3 text-xs text-muted">
-        <Link to="/app/games" className="inline-flex items-center gap-1 hover:text-accent"><BookOpen size={13} /> Mainkan game edukatif</Link>
-        <Link to="/app/friends" className="inline-flex items-center gap-1 hover:text-accent"><Users size={13} /> Lihat teman</Link>
-      </div>
     </div>
   )
 }

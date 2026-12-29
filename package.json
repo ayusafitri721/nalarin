@@ -28,10 +28,12 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.7",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22.15.21",
     "@types/react": "^19.1.5",
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4.1.7",
     "typescript": "~5.8.3",
     "vite": "^7.0.0",

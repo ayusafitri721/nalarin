@@ -8,10 +8,10 @@ export type QuestionSeed = {
   explanation: string
 }
 
-const P = (text: string): ContentBlock => ({ type: 'paragraph', text })
-const C = (text: string): ContentBlock => ({ type: 'callout', text })
-const L = (...items: string[]): ContentBlock => ({ type: 'list', items, text: '' })
-const S = (text: string): ContentBlock => ({ type: 'summary', text })
+export const P = (text: string): ContentBlock => ({ type: 'paragraph', text })
+export const C = (text: string): ContentBlock => ({ type: 'callout', text })
+export const L = (...items: string[]): ContentBlock => ({ type: 'list', items, text: '' })
+export const S = (text: string): ContentBlock => ({ type: 'summary', text })
 
 export function examQuiz(id: string, topicTitle: string, questions: QuestionSeed[]): Quiz {
   return {

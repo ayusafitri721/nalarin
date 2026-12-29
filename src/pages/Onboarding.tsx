@@ -3,20 +3,17 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Flame, Pencil, Books, Target } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets, companions, interestTrack } from '@/data/content'
+import { findUpnCampus } from '@/data/upnPrograms'
 import { defaultTheme, useAppStore } from '@/store/useAppStore'
 import { cn, hueFromHex } from '@/lib/utils'
 import { writeActiveTrack } from '@/lib/activeTrack'
+import { getRegistrationCampusByEmail, getRegistrationCampusFromStorage } from '@/lib/registrationApi'
 import type { ThemeState } from '@/types'
 
-const interests = [
-  { id: 'tk', label: 'TK', image: 'topic-creative', color: '#4E85FD' },
-  { id: 'sd', label: 'SD', image: 'topic-science', color: '#5E94F0' },
-  { id: 'smp', label: 'SMP', image: 'topic-science', color: '#3D72CE' },
-  { id: 'sma', label: 'SMA', image: 'topic-mind', color: '#2E60B8' },
-  { id: 'snbt', label: 'SNBT', image: 'topic-mind', color: '#4EA8FD' },
-  { id: 'skd', label: 'SKD', image: 'topic-history', color: '#2C6BD6' },
-  { id: 'tka', label: 'TKA', image: 'topic-digital', color: '#153382' },
-  { id: 'teknologi', label: 'Teknologi', image: 'topic-digital', color: '#72A2F5' },
+const campuses = [
+  { id: 'upnvj', label: 'UPNVJ', name: 'UPN "Veteran" Jakarta', color: '#4E85FD', image: 'topic-creative' },
+  { id: 'upnvy', label: 'UPNVY', name: 'UPN "Veteran" Yogyakarta', color: '#5E94F0', image: 'topic-science' },
+  { id: 'upnvt', label: 'UPNVT', name: 'UPN "Veteran" Jawa Timur', color: '#3D72CE', image: 'topic-mind' },
 ]
 
 const goals = [
@@ -28,6 +25,17 @@ const goals = [
 ]
 
 const dailyGoals = [5, 10, 20, 30]
+
+/** Resolusi nama kampus (full name dari pendaftaran) ke kode kampus onboarding. */
+function resolveCampusCode(targetUniversity: string): string | null {
+  const exact = findUpnCampus(targetUniversity)
+  if (exact) return exact.code.toLowerCase()
+  const upper = targetUniversity.toUpperCase()
+  for (const code of ['UPNVJ', 'UPNVY', 'UPNVT'] as const) {
+    if (upper.includes(code)) return code.toLowerCase()
+  }
+  return null
+}
 
 export default function Onboarding() {
   const navigate = useNavigate()
@@ -45,7 +53,8 @@ export default function Onboarding() {
   const initialName = saved?.name ?? (registeredName || storeName)
   const [name, setName] = useState(initialName)
   const [editingName, setEditingName] = useState(false)
-  const [selectedInterests, setSelectedInterests] = useState<string[]>(saved?.interests ?? [])
+  const [selectedCampus, setSelectedCampus] = useState<string>(saved?.upnCampus ?? '')
+  const [lockedCampus, setLockedCampus] = useState(false)
   const [selectedGoals, setSelectedGoals] = useState<string[]>(saved?.goals ?? [])
   const [dailyGoal, setDailyGoal] = useState(saved?.dailyGoal ?? 10)
   const [companion, setCompanion] = useState(saved?.companion ?? 'nori')
@@ -56,6 +65,38 @@ export default function Onboarding() {
     useAppStore.setState({ theme: defaultTheme })
     applyTheme()
   }, [saved?.theme, applyTheme])
+
+  // Kampus otomatis diambil dari pendaftaran user yang login (RPC → fallback localStorage).
+  // Jadi onboarding tidak menawarkan kampus yang berbeda dengan yang sudah didaftarkan.
+  useEffect(() => {
+    if (saved?.upnCampus) return
+    let cancelled = false
+    const email = useAppStore.getState().user?.email
+    if (!email) return
+
+    void (async () => {
+      const fromRpc = await getRegistrationCampusByEmail(email)
+      if (cancelled) return
+      if (fromRpc) {
+        const code = resolveCampusCode(fromRpc)
+        if (code) {
+          setSelectedCampus(code)
+          setLockedCampus(true)
+        }
+        return
+      }
+      const fromStorage = getRegistrationCampusFromStorage(email)
+      if (fromStorage) {
+        const code = resolveCampusCode(fromStorage)
+        if (code) {
+          setSelectedCampus(code)
+          setLockedCampus(true)
+        }
+      }
+    })()
+
+    return () => { cancelled = true }
+  }, [])
 
   const toggleGoal = (id: string) => {
     if (selectedGoals.includes(id)) {
@@ -69,25 +110,25 @@ export default function Onboarding() {
     setSelectedGoals([...selectedGoals, id])
   }
 
-  const applyTrackFromInterests = () => {
-    const track = selectedInterests.map((id) => interestTrack[id]).find(Boolean) ?? 'semua'
+  const applyTrackFromCampus = () => {
+    const track = interestTrack[selectedCampus] ?? 'semua'
     writeActiveTrack(track)
   }
 
   const next = () => {
     if (step < 7) { setStep(step + 1); return }
-    applyTrackFromInterests()
-    finishOnboarding({ name, interests: selectedInterests, goals: selectedGoals, dailyGoal, companion, theme: accent })
+    applyTrackFromCampus()
+    finishOnboarding({ name, upnCampus: selectedCampus, goals: selectedGoals, dailyGoal, companion, theme: accent })
     navigate('/app')
   }
 
   const back = () => (step > 1 ? setStep(step - 1) : navigate(-1))
 
   const skip = () => {
-    applyTrackFromInterests()
+    applyTrackFromCampus()
     finishOnboarding({
       name: name.trim() || useAppStore.getState().user?.name || 'Learner',
-      interests: selectedInterests,
+      upnCampus: selectedCampus,
       goals: selectedGoals,
       dailyGoal,
       companion,
@@ -98,7 +139,7 @@ export default function Onboarding() {
 
   const canContinue =
     step === 1 ? name.trim().length >= 2 :
-    step === 2 ? selectedInterests.length > 0 :
+    step === 2 ? selectedCampus.length > 0 :
     step === 3 ? selectedGoals.length > 0 :
     true
 
@@ -173,17 +214,27 @@ export default function Onboarding() {
             {step === 2 && (
               <div className="relative">
                 <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Mau fokus belajar ke mana?</h1>
-                <p className="mt-2 text-sm text-muted">Pilih satu jalur yang ingin kamu tekuni dulu.</p>
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {interests.map((it) => {
-                    const active = selectedInterests.includes(it.id)
+                <p className="mt-2 text-sm text-muted">
+                  {lockedCampus
+                    ? 'Kampus ini sudah dipilih saat pendaftaranmu dan otomatis terpilih.'
+                    : 'Pilih satu kampus UPN yang ingin kamu tekuni dulu.'}
+                </p>
+                {lockedCampus && (
+                  <p className="mt-2 rounded-xl bg-accent-soft px-3 py-2 text-xs font-semibold text-accent">
+                    Sesuai pendaftaranmu · tidak bisa diubah di onboarding
+                  </p>
+                )}
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {campuses.map((c) => {
+                    const active = selectedCampus === c.id
                     return (
-                      <button key={it.id} onClick={() => setSelectedInterests([it.id])} className={cn('relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all', active ? 'border-accent bg-accent-soft shadow-card' : 'border-line bg-surface hover:border-accent/50')} aria-pressed={active}>
+                      <button key={c.id} onClick={() => { if (!lockedCampus) setSelectedCampus(c.id) }} disabled={lockedCampus} className={cn('relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all', active ? 'border-accent bg-accent-soft shadow-card' : 'border-line bg-surface hover:border-accent/50', lockedCampus && !active ? 'opacity-60' : '', lockedCampus && 'cursor-default')} aria-pressed={active}>
                         {active && <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-accent text-white"><Check size={12} /></span>}
-                        <span className="grid h-12 w-14 place-items-center rounded-xl" style={{ background: `${it.color}22` }}>
-                          <img src={`/assets/evenlyns/landing/${it.image}.svg`} alt="" aria-hidden="true" className="h-11 w-12 object-contain" />
+                        <span className="grid h-12 w-14 place-items-center rounded-xl" style={{ background: `${c.color}22` }}>
+                          <img src={`/assets/evenlyns/landing/${c.image}.svg`} alt="" aria-hidden="true" className="h-11 w-12 object-contain" />
                         </span>
-                        <span className="font-display text-xs font-bold">{it.label}</span>
+                        <span className="font-display text-xs font-bold leading-tight">{c.label}</span>
+                        <span className="text-[10px] font-semibold text-muted">{c.name}</span>
                       </button>
                     )
                   })}
@@ -285,7 +336,7 @@ export default function Onboarding() {
                 <p className="mt-2 text-sm text-muted">Ini ringkasan pilihanmu. Kamu bisa mengubahnya kapan saja.</p>
                 <div className="mt-6 grid gap-2 text-left sm:grid-cols-2">
                   {[
-                    ['Minat', selectedInterests.map((i) => interests.find((x) => x.id === i)?.label).join(', ')],
+                    ['Kampus', campuses.find((c) => c.id === selectedCampus)?.label ?? 'Belum dipilih'],
                     ['Tujuan', `${selectedGoals.length} tujuan dipilih`],
                     ['Target harian', `${dailyGoal} menit`],
                     ['Companion', companions.find((c) => c.id === companion)?.name ?? 'Mochi'],

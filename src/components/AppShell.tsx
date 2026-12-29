@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, Bookmark, Check, CaretDown, Question, Compass, Flame, GameController, House, List, SidebarSimple, Sidebar, Path, Scroll, MagnifyingGlass, Gear, Cat, Timer, UserCircle, Users, X, Lightning } from '@phosphor-icons/react'
+import { Bell, Bookmark, Check, CaretDown, Question, Compass, Flame, House, List, SidebarSimple, Sidebar, Path, Scroll, MagnifyingGlass, Gear, Cat, Timer, UserCircle, X, Lightning } from '@phosphor-icons/react'
 import { cn, formatNumber } from '@/lib/utils'
 import { useActiveTrack } from '@/lib/activeTrack'
 import { useNotificationFeed } from '@/lib/useNotificationFeed'
@@ -19,11 +19,9 @@ const homeNav: NavEntry = { to: '/app', label: 'Home', icon: House, end: true }
 const mainNav: NavEntry[] = [
   { to: '/app/explore', label: 'Explore', icon: Compass },
   { to: '/app/journey', label: 'Journey', icon: Path },
-  { to: '/app/games', label: 'Games', icon: GameController },
   { to: '/app/quest', label: 'Quest', icon: Scroll },
   { to: '/app/focus', label: 'Fokus', icon: Timer },
   { to: '/app/koleksi', label: 'Koleksi', icon: Bookmark },
-  { to: '/app/friends', label: 'Friends', icon: Users },
 ]
 
 const bottomNav: NavEntry[] = [
@@ -36,8 +34,6 @@ const mobileNav: NavEntry[] = [
   { to: '/app', label: 'Home', icon: House, end: true },
   { to: '/app/explore', label: 'Explore', icon: Compass },
   { to: '/app/journey', label: 'Journey', icon: Path },
-  { to: '/app/games', label: 'Games', icon: GameController },
-  { to: '/app/friends', label: 'Friends', icon: Users },
 ]
 
 function NavItem({ item, onClick, compact }: { item: NavEntry; onClick?: () => void; compact?: boolean }) {

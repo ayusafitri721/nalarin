@@ -97,9 +97,15 @@ export default function TopicDetail() {
         </div>
       </section>
 
-      <button className="btn btn-primary w-full py-3" onClick={() => navigate(`/app/learn/${firstIncomplete.id}`)}>
-        <Play size={16} fill="currentColor" /> {progress > 0 ? 'Lanjutkan belajar' : 'Mulai dari modul pertama'}
-      </button>
+      {firstIncomplete ? (
+        <button className="btn btn-primary w-full py-3" onClick={() => navigate(`/app/learn/${firstIncomplete.id}`)}>
+          <Play size={16} fill="currentColor" /> {progress > 0 ? 'Lanjutkan' : 'Mulai Belajar'}
+        </button>
+      ) : (
+        <button type="button" className="btn btn-outline w-full py-3" onClick={() => showToast('Topik ini belum punya modul.', 'info')}>
+          <Play size={16} fill="currentColor" /> Belum ada modul
+        </button>
+      )}
     </div>
   )
 }

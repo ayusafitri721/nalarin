@@ -15,7 +15,7 @@ import {
 import { fetchWilayah, searchSchools, type SchoolOption, type WilayahOption } from '@/lib/schoolApi'
 import { schoolMajorOptions, smkMajorOther } from '@/data/schoolMajors'
 import { findUpnCampus, otherPathwayOption, upnCampuses } from '@/data/upnPrograms'
-import { checkEmailAvailable, listPublicPrograms, submitRegistration } from '@/lib/registrationApi'
+import { checkEmailAvailable, listPublicPrograms, saveRegistrationCampus, submitRegistration } from '@/lib/registrationApi'
 import { friendlyRegistrationError, RegistrationError } from '@/lib/registrationErrors'
 import {
   educationLevelLabel, formatRupiah, genderLabel,
@@ -378,6 +378,9 @@ export default function Registration() {
       } catch {
         // sessionStorage opsional; state navigasi tetap membawa data.
       }
+      // Simpan kampus pilihan untuk onboarding (fallback lokal).
+      const campusCode = findUpnCampus(data.targetUniversity)?.code.toLowerCase()
+      if (campusCode) saveRegistrationCampus(registration.email, campusCode)
       showToast('Pendaftaran berhasil dikirim.', 'success')
       navigate('/pendaftaran/sukses', { state: { registration }, replace: true })
     } catch (error) {

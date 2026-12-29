@@ -4,7 +4,7 @@ import type { LearningTrack } from '@/types'
 export type ActiveTrack = 'semua' | LearningTrack
 
 const KEY = 'evenlyns:active-track'
-const tracks: ActiveTrack[] = ['semua', 'tk', 'sd', 'smp', 'sma', 'snbt', 'skd', 'tka', 'teknologi']
+const tracks: ActiveTrack[] = ['semua', 'UPNVJ', 'UPNVY', 'UPNVT']
 const EVENT = 'evenlyns:track-change'
 
 export function readActiveTrack(): ActiveTrack {

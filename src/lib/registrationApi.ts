@@ -279,6 +279,48 @@ export async function getRegistrationStatus(registrationNumber: string, email: s
   return registration.registration_number != null ? mapRegistrationSummary(registration) : data.registration as RegistrationStatusSummary
 }
 
+export async function getRegistrationCampusByEmail(email: string): Promise<string | null> {
+  if (!email) return null
+  try {
+    const response = await callRpc<unknown>(
+      supabase,
+      'get_registration_onboarding',
+      { p_email: email },
+      () => ({ found: false }),
+    )
+    const data = asRecord(response)
+    if (data.found !== true) return null
+    return typeof data.target_university === 'string' && data.target_university.trim() ? data.target_university : null
+  } catch {
+    // RPC belum terpasang / gagal jaringan: lewati, onboarding tetap bisa dipakai.
+    return null
+  }
+}
+
+const REGISTRATION_CAMPUS_KEY = 'evenlyns:registration-campuses'
+
+/** Simpan kampus yang dipilih saat pendaftaran, kunci by email (fallback lokal). */
+export function saveRegistrationCampus(email: string, campusCode: string): void {
+  try {
+    const raw = localStorage.getItem(REGISTRATION_CAMPUS_KEY)
+    const map: Record<string, string> = raw ? JSON.parse(raw) : {}
+    map[email.trim().toLowerCase()] = campusCode
+    localStorage.setItem(REGISTRATION_CAMPUS_KEY, JSON.stringify(map))
+  } catch { /* storage opsional */ }
+}
+
+/** Baca kampus dari pendaftaran berdasarkan email (fallback lokal). */
+export function getRegistrationCampusFromStorage(email: string): string | null {
+  try {
+    const raw = localStorage.getItem(REGISTRATION_CAMPUS_KEY)
+    if (!raw) return null
+    const map: Record<string, string> = JSON.parse(raw)
+    return map[email.trim().toLowerCase()] ?? null
+  } catch {
+    return null
+  }
+}
+
 export async function fetchAdminRegistrations(): Promise<Registration[]> {
   const rows = await callRpc<unknown[]>(adminSupabase, 'admin_list_registrations', {}, () => localAdminListRegistrations())
   return Array.isArray(rows) ? rows.map(mapRegistration) : []
