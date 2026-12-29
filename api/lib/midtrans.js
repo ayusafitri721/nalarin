@@ -7,6 +7,12 @@ export function midtransConfig() {
   if (!serverKey || !clientKey) {
     throw new Error('MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY belum diatur.')
   }
+  if (isProduction && serverKey.startsWith('SB-')) {
+    throw new Error('MIDTRANS_IS_PRODUCTION=true tetapi MIDTRANS_SERVER_KEY masih kunci Sandbox (awalan SB-). Gunakan kunci Production.')
+  }
+  if (!isProduction && !serverKey.startsWith('SB-')) {
+    throw new Error('MIDTRANS_IS_PRODUCTION=false tetapi MIDTRANS_SERVER_KEY bukan kunci Sandbox. Pastikan menggunakan kunci Sandbox untuk development.')
+  }
   return {
     serverKey,
     clientKey,

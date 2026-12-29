@@ -280,7 +280,10 @@ export async function exportAuditXlsx(rows: AdminAuditRow[], options: AuditExpor
 
 export function exportAuditCsv(rows: AdminAuditRow[]): void {
   const header = ['No.', 'Waktu (WIB)', 'Aksi', 'Entitas', 'Pendaftaran', 'Status bayar', 'Nominal (Rp) sudah dibayar', 'Aktor', 'Catatan']
-  const escapeCell = (value: string) => `"${value.replace(/"/g, '""')}"`
+  const escapeCell = (value: string) => {
+    const safe = value !== '-' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+    return `"${safe.replace(/"/g, '""')}"`
+  }
   const lines = rows.map((row, index) => {
     const amount = paidAmount(row)
     return [

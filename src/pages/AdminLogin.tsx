@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeSlash, Lock, Envelope, ShieldCheck } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { adminSupabase, isSupabaseConfigured } from '@/lib/supabase'
-import { isAdmin } from '@/lib/adminAuth'
+import { fetchAdminAccess } from '@/lib/adminAccess'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -15,9 +15,12 @@ export default function AdminLogin() {
 
   useEffect(() => {
     if (!adminSupabase) return
-    adminSupabase.auth.getUser().then(({ data }) => {
-      if (isAdmin(data.user?.email)) navigate('/admin', { replace: true })
+    let active = true
+    void adminSupabase.auth.getUser().then(async ({ data }) => {
+      const access = await fetchAdminAccess(data.user?.email ?? null)
+      if (active && access.isAdmin) navigate('/admin', { replace: true })
     })
+    return () => { active = false }
   }, [navigate])
 
   const submit = async (event: React.FormEvent) => {
@@ -27,18 +30,19 @@ export default function AdminLogin() {
       setError('Supabase belum dikonfigurasi. Isi .env.local dulu.')
       return
     }
-    if (!isAdmin(email)) {
-      setError('Email ini tidak terdaftar sebagai admin.')
-      return
-    }
     setLoading(true)
-    const { error: authError } = await adminSupabase.auth.signInWithPassword({ email, password })
-    setLoading(false)
-    if (authError) {
-      setError('Email atau password salah.')
-      return
+    const { error: authError } = await adminSupabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (!authError) {
+      const access = await fetchAdminAccess(email.trim())
+      if (access.isAdmin) {
+        setLoading(false)
+        navigate('/admin', { replace: true })
+        return
+      }
+      await adminSupabase.auth.signOut({ scope: 'global' })
     }
-    navigate('/admin', { replace: true })
+    setLoading(false)
+    setError('Email atau password salah.')
   }
 
   return (

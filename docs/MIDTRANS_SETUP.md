@@ -13,13 +13,16 @@ Jalankan `supabase/migrations/0008_payment_gateway.sql` di Supabase SQL Editor s
 3. Jika sudah siap produksi, ambil kredensial dari dashboard **Production** dan verifikasi akun bisnis di Midtrans.
 
 ## 3. Isi environment variable (Vercel → Settings → Environment Variables)
-| Nama | Nilai |
-| --- | --- |
-| `SUPABASE_URL` | Project URL Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key Supabase (rahasia, jangan pakai `VITE_`) |
-| `MIDTRANS_SERVER_KEY` | Server Key Midtrans |
-| `MIDTRANS_CLIENT_KEY` | Client Key Midtrans |
-| `MIDTRANS_IS_PRODUCTION` | `false` untuk sandbox, `true` untuk produksi |
+| Nama | Nilai | Prefix |
+| --- | --- | --- |
+| `SUPABASE_URL` | Project URL Supabase | (tidak ada) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key Supabase (rahasia, jangan pakai `VITE_`) | (tidak ada) |
+| `MIDTRANS_SERVER_KEY` | Server Key Midtrans | (tidak ada) |
+| `MIDTRANS_CLIENT_KEY` | Client Key Midtrans | (tidak ada) |
+| `MIDTRANS_IS_PRODUCTION` | `false` untuk sandbox, `true` untuk produksi | (tidak ada) |
+| `VITE_MIDTRANS_IS_PRODUCTION` | `false` untuk sandbox, `true` untuk produksi | `VITE_` |
+
+Server & service role key **tidak pernah** dikirim ke browser. Hanya `VITE_MIDTRANS_IS_PRODUCTION` yang dibutuhkannya (untuk indikator mode sandbox di UI).
 
 Untuk development lokal, isi di `.env.local` dengan nama yang sama.
 

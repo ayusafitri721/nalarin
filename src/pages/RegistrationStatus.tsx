@@ -5,6 +5,7 @@ import { Logo } from '@/components/Illustrations'
 import {
   AccountStatusBadge, PaymentStatusBadge, RegistrationStatusBadge,
 } from '@/components/RegistrationBadges'
+import { SandboxBadge } from '@/components/SandboxBadge'
 import { getRegistrationStatus } from '@/lib/registrationApi'
 import { friendlyRegistrationError } from '@/lib/registrationErrors'
 import { formatDateTime, formatRupiah } from '@/lib/registrationFormat'
@@ -119,10 +120,13 @@ export default function RegistrationStatus() {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-12">
-        <div className="mb-6">
-          <span className="pill">Status Pendaftaran</span>
-          <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">Cek Status Pendaftaran</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Masukkan nomor pendaftaran dan email yang kamu gunakan saat mendaftar.</p>
+        <div className="mb-6 flex items-start justify-between gap-3">
+          <div>
+            <span className="pill">Status Pendaftaran</span>
+            <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">Cek Status Pendaftaran</h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted">Masukkan nomor pendaftaran dan email yang kamu gunakan saat mendaftar.</p>
+          </div>
+          <SandboxBadge />
         </div>
 
         <form onSubmit={submit} className="card space-y-4" noValidate>

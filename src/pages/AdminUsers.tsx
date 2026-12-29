@@ -4,6 +4,7 @@ import { Pagination } from '@/components/Pagination'
 import { Select } from '@/components/Select'
 import { Avatar, EmptyState, StatCard } from '@/components/ui'
 import { adminEmails } from '@/lib/adminAuth'
+import { fetchAdminAccess } from '@/lib/adminAccess'
 import { fetchAdminUsers, type AdminUser, type AdminUsersResult } from '@/lib/adminUsers'
 import { cn, formatNumber } from '@/lib/utils'
 
@@ -20,8 +21,13 @@ export default function AdminUsers() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('semua')
   const [page, setPage] = useState(1)
+  const [adminEmailSet, setAdminEmailSet] = useState<Set<string>>(() => new Set(adminEmails))
 
   useEffect(() => { setPage(1) }, [query, filter])
+
+  useEffect(() => {
+    void fetchAdminAccess(null).then((access) => setAdminEmailSet(new Set(access.emails.map((item) => item.toLowerCase()))))
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -33,7 +39,7 @@ export default function AdminUsers() {
 
   const users = result?.status === 'ready' ? result.users : []
   const onboarded = users.filter((user) => user.onboardingDone).length
-  const admins = users.filter((user) => adminEmails.includes(user.email.toLowerCase())).length
+  const admins = users.filter((user) => adminEmailSet.has(user.email.toLowerCase())).length
   const active = users.filter((user) => user.lastSignInAt && Date.now() - new Date(user.lastSignInAt).getTime() < week).length
 
   const visible = useMemo(() => {
@@ -41,13 +47,12 @@ export default function AdminUsers() {
     return users.filter((user) => {
       const matchesTerm = !term || [user.name, user.username, user.email].some((value) => value.toLowerCase().includes(term))
       if (!matchesTerm) return false
-      const isAdmin = adminEmails.includes(user.email.toLowerCase())
       if (filter === 'onboarding') return user.onboardingDone
       if (filter === 'belum') return !user.onboardingDone
-      if (filter === 'admin') return isAdmin
+      if (filter === 'admin') return adminEmailSet.has(user.email.toLowerCase())
       return true
     })
-  }, [users, query, filter])
+  }, [adminEmailSet, users, query, filter])
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -149,7 +154,7 @@ export default function AdminUsers() {
               <div className="px-4 py-12 text-center text-sm text-muted">Tidak ada pengguna yang cocok dengan pencarian ini.</div>
             ) : (
               <ul className="divide-y divide-line">
-                {pageUsers.map((user, index) => <UserRow key={user.id} user={user} number={(currentPage - 1) * PAGE_SIZE + index + 1} />)}
+                {pageUsers.map((user, index) => <UserRow key={user.id} user={user} number={(currentPage - 1) * PAGE_SIZE + index + 1} adminEmailSet={adminEmailSet} />)}
               </ul>
             )}
             <Pagination
@@ -166,8 +171,8 @@ export default function AdminUsers() {
   )
 }
 
-function UserRow({ user, number }: { user: AdminUser; number: number }) {
-  const isAdmin = adminEmails.includes(user.email.toLowerCase())
+function UserRow({ user, number, adminEmailSet }: { user: AdminUser; number: number; adminEmailSet: Set<string> }) {
+  const isAdmin = adminEmailSet.has(user.email.toLowerCase())
   return (
     <li className="grid grid-cols-1 items-center gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex min-w-0 items-center gap-3">

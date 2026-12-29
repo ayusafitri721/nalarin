@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, CircleNotch, Copy, CreditCard, FileMagnifyingGlass, ChatCircle } from '@phosphor-icons/react'
 import { Check } from '@/components/CheckIcon'
 import { Logo } from '@/components/Illustrations'
+import { SandboxBadge } from '@/components/SandboxBadge'
 import {
   AccountStatusBadge, PaymentStatusBadge, RegistrationStatusBadge,
 } from '@/components/RegistrationBadges'
@@ -195,6 +196,7 @@ export default function RegistrationSuccess() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
+              <SandboxBadge />
               <RegistrationStatusBadge status={displayRegistrationStatus} />
               <PaymentStatusBadge status={displayPaymentStatus} />
               <AccountStatusBadge status={displayAccountStatus} />
