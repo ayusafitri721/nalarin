@@ -16,14 +16,12 @@ export default async function handler(req, res) {
   if (!/^\d{4}(\d{2})?$/.test(kodeWilayah)) {
     return sendJson(res, 400, { error: 'Kode wilayah tidak valid.' })
   }
-  if (!ALLOWED_LEVELS.has(bentukPendidikan)) {
-    return sendJson(res, 400, { error: 'Jenjang pendidikan tidak valid.' })
-  }
-
   const url = new URL('https://sekolah.devapi.id/sekolah')
   url.searchParams.set('nama', nama)
   url.searchParams.set('kode_wilayah', kodeWilayah)
-  url.searchParams.set('bentuk_pendidikan', bentukPendidikan)
+  if (ALLOWED_LEVELS.has(bentukPendidikan)) {
+    url.searchParams.set('bentuk_pendidikan', bentukPendidikan)
+  }
   url.searchParams.set('limit', String(limit))
 
   try {

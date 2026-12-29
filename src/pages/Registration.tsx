@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -116,6 +116,7 @@ export default function Registration() {
   const [manualSchool, setManualSchool] = useState(false)
   const [manualMajor, setManualMajor] = useState(false)
   const [selectedFaculty, setSelectedFaculty] = useState('')
+  const emailCheckTimeout = useRef<number | null>(null)
 
   const {
     register, handleSubmit, watch, setValue, setError, trigger, getValues,
@@ -156,6 +157,38 @@ export default function Registration() {
   const statementConfirmed = watch('statementConfirmed')
   const privacyAgreed = watch('privacyAgreed')
 
+  // Deteksi autofill / ketik email: cek ketersediaan ke backend setelah jeda.
+  useEffect(() => {
+    if (emailCheckTimeout.current !== null) {
+      window.clearTimeout(emailCheckTimeout.current)
+      emailCheckTimeout.current = null
+    }
+    const email = values.email.trim().toLowerCase()
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailAvailable(true)
+      setEmailChecking(false)
+      return
+    }
+    setEmailChecking(true)
+    emailCheckTimeout.current = window.setTimeout(async () => {
+      const available = await checkEmailAvailable(email)
+      setEmailChecking(false)
+      setEmailAvailable(available)
+      if (!available) {
+        setError('email', { type: 'manual', message: 'Email ini sudah terdaftar. Gunakan email lain.' })
+      } else if (errors.email?.type === 'manual') {
+        setError('email', { type: 'manual', message: '' })
+      }
+    }, 400)
+
+    return () => {
+      if (emailCheckTimeout.current !== null) {
+        window.clearTimeout(emailCheckTimeout.current)
+        emailCheckTimeout.current = null
+      }
+    }
+  }, [values.email])
+
   const loadPrograms = async () => {
     setProgramsLoading(true)
     setProgramsError('')
@@ -193,6 +226,7 @@ export default function Registration() {
 
   const level = values.educationLevel ?? ''
   const isOtherLevel = level === 'OTHER'
+  const isGapYear = level === 'GAP_YEAR'
   const majorChoices = schoolMajorOptions(level)
   const majorSelectChoices = majorChoices.filter((item) => item !== smkMajorOther)
   const showMajor = level === 'SMA' || level === 'MA' || level === 'SMK' || isOtherLevel
@@ -208,7 +242,7 @@ export default function Registration() {
 
   useEffect(() => {
     const term = schoolQuery.trim()
-    if (isOtherLevel || manualSchool || schoolPicked || !schoolOpen || !term || !schoolCode) {
+    if (isOtherLevel || isGapYear || manualSchool || schoolPicked || !schoolOpen || !term || !schoolCode) {
       setSchoolResults([])
       setSchoolSearching(false)
       setSchoolSearchError('')
