@@ -229,7 +229,7 @@ export default function Registration() {
   const isGapYear = level === 'GAP_YEAR'
   const majorChoices = schoolMajorOptions(level)
   const majorSelectChoices = majorChoices.filter((item) => item !== smkMajorOther)
-  const showMajor = level === 'SMA' || level === 'MA' || level === 'SMK' || isOtherLevel
+  const showMajor = level === 'SMA' || level === 'SMK' || isOtherLevel
   const cityOption = wilayah.find((item) => item.code === values.cityCode)
   const schoolCityOption = wilayah.find((item) => item.code === values.schoolCityCode)
   const schoolCode = schoolCityOption?.schoolCode ?? cityOption?.schoolCode ?? ''

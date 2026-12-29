@@ -102,7 +102,7 @@ function validateInput(input: RegistrationInput): string | null {
   if (input.gender && !['LAKI_LAKI', 'PEREMPUAN'].includes(input.gender)) return 'Jenis kelamin tidak valid.'
   if (input.dateOfBirth && Number.isNaN(new Date(input.dateOfBirth).getTime())) return 'Tanggal lahir tidak valid.'
   if (input.schoolName.trim().length < 2) return 'Asal sekolah wajib diisi.'
-  if (!['SMA', 'SMK', 'MA', 'GAP_YEAR', 'OTHER'].includes(input.educationLevel)) return 'Jenjang pendidikan tidak valid.'
+  if (!['SMA', 'SMK', 'GAP_YEAR', 'OTHER'].includes(input.educationLevel)) return 'Jenjang pendidikan tidak valid.'
   if (input.educationLevel === 'OTHER' && !input.educationLevelOther.trim()) return 'Sebutkan jenjang pendidikan lainnya.'
   if (!Number.isInteger(input.graduationYear) || input.graduationYear < 2000 || input.graduationYear > 2100) return 'Tahun kelulusan tidak valid.'
   if (input.city.trim().length < 2) return 'Kota domisili wajib diisi.'

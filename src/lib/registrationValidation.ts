@@ -9,7 +9,6 @@ export const genderOptions = [
 export const educationLevelOptions = [
   { value: 'SMA', label: 'SMA' },
   { value: 'SMK', label: 'SMK' },
-  { value: 'MA', label: 'MA' },
   { value: 'GAP_YEAR', label: 'Gap Year' },
   { value: 'OTHER', label: 'Other' },
 ]
@@ -51,7 +50,7 @@ export const registrationSchema = z.object({
   schoolName: z.string().refine((value) => value.trim().length >= 2, 'Nama sekolah wajib diisi'),
   schoolNpsn: z.string().optional(),
   educationLevel: z.string().min(1, 'Pilih jenjang pendidikan').refine(
-    (value) => ['SMA', 'SMK', 'MA', 'GAP_YEAR', 'OTHER'].includes(value),
+    (value) => ['SMA', 'SMK', 'GAP_YEAR', 'OTHER'].includes(value),
     'Pilih jenjang pendidikan',
   ),
   educationLevelOther: z.string().optional(),

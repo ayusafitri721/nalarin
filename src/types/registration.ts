@@ -41,7 +41,7 @@ export interface ProgramSaveInput {
   status: ProgramStatus
 }
 
-export type EducationLevel = 'SMA' | 'SMK' | 'MA' | 'GAP_YEAR' | 'OTHER'
+export type EducationLevel = 'SMA' | 'SMK' | 'GAP_YEAR' | 'OTHER'
 export type RegistrationStatus = 'PENDING_PAYMENT' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED'
 export type PaymentStatus = 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'EXPIRED' | 'REFUNDED'
 export type AccountStatus = 'NOT_CREATED' | 'INVITED' | 'ACTIVE' | 'SUSPENDED'
