@@ -343,7 +343,7 @@ export const companions = [
 ]
 
 export const companionAssets: Record<string, string> = {
-  nori: '/assets/evenlyns/avatar-default.svg',
+  nori: '/assets/evenlyns/companion-nori.svg',
   kiko: '/assets/evenlyns/companion-kiko.svg',
   mimo: '/assets/evenlyns/companion-mimo.svg',
   lumi: '/assets/evenlyns/companion-lumi.svg',

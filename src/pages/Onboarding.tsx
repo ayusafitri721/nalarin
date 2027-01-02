@@ -4,11 +4,12 @@ import { ArrowLeft, ArrowRight, BookOpen, Brain, Flame, Pencil, Books, Target } 
 import { Check } from '@/components/CheckIcon'
 import { Logo } from '@/components/Illustrations'
 import { accentPresets, companionAssets, companions, interestTrack } from '@/data/content'
-import { findUpnCampus } from '@/data/upnPrograms'
+import { findUpnCampus, upnCampuses } from '@/data/upnPrograms'
 import { defaultTheme, useAppStore } from '@/store/useAppStore'
 import { cn, hueFromHex } from '@/lib/utils'
 import { writeActiveTrack } from '@/lib/activeTrack'
-import { getRegistrationCampusByEmail, getRegistrationCampusFromStorage } from '@/lib/registrationApi'
+import { DEFAULT_AVATAR } from '@/lib/avatarImage'
+import { getRegistrationOnboardingByEmail, getRegistrationCampusFromStorage, type RegistrationOnboardingInfo } from '@/lib/registrationApi'
 import type { ThemeState } from '@/types'
 
 const campuses = [
@@ -18,11 +19,11 @@ const campuses = [
 ]
 
 const goals = [
-  { id: 'knowledge', label: 'Memperluas pengetahuan umum', icon: BookOpen },
-  { id: 'thinking', label: 'Mengembangkan kemampuan berpikir', icon: Brain },
-  { id: 'skill', label: 'Mempelajari keterampilan baru', icon: Books },
-  { id: 'career', label: 'Mendukung kebutuhan akademik atau pekerjaan', icon: Target },
-  { id: 'explore', label: 'Mengeksplorasi hal baru', icon: Flame },
+  { id: 'literasi', label: 'Kuasai Tes Literasi Bela Negara (UPNVJ)', icon: BookOpen },
+  { id: 'skolastik', label: 'Siap subtes Potensi Skolastik & Bela Negara (UPNVY)', icon: Brain },
+  { id: 'akademik', label: 'Perkuat materi akademik & UTBK (UPNVT)', icon: Books },
+  { id: 'tryout', label: 'Latihan soal harian dan try out mingguan', icon: Target },
+  { id: 'strategi', label: 'Pelajari strategi pengerjaan & jalur seleksi', icon: Flame },
 ]
 
 const dailyGoals = [5, 10, 20, 30]
@@ -56,6 +57,7 @@ export default function Onboarding() {
   const [editingName, setEditingName] = useState(false)
   const [selectedCampus, setSelectedCampus] = useState<string>(saved?.upnCampus ?? '')
   const [lockedCampus, setLockedCampus] = useState(false)
+  const [registeredInfo, setRegisteredInfo] = useState<RegistrationOnboardingInfo | null>(null)
   const [selectedGoals, setSelectedGoals] = useState<string[]>(saved?.goals ?? [])
   const [dailyGoal, setDailyGoal] = useState(saved?.dailyGoal ?? 10)
   const [companion, setCompanion] = useState(saved?.companion ?? 'nori')
@@ -76,22 +78,31 @@ export default function Onboarding() {
     if (!email) return
 
     void (async () => {
-      const fromRpc = await getRegistrationCampusByEmail(email)
+      const fromRpc = await getRegistrationOnboardingByEmail(email)
       if (cancelled) return
       if (fromRpc) {
-        const code = resolveCampusCode(fromRpc)
+        const code = resolveCampusCode(fromRpc.university)
         if (code) {
           setSelectedCampus(code)
           setLockedCampus(true)
+          setRegisteredInfo(fromRpc)
         }
         return
       }
       const fromStorage = getRegistrationCampusFromStorage(email)
+      if (cancelled) return
       if (fromStorage) {
         const code = resolveCampusCode(fromStorage)
         if (code) {
+          const campus = upnCampuses.find((item) => item.code.toLowerCase() === code)
           setSelectedCampus(code)
           setLockedCampus(true)
+          setRegisteredInfo({
+            university: campus?.name ?? fromStorage,
+            studyProgram: '',
+            studyProgram2: '',
+            registrationNumber: '',
+          })
         }
       }
     })()
@@ -186,8 +197,8 @@ export default function Onboarding() {
             {step === 1 && (
               <div className="relative text-center">
                 <img
-                  src={companionAssets.nori}
-                  alt="Mochi, teman belajar Evenlyns"
+                  src={DEFAULT_AVATAR}
+                  alt="Rusa, teman belajar Evenlyns"
                   className="mx-auto h-[150px] w-[150px] object-contain drop-shadow-[0_12px_18px_rgba(15,35,82,.18)]"
                 />
                 <h1 className="mt-4 font-display text-2xl font-extrabold sm:text-3xl">Selamat datang, {name || 'Learner'} di Evenlyns!</h1>
@@ -214,40 +225,52 @@ export default function Onboarding() {
 
             {step === 2 && (
               <div className="relative">
-                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Mau fokus belajar ke mana?</h1>
+                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
+                  {lockedCampus ? 'Target pendaftaranmu sudah tercatat' : 'Mau fokus belajar ke mana?'}
+                </h1>
                 <p className="mt-2 text-sm text-muted">
                   {lockedCampus
-                    ? 'Kampus ini sudah dipilih saat pendaftaranmu dan otomatis terpilih.'
+                    ? 'Kampus dan program studi ini diambil dari pendaftaranmu, jadi tidak perlu dipilih ulang.'
                     : 'Pilih satu kampus UPN yang ingin kamu tekuni dulu.'}
                 </p>
-                {lockedCampus && (
-                  <p className="mt-2 rounded-xl bg-accent-soft px-3 py-2 text-xs font-semibold text-accent">
-                    Sesuai pendaftaranmu · tidak bisa diubah di onboarding
-                  </p>
+                {lockedCampus && registeredInfo ? (
+                  <div className="mt-6 rounded-2xl border border-accent bg-accent-soft p-5">
+                    <div className="flex items-start gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-white"><Check size={18} /></span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-accent">Sesuai pendaftaranmu · tidak bisa diubah di onboarding</p>
+                        <p className="mt-1 font-display text-lg font-extrabold">{registeredInfo.university}</p>
+                        {registeredInfo.studyProgram && <p className="mt-2 text-xs font-semibold text-muted">Pilihan 1: {registeredInfo.studyProgram}</p>}
+                        {registeredInfo.studyProgram2 && <p className="mt-1 text-xs font-semibold text-muted">Pilihan 2: {registeredInfo.studyProgram2}</p>}
+                        {registeredInfo.registrationNumber && <p className="mt-3 text-[11px] font-bold text-accent">No. pendaftaran {registeredInfo.registrationNumber}</p>}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {campuses.map((c) => {
+                      const active = selectedCampus === c.id
+                      return (
+                        <button key={c.id} onClick={() => setSelectedCampus(c.id)} className={cn('relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all', active ? 'border-accent bg-accent-soft shadow-card' : 'border-line bg-surface hover:border-accent/50')} aria-pressed={active}>
+                          {active && <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-accent text-white"><Check size={12} /></span>}
+                          <span className="grid h-12 w-14 place-items-center rounded-xl" style={{ background: `${c.color}22` }}>
+                            <img src={`/assets/evenlyns/landing/${c.image}.svg`} alt="" aria-hidden="true" className="h-11 w-12 object-contain" />
+                          </span>
+                          <span className="font-display text-xs font-bold leading-tight">{c.label}</span>
+                          <span className="text-[10px] font-semibold text-muted">{c.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
                 )}
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {campuses.map((c) => {
-                    const active = selectedCampus === c.id
-                    return (
-                      <button key={c.id} onClick={() => { if (!lockedCampus) setSelectedCampus(c.id) }} disabled={lockedCampus} className={cn('relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all', active ? 'border-accent bg-accent-soft shadow-card' : 'border-line bg-surface hover:border-accent/50', lockedCampus && !active ? 'opacity-60' : '', lockedCampus && 'cursor-default')} aria-pressed={active}>
-                        {active && <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-accent text-white"><Check size={12} /></span>}
-                        <span className="grid h-12 w-14 place-items-center rounded-xl" style={{ background: `${c.color}22` }}>
-                          <img src={`/assets/evenlyns/landing/${c.image}.svg`} alt="" aria-hidden="true" className="h-11 w-12 object-contain" />
-                        </span>
-                        <span className="font-display text-xs font-bold leading-tight">{c.label}</span>
-                        <span className="text-[10px] font-semibold text-muted">{c.name}</span>
-                      </button>
-                    )
-                  })}
-                </div>
               </div>
             )}
 
             {step === 3 && (
               <div className="relative">
-                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Apa tujuan belajarmu?</h1>
-                <p className="mt-2 text-sm text-muted">Pilih satu sampai tiga tujuan agar rekomendasi lebih sesuai.</p>
-                <p className="mt-1 text-[11px] font-bold text-accent">Maksimal 3 tujuan · {selectedGoals.length}/3 dipilih</p>
+                <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Fokus persiapan apa yang paling kamu butuhkan?</h1>
+                <p className="mt-2 text-sm text-muted">Pilih satu sampai tiga fokus agar latihan dan materi yang direkomendasikan sesuai jalur UPN-mu.</p>
+                <p className="mt-1 text-[11px] font-bold text-accent">Maksimal 3 fokus · {selectedGoals.length}/3 dipilih</p>
                 <div className="mt-6 space-y-2.5">
                   {goals.map((g) => {
                     const Icon = g.icon
@@ -277,7 +300,7 @@ export default function Onboarding() {
                   ))}
                 </div>
                 <div className="mt-6 flex items-center gap-3 rounded-2xl bg-accent-soft p-4">
-                  <img src={companionAssets.nori} alt="" aria-hidden="true" className="h-16 w-16 shrink-0 object-contain" />
+                  <img src={DEFAULT_AVATAR} alt="" aria-hidden="true" className="h-16 w-16 shrink-0 object-contain" />
                   <p className="text-xs leading-relaxed text-muted">Satu langkah kecil tetap berarti. Target ini hanya membantu kamu menjaga ritme.</p>
                 </div>
               </div>
@@ -337,8 +360,8 @@ export default function Onboarding() {
                 <p className="mt-2 text-sm text-muted">Ini ringkasan pilihanmu. Kamu bisa mengubahnya kapan saja.</p>
                 <div className="mt-6 grid gap-2 text-left sm:grid-cols-2">
                   {[
-                    ['Kampus', campuses.find((c) => c.id === selectedCampus)?.label ?? 'Belum dipilih'],
-                    ['Tujuan', `${selectedGoals.length} tujuan dipilih`],
+                    ['Kampus', lockedCampus && registeredInfo ? registeredInfo.university : campuses.find((c) => c.id === selectedCampus)?.label ?? 'Belum dipilih'],
+                    ['Fokus', `${selectedGoals.length} fokus dipilih`],
                     ['Target harian', `${dailyGoal} menit`],
                     ['Companion', companions.find((c) => c.id === companion)?.name ?? 'Mochi'],
                   ].map(([label, value]) => (

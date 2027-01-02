@@ -278,7 +278,14 @@ export async function getRegistrationStatus(registrationNumber: string, email: s
   return registration.registration_number != null ? mapRegistrationSummary(registration) : data.registration as RegistrationStatusSummary
 }
 
-export async function getRegistrationCampusByEmail(email: string): Promise<string | null> {
+export interface RegistrationOnboardingInfo {
+  university: string
+  studyProgram: string
+  studyProgram2: string
+  registrationNumber: string
+}
+
+export async function getRegistrationOnboardingByEmail(email: string): Promise<RegistrationOnboardingInfo | null> {
   if (!email) return null
   try {
     const response = await callRpc<unknown>(
@@ -289,11 +296,21 @@ export async function getRegistrationCampusByEmail(email: string): Promise<strin
     )
     const data = asRecord(response)
     if (data.found !== true) return null
-    return typeof data.target_university === 'string' && data.target_university.trim() ? data.target_university : null
+    const university = typeof data.target_university === 'string' ? data.target_university.trim() : ''
+    if (!university) return null
+    return {
+      university,
+      studyProgram: typeof data.target_study_program === 'string' ? data.target_study_program.trim() : '',
+      studyProgram2: typeof data.target_study_program_2 === 'string' ? data.target_study_program_2.trim() : '',
+      registrationNumber: typeof data.registration_number === 'string' ? data.registration_number.trim() : '',
+    }
   } catch {
-    // RPC belum terpasang / gagal jaringan: lewati, onboarding tetap bisa dipakai.
     return null
   }
+}
+
+export async function getRegistrationCampusByEmail(email: string): Promise<string | null> {
+  return (await getRegistrationOnboardingByEmail(email))?.university ?? null
 }
 
 const REGISTRATION_CAMPUS_KEY = 'evenlyns:registration-campuses'
