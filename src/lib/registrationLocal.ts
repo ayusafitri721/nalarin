@@ -105,7 +105,6 @@ function validateInput(input: RegistrationInput): string | null {
   if (!['SMA', 'SMK', 'GAP_YEAR', 'OTHER'].includes(input.educationLevel)) return 'Jenjang pendidikan tidak valid.'
   if (input.educationLevel === 'OTHER' && !input.educationLevelOther.trim()) return 'Sebutkan jenjang pendidikan lainnya.'
   if (!Number.isInteger(input.graduationYear) || input.graduationYear < 2000 || input.graduationYear > 2100) return 'Tahun kelulusan tidak valid.'
-  if (input.city.trim().length < 2) return 'Kota domisili wajib diisi.'
   if (!input.programId) return 'Pilih program belajar.'
   if (input.targetUniversity.trim().length < 2) return 'Target universitas wajib diisi.'
   if (input.targetStudyProgram.trim().length < 2) return 'Target program studi wajib diisi.'
@@ -164,10 +163,10 @@ export function localSubmitRegistration(input: RegistrationInput): Registration 
     educationLevel: input.educationLevel,
     educationLevelOther: input.educationLevel === 'OTHER' ? input.educationLevelOther.trim() : null,
     graduationYear: input.graduationYear,
-    city: input.city.trim(),
-    cityCode: input.cityCode?.trim() || null,
-    schoolCity: input.schoolCity?.trim() || null,
-    schoolCityCode: input.schoolCityCode?.trim() || null,
+    city: '',
+    cityCode: null,
+    schoolCity: null,
+    schoolCityCode: null,
     schoolNpsn: input.schoolNpsn?.trim() || null,
     schoolMajor: input.schoolMajor.trim() || null,
     programId: program.id,
@@ -176,6 +175,7 @@ export function localSubmitRegistration(input: RegistrationInput): Registration 
     programDurationSnapshot: program.duration,
     targetUniversity: input.targetUniversity.trim(),
     targetStudyProgram: input.targetStudyProgram.trim(),
+    targetStudyProgram2: input.targetStudyProgram2.trim(),
     selectionPathway: input.selectionPathway,
     selectionYear: input.selectionYear,
     referralSource: input.referralSource || null,
@@ -240,6 +240,7 @@ export function localGetRegistrationStatus(registrationNumber: string, email: st
     programDurationSnapshot: registration.programDurationSnapshot,
     targetUniversity: registration.targetUniversity,
     targetStudyProgram: registration.targetStudyProgram,
+    targetStudyProgram2: registration.targetStudyProgram2,
     registrationStatus: registration.registrationStatus,
     paymentStatus: registration.paymentStatus,
     accountStatus: registration.accountStatus,

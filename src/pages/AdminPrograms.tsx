@@ -259,7 +259,7 @@ export default function AdminPrograms() {
             </div>
             <div className="md:col-span-2">
               <label className="label">Benefit <span className="text-muted">(satu benefit per baris)</span></label>
-              <textarea className="input min-h-28" value={form.benefits} onChange={(event) => setForm({ ...form, benefits: event.target.value })} placeholder={'50+ materi digital\nTry out mingguan\nKelas Zoom 3 kali seminggu'} />
+              <textarea className="input min-h-28" value={form.benefits} onChange={(event) => setForm({ ...form, benefits: event.target.value })} placeholder={'Latihan soal berbasis website setiap hari\nTry out mingguan berdasarkan soal asli tahun lalu\nKelas Zoom 3 kali seminggu'} />
             </div>
           </div>
           {formError && <p className="rounded-xl bg-danger/10 p-3 text-xs font-semibold text-danger" role="alert">{formError}</p>}

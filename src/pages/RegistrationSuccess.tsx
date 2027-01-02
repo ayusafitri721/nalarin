@@ -190,7 +190,7 @@ export default function RegistrationSuccess() {
                 <dl className="mt-3 space-y-2 text-sm">
                   <div><dt className="text-xs text-muted">Program dipilih</dt><dd className="font-semibold">{registration.programNameSnapshot}</dd></div>
                   <div><dt className="text-xs text-muted">Harga program</dt><dd className="font-semibold text-accent">{formatRupiah(registration.programPriceSnapshot)}</dd></div>
-                  <div><dt className="text-xs text-muted">Target</dt><dd className="font-semibold">{registration.targetUniversity}</dd><dd className="text-xs text-muted">{registration.targetStudyProgram}</dd></div>
+                  <div><dt className="text-xs text-muted">Target</dt><dd className="font-semibold">{registration.targetUniversity}</dd><dd className="text-xs text-muted">{registration.targetStudyProgram}{registration.targetStudyProgram2 ? ` · Pilihan 2: ${registration.targetStudyProgram2}` : ''}</dd></div>
                 </dl>
               </div>
             </div>

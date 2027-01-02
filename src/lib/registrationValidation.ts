@@ -55,14 +55,11 @@ export const registrationSchema = z.object({
   ),
   educationLevelOther: z.string().optional(),
   graduationYear: z.string().min(1, 'Pilih tahun kelulusan'),
-  city: z.string().refine((value) => value.trim().length >= 2, 'Kota domisili wajib diisi'),
-  cityCode: z.string().regex(/^\d{2}\.\d{2}$/, 'Pilih kota domisili dari daftar'),
-  schoolCity: z.string().refine((value) => value.trim().length >= 2, 'Kota sekolah wajib diisi'),
-  schoolCityCode: z.string().regex(/^\d{2}\.\d{2}$/, 'Pilih kota sekolah dari daftar'),
   schoolMajor: z.string().optional(),
   programId: z.string().min(1, 'Pilih program belajar'),
   targetUniversity: z.string().refine((value) => value.trim().length >= 2, 'Target universitas wajib diisi'),
   targetStudyProgram: z.string().refine((value) => value.trim().length >= 2, 'Target program studi wajib diisi'),
+  targetStudyProgram2: z.string().refine((value) => value.trim().length >= 2, 'Target program studi pilihan 2 wajib diisi'),
   selectionPathway: z.string().min(1, 'Pilih jalur seleksi'),
   selectionYear: z.string().min(1, 'Pilih tahun seleksi'),
   referralSource: z.string().optional(),
@@ -84,6 +81,13 @@ export const registrationSchema = z.object({
       code: z.ZodIssueCode.custom,
       path: ['referralSourceOther'],
       message: 'Sebutkan dari mana kamu mengetahui Evenlyns',
+    })
+  }
+  if (data.targetStudyProgram.trim() && data.targetStudyProgram2.trim() && data.targetStudyProgram.trim().toLowerCase() === data.targetStudyProgram2.trim().toLowerCase()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['targetStudyProgram2'],
+      message: 'Pilihan 2 harus berbeda dari pilihan 1',
     })
   }
 })

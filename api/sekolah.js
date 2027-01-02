@@ -13,12 +13,12 @@ export default async function handler(req, res) {
   if (!nama) {
     return sendJson(res, 400, { error: 'Kata kunci nama sekolah tidak boleh kosong.' })
   }
-  if (!/^\d{4}(\d{2})?$/.test(kodeWilayah)) {
+  if (kodeWilayah && !/^\d{4}(\d{2})?$/.test(kodeWilayah)) {
     return sendJson(res, 400, { error: 'Kode wilayah tidak valid.' })
   }
   const url = new URL('https://sekolah.devapi.id/sekolah')
   url.searchParams.set('nama', nama)
-  url.searchParams.set('kode_wilayah', kodeWilayah)
+  if (kodeWilayah) url.searchParams.set('kode_wilayah', kodeWilayah)
   if (ALLOWED_LEVELS.has(bentukPendidikan)) {
     url.searchParams.set('bentuk_pendidikan', bentukPendidikan)
   }

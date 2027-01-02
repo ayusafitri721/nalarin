@@ -503,13 +503,13 @@ export default function AdminRegistrations() {
                       <InfoRow label="Email" value={detail.registration.email} />
                       <InfoRow label="Nomor WhatsApp" value={detail.registration.phone} />
                       <InfoRow label="Jenis kelamin" value={genderLabel(detail.registration.gender)} />
-                      <InfoRow label="Tanggal lahir" value={formatDate(detail.registration.dateOfBirth)} />
+                      {detail.registration.dateOfBirth && <InfoRow label="Tanggal lahir" value={formatDate(detail.registration.dateOfBirth)} />}
                     </DetailSection>
                     <DetailSection title="Education Information">
                       <InfoRow label="Asal sekolah" value={detail.registration.schoolName} />
                       <InfoRow label="Jenjang pendidikan" value={educationLevelLabel(detail.registration.educationLevel, detail.registration.educationLevelOther)} />
                       <InfoRow label="Tahun kelulusan" value={String(detail.registration.graduationYear)} />
-                      <InfoRow label="Kota domisili" value={detail.registration.city} />
+                      {detail.registration.city && <InfoRow label="Kota domisili" value={detail.registration.city} />}
                       <InfoRow label="Jurusan sekolah" value={detail.registration.schoolMajor ?? '-'} />
                     </DetailSection>
                     <DetailSection title="Program Information">
@@ -517,7 +517,8 @@ export default function AdminRegistrations() {
                       <InfoRow label="Harga program" value={formatRupiah(detail.registration.programPriceSnapshot)} />
                       <InfoRow label="Durasi program" value={detail.registration.programDurationSnapshot} />
                       <InfoRow label="Target universitas" value={detail.registration.targetUniversity} />
-                      <InfoRow label="Target program studi" value={detail.registration.targetStudyProgram} />
+                      <InfoRow label="Target program studi (Pilihan 1)" value={detail.registration.targetStudyProgram} />
+                      <InfoRow label="Target program studi (Pilihan 2)" value={detail.registration.targetStudyProgram2} />
                       <InfoRow label="Jalur seleksi" value={selectionPathwayLabel(detail.registration.selectionPathway)} />
                       <InfoRow label="Tahun seleksi" value={String(detail.registration.selectionYear)} />
                     </DetailSection>

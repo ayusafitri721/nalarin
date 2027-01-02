@@ -41,6 +41,7 @@ const validInput = (): RegistrationInput => ({
   programId: 'program-bela-negara-upn',
   targetUniversity: 'Universitas Pembangunan Nasional "Veteran" Jakarta (UPNVJ)',
   targetStudyProgram: 'Kedokteran',
+  targetStudyProgram2: 'Teknik Sipil',
   selectionPathway: 'SEMA_UPNVJ',
   selectionYear: 2027,
   referralSource: 'INSTAGRAM',

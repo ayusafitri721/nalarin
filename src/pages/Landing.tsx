@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUp, Medal, BookOpen, CaretDown, Coins, Compass, ArrowSquareOut, GameController, InstagramLogo, Lightbulb, ListChecks, List, ChatCircle, Path, ShieldCheck, Target, Timer, Trophy, Users, X } from '@phosphor-icons/react'
+import { ArrowUp, Brain, Medal, BookOpen, CaretDown, Coins, Compass, ArrowSquareOut, GameController, InstagramLogo, Lightbulb, ListChecks, List, ChatCircle, Path, Target, Timer, Trophy, Users, VideoCamera, X, type Icon } from '@phosphor-icons/react'
 import { Logo } from '@/components/Illustrations'
 import { games } from '@/data/content'
 
@@ -50,7 +50,12 @@ const navLinks = [
 // Urutan sesuai DOM, dipakai untuk menentukan section aktif saat scroll.
 const sectionIds = ['beranda', 'program', 'fitur', 'keunggulan', 'testimoni', 'faq', 'tentang']
 
-const features = [
+// TODO: isi folder Google Drive berisi rekaman Zoom setelah link tersedia.
+const ZOOM_DRIVE_URL = ''
+
+type Feature = { icon: Icon; title: string; text: string; linkToDrive?: boolean }
+
+const features: Feature[] = [
   {
     icon: Compass,
     title: 'Materi Seleksi Mandiri',
@@ -81,46 +86,33 @@ const features = [
     title: 'Focus Timer',
     text: 'Timer fokus dengan empat pilihan suasana, mode layar penuh, alarm, dan hadiah 20 XP.',
   },
+  {
+    icon: VideoCamera,
+    title: 'Drive berisi record Zoom setiap pertemuan',
+    text: 'Rekaman setiap pertemuan kelas Zoom tersimpan di Google Drive.',
+    linkToDrive: true,
+  },
+  {
+    icon: Brain,
+    title: 'Pendekatan untuk menemukan tipe belajarmu',
+    text: 'Kenali gaya belajarmu supaya bisa memilih materi dan cara latihan yang paling pas.',
+  },
 ]
 
 const programBenefits = [
-  {
-    icon: ListChecks,
-    title: 'Latihan soal berbasis website',
-    text: 'Soal latihan bisa dikerjakan langsung dari browser.',
-  },
-  {
-    icon: Target,
-    title: 'Try out mingguan',
-    text: 'Ada try out tiap minggu untuk melihat kesiapanmu.',
-  },
-  {
-    icon: Compass,
-    title: 'Konsultasi jurusan dan IPI',
-    text: 'Konsultasi pemilihan jurusan dan IPI bersama tentor.',
-  },
-  {
-    icon: Users,
-    title: 'Kelas Zoom 3 kali seminggu',
-    text: 'Kelas live lewat Zoom tiga kali dalam seminggu.',
-  },
-  {
-    icon: BookOpen,
-    title: 'Akses 50+ materi digital',
-    text: 'Tersedia lebih dari 50 materi belajar digital.',
-  },
-  {
-    icon: Lightbulb,
-    title: 'Strategi jitu seleksi mandiri',
-    text: 'Bahas strategi pengerjaan dan persiapan seleksi mandiri.',
-  },
+  { icon: ListChecks, title: 'Latihan soal berbasis website setiap hari', text: '' },
+  { icon: Target, title: 'Try out mingguan berdasarkan soal asli tahun lalu', text: '' },
+  { icon: Compass, title: 'Konsultasi jurusan dan IPI secara intensif lewat Zoom Meet pribadi', text: '' },
+  { icon: Users, title: 'Kelas Zoom 3 kali seminggu', text: '' },
+  { icon: BookOpen, title: 'Akses soal dan materi 150+', text: '' },
+  { icon: Lightbulb, title: 'Strategi pengerjaan soal berbasis pengalaman tutor pemilik skor 900+', text: '' },
 ]
 
 const advantages = [
   {
     icon: Medal,
     title: 'Tentor berpengalaman dari PTN ternama',
-    text: 'Kelas dibimbing tentor dari PTN ternama.',
+    text: 'Tentor UPNYK dan UPNVJ menguasai materi bela negara dan punya skor tinggi. Tentor Ilmu Sejarah UI membantu kamu lebih paham sejarah Indonesia.',
   },
   {
     icon: Path,
@@ -128,9 +120,9 @@ const advantages = [
     text: 'Materi tersusun berurutan dan bisa diikuti sesuai jadwalmu.',
   },
   {
-    icon: ShieldCheck,
-    title: 'Pendampingan proses pendaftaran',
-    text: 'Kamu dibantu memahami alur pendaftaran seleksi mandiri.',
+    icon: Compass,
+    title: 'Pembelajaran seru dan konsultasi intensif',
+    text: 'Membantu kamu menentukan minat jurusan yang tepat.',
   },
   {
     icon: Coins,
@@ -177,7 +169,7 @@ const audiencePills = ['Siswa kelas 12', 'Gap year', 'Alumni SMA/SMK/MA']
 const registrationSteps = [
   { title: 'Pilih kampus & jalur', text: 'Tentukan targetmu: UPNVJ (SEMA), UPNVY (BN-1/BN-2), atau UPNVT (SM-CBT).' },
   { title: 'Daftar & konsultasi', text: 'Chat Lani di WhatsApp atau buat akun belajar, lalu ikuti onboarding.' },
-  { title: 'Belajar & latihan', text: 'Buka 50+ materi digital, kerjakan latihan soal, try out mingguan, dan kelas Zoom 3 kali seminggu.' },
+  { title: 'Belajar & latihan', text: 'Buka 150+ soal dan materi, kerjakan latihan harian, try out mingguan, dan kelas Zoom 3 kali seminggu.' },
   { title: 'Ikuti seleksi', text: 'Ikuti timeline kampusmu dengan pendampingan alur pendaftaran dan konsultasi jurusan/IPI.' },
 ]
 
@@ -196,7 +188,7 @@ const faqs = [
   },
   {
     q: 'Berapa biaya program dan apa saja yang didapat?',
-    a: 'Biaya program 55K. Sudah termasuk akses 50+ materi digital, latihan soal, try out mingguan, kelas Zoom 3 kali seminggu, konsultasi jurusan dan IPI, serta pendampingan pendaftaran.',
+    a: 'Biaya program 55K. Sudah termasuk latihan soal harian berbasis website, try out mingguan dengan soal asli tahun lalu, konsultasi jurusan dan IPI lewat Zoom Meet pribadi, kelas Zoom 3 kali seminggu, akses 150+ soal dan materi, serta strategi pengerjaan soal dari tutor pemilik skor 900+.',
   },
   {
     q: 'Apakah bisa belajar untuk lebih dari satu kampus UPN?',
@@ -465,7 +457,7 @@ export default function Landing() {
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-display text-sm font-extrabold">{benefit.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">{benefit.text}</p>
+                    {benefit.text && <p className="mt-1 text-xs leading-relaxed text-muted">{benefit.text}</p>}
                   </div>
                 </div>
               )
@@ -556,7 +548,26 @@ export default function Landing() {
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-display text-sm font-extrabold">{feature.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">{feature.text}</p>
+                    {feature.text && <p className="mt-1 text-xs leading-relaxed text-muted">{feature.text}</p>}
+                    {feature.linkToDrive && (ZOOM_DRIVE_URL ? (
+                      <a
+                        href={ZOOM_DRIVE_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
+                      >
+                        Buka Google Drive <ArrowSquareOut size={12} />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        title="Tambahkan link Google Drive dulu"
+                        className="mt-2 inline-flex cursor-not-allowed items-center gap-1 text-xs font-bold text-muted opacity-70"
+                      >
+                        Link Drive menyusul <ArrowSquareOut size={12} />
+                      </button>
+                    ))}
                   </div>
                 </div>
               )
@@ -727,7 +738,7 @@ export default function Landing() {
             <div data-anim className="anim anim-slide-left">
               <h2 className="section-heading font-display text-[22px] font-extrabold md:text-[28px]">Tentang Evenlyns</h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-                Evenlyns adalah bimbel Seleksi Mandiri Bela Negara UPN untuk masuk PTN kampus UPN: UPNVJ, UPNVY, dan UPNVT. Programnya mencakup latihan soal berbasis website, try out mingguan, kelas Zoom tiga kali seminggu, konsultasi jurusan dan IPI, serta pendampingan pendaftaran.
+                Evenlyns adalah bimbel Seleksi Mandiri Bela Negara UPN untuk masuk PTN kampus UPN: UPNVJ, UPNVY, dan UPNVT. Programnya mencakup latihan soal harian berbasis website, try out mingguan dengan soal asli tahun lalu, kelas Zoom tiga kali seminggu, konsultasi jurusan dan IPI lewat Zoom Meet pribadi, akses 150+ soal dan materi, serta strategi dari tutor pemilik skor 900+.
               </p>
             </div>
             <div data-anim className="anim anim-slide-right space-y-1.5 text-xs leading-relaxed text-muted">

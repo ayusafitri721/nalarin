@@ -57,7 +57,7 @@ export async function fetchWilayah(): Promise<WilayahOption[]> {
 
 export async function searchSchools(params: {
   nama: string
-  kodeWilayah: string
+  kodeWilayah?: string
   bentukPendidikan: string
   signal?: AbortSignal
 }): Promise<SchoolOption[]> {
@@ -66,10 +66,10 @@ export async function searchSchools(params: {
 
   const query = new URLSearchParams({
     nama,
-    kode_wilayah: params.kodeWilayah,
     bentuk_pendidikan: params.bentukPendidikan,
     limit: '10',
   })
+  if (params.kodeWilayah?.trim()) query.set('kode_wilayah', params.kodeWilayah.trim())
   const key = query.toString()
   const hit = schoolCache.get(key)
   if (hit && Date.now() - hit.at < SCHOOL_CACHE_MS) return hit.items

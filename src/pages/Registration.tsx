@@ -13,7 +13,7 @@ import {
   referralSourceOptions, registrationSchema, selectionPathwayOptions,
   selectionYearOptions, type RegistrationForm,
 } from '@/lib/registrationValidation'
-import { fetchWilayah, searchSchools, type SchoolOption, type WilayahOption } from '@/lib/schoolApi'
+import { searchSchools, type SchoolOption } from '@/lib/schoolApi'
 import { schoolMajorOptions, smkMajorOther } from '@/data/schoolMajors'
 import { findUpnCampus, otherPathwayOption, upnCampuses } from '@/data/upnPrograms'
 import { checkEmailAvailable, listPublicPrograms, saveRegistrationCampus, submitRegistration } from '@/lib/registrationApi'
@@ -35,9 +35,9 @@ const steps = [
 ]
 
 const stepFields: FieldPath<RegistrationForm>[][] = [
-  ['fullName', 'email', 'phone', 'gender', 'dateOfBirth'],
-  ['city', 'cityCode', 'schoolCity', 'schoolCityCode', 'educationLevel', 'educationLevelOther', 'schoolName', 'schoolMajor', 'graduationYear'],
-  ['programId', 'targetUniversity', 'targetStudyProgram', 'selectionPathway', 'selectionYear'],
+  ['fullName', 'email', 'phone', 'gender'],
+  ['educationLevel', 'educationLevelOther', 'schoolName', 'schoolMajor', 'graduationYear'],
+  ['programId', 'targetUniversity', 'targetStudyProgram', 'targetStudyProgram2', 'selectionPathway', 'selectionYear'],
   ['referralSource', 'referralSourceOther', 'motivation', 'additionalNotes'],
   ['statementConfirmed', 'privacyAgreed'],
 ]
@@ -105,9 +105,6 @@ export default function Registration() {
   const [submitError, setSubmitError] = useState('')
   const [emailChecking, setEmailChecking] = useState(false)
   const [emailAvailable, setEmailAvailable] = useState(true)
-  const [wilayah, setWilayah] = useState<WilayahOption[]>([])
-  const [wilayahLoading, setWilayahLoading] = useState(false)
-  const [wilayahError, setWilayahError] = useState('')
   const [schoolQuery, setSchoolQuery] = useState('')
   const [schoolPicked, setSchoolPicked] = useState(false)
   const [schoolOpen, setSchoolOpen] = useState(false)
@@ -117,6 +114,7 @@ export default function Registration() {
   const [manualSchool, setManualSchool] = useState(false)
   const [manualMajor, setManualMajor] = useState(false)
   const [selectedFaculty, setSelectedFaculty] = useState('')
+  const [selectedFaculty2, setSelectedFaculty2] = useState('')
   const emailCheckTimeout = useRef<number | null>(null)
 
   const {
@@ -135,14 +133,11 @@ export default function Registration() {
       educationLevel: '',
       educationLevelOther: '',
       graduationYear: '',
-      city: '',
-      cityCode: '',
-      schoolCity: '',
-      schoolCityCode: '',
       schoolMajor: '',
       programId: '',
       targetUniversity: '',
       targetStudyProgram: '',
+      targetStudyProgram2: '',
       selectionPathway: '',
       selectionYear: String(new Date().getFullYear()),
       referralSource: '',
@@ -207,43 +202,24 @@ export default function Registration() {
     void loadPrograms()
   }, [])
 
-  const loadWilayah = async () => {
-    setWilayahLoading(true)
-    setWilayahError('')
-    try {
-      setWilayah(await fetchWilayah())
-    } catch (error) {
-      setWilayahError(error instanceof Error ? error.message : 'Gagal memuat daftar kota.')
-    } finally {
-      setWilayahLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    if (step === 1 && wilayah.length === 0 && !wilayahLoading && !wilayahError) {
-      void loadWilayah()
-    }
-  }, [step, wilayah.length, wilayahLoading, wilayahError])
-
   const level = values.educationLevel ?? ''
   const isOtherLevel = level === 'OTHER'
   const isGapYear = level === 'GAP_YEAR'
   const majorChoices = schoolMajorOptions(level)
   const majorSelectChoices = majorChoices.filter((item) => item !== smkMajorOther)
   const showMajor = level === 'SMA' || level === 'SMK' || isOtherLevel
-  const cityOption = wilayah.find((item) => item.code === values.cityCode)
-  const schoolCityOption = wilayah.find((item) => item.code === values.schoolCityCode)
-  const schoolCode = schoolCityOption?.schoolCode ?? cityOption?.schoolCode ?? ''
   const selectedCampus = findUpnCampus(values.targetUniversity ?? '')
   const facultyChoices = selectedCampus?.faculties ?? []
   const programChoices = facultyChoices.find((faculty) => faculty.name === selectedFaculty)?.programs ?? []
+  const facultyChoices2 = facultyChoices.filter((faculty) => faculty.name !== selectedFaculty)
+  const programChoices2 = facultyChoices.find((faculty) => faculty.name === selectedFaculty2)?.programs ?? []
   const pathwayChoices = selectedCampus
     ? [...selectedCampus.pathways, otherPathwayOption]
     : selectionPathwayOptions
 
   useEffect(() => {
     const term = schoolQuery.trim()
-    if (isOtherLevel || isGapYear || manualSchool || schoolPicked || !schoolOpen || !term || !schoolCode) {
+    if (isOtherLevel || isGapYear || manualSchool || schoolPicked || !schoolOpen || !term) {
       setSchoolResults([])
       setSchoolSearching(false)
       setSchoolSearchError('')
@@ -254,7 +230,7 @@ export default function Registration() {
     setSchoolSearching(true)
     setSchoolSearchError('')
     const timer = window.setTimeout(() => {
-      searchSchools({ nama: term, kodeWilayah: schoolCode, bentukPendidikan: level, signal: controller.signal })
+      searchSchools({ nama: term, bentukPendidikan: level, signal: controller.signal })
         .then((items) => {
           if (!controller.signal.aborted) setSchoolResults(items)
         })
@@ -272,7 +248,7 @@ export default function Registration() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [schoolQuery, schoolCode, level, isOtherLevel, manualSchool, schoolPicked, schoolOpen])
+  }, [schoolQuery, level, isOtherLevel, manualSchool, schoolPicked, schoolOpen])
 
   // Tutup dropdown pencarian sekolah saat halaman discroll agar tidak menghalangi konten di belakang.
   useEffect(() => {
@@ -293,22 +269,6 @@ export default function Registration() {
     setSchoolSearchError('')
     setManualSchool(false)
     setManualMajor(false)
-  }
-
-  const handleCityChange = (code: string) => {
-    const option = wilayah.find((item) => item.code === code)
-    setValue('cityCode', code, { shouldValidate: true })
-    setValue('city', option?.label ?? '', { shouldValidate: true })
-    setValue('schoolCityCode', code, { shouldValidate: true })
-    setValue('schoolCity', option?.label ?? '', { shouldValidate: true })
-    resetSchoolAndMajor()
-  }
-
-  const handleSchoolCityChange = (code: string) => {
-    const option = wilayah.find((item) => item.code === code)
-    setValue('schoolCityCode', code, { shouldValidate: true })
-    setValue('schoolCity', option?.label ?? '', { shouldValidate: true })
-    resetSchoolAndMajor()
   }
 
   const handleLevelChange = (value: string) => {
@@ -356,14 +316,11 @@ export default function Registration() {
       educationLevel: data.educationLevel as EducationLevel,
       educationLevelOther: (data.educationLevelOther ?? '').trim(),
       graduationYear: Number(data.graduationYear),
-      city: data.city.trim(),
-      cityCode: data.cityCode,
-      schoolCity: data.schoolCity.trim(),
-      schoolCityCode: data.schoolCityCode,
       schoolMajor: (data.schoolMajor ?? '').trim(),
       programId: data.programId,
       targetUniversity: data.targetUniversity.trim(),
       targetStudyProgram: data.targetStudyProgram.trim(),
+      targetStudyProgram2: data.targetStudyProgram2.trim(),
       selectionPathway: data.selectionPathway,
       selectionYear: Number(data.selectionYear),
       referralSource: data.referralSource || '',
@@ -518,11 +475,9 @@ export default function Registration() {
                   <>
                     <FieldGroup title="Identitas">
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="sm:col-span-2">
-                          <Field label="Nama Lengkap" htmlFor="reg-name" required error={errors.fullName?.message}>
-                            <input id="reg-name" className="input" placeholder="Sesuai nama di ijazah/rapor" autoComplete="name" {...register('fullName')} />
-                          </Field>
-                        </div>
+                        <Field label="Nama Lengkap" htmlFor="reg-name" required error={errors.fullName?.message}>
+                          <input id="reg-name" className="input" placeholder="Nama lengkap" autoComplete="name" {...register('fullName')} />
+                        </Field>
                         <Field label="Jenis Kelamin" htmlFor="reg-gender" error={errors.gender?.message}>
                           <Select
                             id="reg-gender"
@@ -533,14 +488,11 @@ export default function Registration() {
                             placeholder="Pilih (opsional)"
                           />
                         </Field>
-                        <Field label="Tanggal Lahir" htmlFor="reg-dob" error={errors.dateOfBirth?.message}>
-                          <input id="reg-dob" className="input" type="date" {...register('dateOfBirth')} />
-                        </Field>
                       </div>
                     </FieldGroup>
                     <FieldGroup title="Kontak">
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Email Aktif" htmlFor="reg-email" required error={errors.email?.message} hint="Dipakai untuk cek status pendaftaran dan informasi pembayaran.">
+                        <Field label="Email Aktif" htmlFor="reg-email" required error={errors.email?.message} hint="Dipakai untuk akses materi di Google Drive dan login ke website.">
                           <input
                             id="reg-email"
                             className="input"
@@ -576,42 +528,7 @@ export default function Registration() {
 
                 {step === 1 && (
                   <>
-                    <FieldGroup title="Domisili">
-                      <Field
-                        label="Kota Domisili"
-                        htmlFor="reg-city"
-                        required
-                        error={errors.city?.message || errors.cityCode?.message}
-                        hint="Pilih kota/kabupaten dan provinsi tempat tinggalmu."
-                      >
-                        {wilayahLoading ? (
-                          <input id="reg-city" className="input" disabled placeholder="Memuat daftar kota..." />
-                        ) : wilayahError ? (
-                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/40 bg-danger/5 px-3 py-2 text-xs text-danger">
-                            <span>{wilayahError}</span>
-                            <button type="button" onClick={() => void loadWilayah()} className="font-bold underline">Coba lagi</button>
-                          </div>
-                        ) : (
-                          <Select
-                            id="reg-city"
-                            label="Kota Domisili"
-                            searchable
-                            value={values.cityCode ?? ''}
-                            onChange={handleCityChange}
-                            options={wilayah.map((item) => ({ value: item.code, label: item.label }))}
-                            placeholder="Cari kota/kabupaten, provinsi"
-                          />
-                        )}
-                      </Field>
-                    </FieldGroup>
-
-                    <fieldset
-                      disabled={!values.cityCode}
-                      className={cn('space-y-5', !values.cityCode && 'opacity-60')}
-                    >
-                      {!values.cityCode && (
-                        <p className="text-[11px] text-muted">Pilih Kota Domisili dulu untuk mengisi asal sekolah.</p>
-                      )}
+                    <div className="space-y-5">
                       <FieldGroup title="Asal Sekolah">
                         <div className="grid gap-4 sm:grid-cols-2">
                           <Field label="Jenjang Pendidikan" htmlFor="reg-level" required error={errors.educationLevel?.message}>
@@ -634,23 +551,6 @@ export default function Registration() {
                               />
                             </Field>
                           )}
-                          <Field
-                            label="Kota Sekolah"
-                            htmlFor="reg-school-city"
-                            required
-                            error={errors.schoolCity?.message || errors.schoolCityCode?.message}
-                            hint="Otomatis mengikuti domisili, bisa diganti."
-                          >
-                            <Select
-                              id="reg-school-city"
-                              label="Kota Sekolah"
-                              searchable
-                              value={values.schoolCityCode ?? ''}
-                              onChange={handleSchoolCityChange}
-                              options={wilayah.map((item) => ({ value: item.code, label: item.label }))}
-                              placeholder="Cari kota/kabupaten, provinsi"
-                            />
-                          </Field>
                           <Field label="Tahun Kelulusan" htmlFor="reg-graduation" required error={errors.graduationYear?.message}>
                             <Select
                               id="reg-graduation"
@@ -731,7 +631,7 @@ export default function Registration() {
                                         <p className="px-3 py-3 text-xs font-semibold text-danger" role="alert">{schoolSearchError}</p>
                                       )}
                                       {!schoolSearching && !schoolSearchError && schoolResults.length === 0 && (
-                                        <p className="px-3 py-3 text-xs text-muted">Sekolah tidak ditemukan di kota dan jenjang ini.</p>
+                                        <p className="px-3 py-3 text-xs text-muted">Sekolah tidak ditemukan untuk jenjang ini.</p>
                                       )}
                                       {schoolResults.map((school) => (
                                         <button
@@ -812,7 +712,7 @@ export default function Registration() {
                           )}
                         </div>
                       </FieldGroup>
-                    </fieldset>
+                    </div>
                   </>
                 )}
 
@@ -901,38 +801,71 @@ export default function Registration() {
                             onChange={(value) => {
                               setValue('targetUniversity', value, { shouldValidate: true })
                               setSelectedFaculty('')
+                              setSelectedFaculty2('')
                               setValue('targetStudyProgram', '', { shouldValidate: true })
+                              setValue('targetStudyProgram2', '', { shouldValidate: true })
                               setValue('selectionPathway', '', { shouldValidate: true })
                             }}
                             options={upnCampuses.map((campus) => ({ value: campus.name, label: campus.name }))}
                             placeholder="Pilih kampus UPN"
                           />
                         </Field>
-                        <Field label="Fakultas" htmlFor="reg-faculty" required={Boolean(selectedCampus)} hint="Pilih fakultas di kampus terpilih.">
+                        <Field label="Fakultas (Pilihan 1)" htmlFor="reg-faculty" required={Boolean(selectedCampus)} hint="Pilih fakultas untuk program studi pilihan 1.">
                           <Select
                             id="reg-faculty"
-                            label="Fakultas"
+                            label="Fakultas (Pilihan 1)"
                             searchable
                             disabled={!selectedCampus}
                             value={selectedFaculty}
                             onChange={(value) => {
                               setSelectedFaculty(value)
+                              if (selectedFaculty2 === value) {
+                                setSelectedFaculty2('')
+                                setValue('targetStudyProgram2', '', { shouldValidate: true })
+                              }
                               setValue('targetStudyProgram', '', { shouldValidate: true })
                             }}
                             options={facultyChoices.map((faculty) => ({ value: faculty.name, label: faculty.name }))}
                             placeholder={selectedCampus ? 'Pilih fakultas' : 'Pilih kampus dulu'}
                           />
                         </Field>
-                        <Field label="Target Program Studi" htmlFor="reg-study-program" required error={errors.targetStudyProgram?.message} hint="Pilih program studi dari fakultas terpilih.">
+                        <Field label="Target Program Studi (Pilihan 1)" htmlFor="reg-study-program" required error={errors.targetStudyProgram?.message} hint="Pilih program studi dari fakultas pilihan 1.">
                           <Select
                             id="reg-study-program"
-                            label="Target Program Studi"
+                            label="Target Program Studi (Pilihan 1)"
                             searchable
                             disabled={!selectedFaculty}
                             value={values.targetStudyProgram ?? ''}
                             onChange={(value) => setValue('targetStudyProgram', value, { shouldValidate: true })}
                             options={programChoices.map((program) => ({ value: program, label: program }))}
                             placeholder={selectedFaculty ? 'Pilih program studi' : 'Pilih fakultas dulu'}
+                          />
+                        </Field>
+                        <Field label="Fakultas (Pilihan 2)" htmlFor="reg-faculty-2" required={Boolean(selectedFaculty)} hint="Wajib berbeda dari fakultas pilihan 1.">
+                          <Select
+                            id="reg-faculty-2"
+                            label="Fakultas (Pilihan 2)"
+                            searchable
+                            disabled={!selectedFaculty}
+                            value={selectedFaculty2}
+                            onChange={(value) => {
+                              setSelectedFaculty2(value)
+                              setValue('targetStudyProgram2', '', { shouldValidate: true })
+                            }}
+                            options={facultyChoices2.map((faculty) => ({ value: faculty.name, label: faculty.name }))}
+                            placeholder={selectedFaculty ? 'Pilih fakultas lain' : 'Pilih fakultas pilihan 1 dulu'}
+                          />
+                        </Field>
+                        <Field label="Target Program Studi (Pilihan 2)" htmlFor="reg-study-program-2" required error={errors.targetStudyProgram2?.message} hint="Pilih program studi dari fakultas pilihan 2.">
+                          <Select
+                            id="reg-study-program-2"
+                            label="Target Program Studi (Pilihan 2)"
+                            searchable
+                            disabled={!selectedFaculty2}
+                            value={values.targetStudyProgram2 ?? ''}
+                            onChange={(value) => setValue('targetStudyProgram2', value, { shouldValidate: true })}
+                            options={programChoices2.map((program) => ({ value: program, label: program }))}
+                            placeholder={selectedFaculty2 ? 'Pilih program studi' : 'Pilih fakultas pilihan 2 dulu'}
                           />
                         </Field>
                         <Field label="Jalur Seleksi" htmlFor="reg-pathway" required error={errors.selectionPathway?.message} hint={selectedCampus ? `Jalur mandiri yang tersedia di ${selectedCampus.shortName}.` : 'Pilih kampus dulu untuk melihat jalur mandiri.'}>
@@ -1000,11 +933,8 @@ export default function Registration() {
                         <ReviewRow label="Email" value={values.email} />
                         <ReviewRow label="WhatsApp" value={values.phone} />
                         <ReviewRow label="Jenis kelamin" value={values.gender ? genderLabel(values.gender) : '-'} />
-                        <ReviewRow label="Tanggal lahir" value={values.dateOfBirth || '-'} />
                       </ReviewSection>
                       <ReviewSection title="Pendidikan" onEdit={() => setStep(1)}>
-                        <ReviewRow label="Kota domisili" value={values.city} />
-                        <ReviewRow label="Kota sekolah" value={values.schoolCity || values.city} />
                         <ReviewRow label="Jenjang" value={educationLevelLabel(values.educationLevel, values.educationLevelOther)} />
                         <ReviewRow label="Asal sekolah" value={values.schoolName} />
                         {values.schoolNpsn && <ReviewRow label="NPSN" value={values.schoolNpsn} />}
@@ -1016,7 +946,8 @@ export default function Registration() {
                         <ReviewRow label="Harga program" value={selectedProgram ? formatRupiah(selectedProgram.price) : '-'} />
                         <ReviewRow label="Durasi" value={selectedProgram?.duration ?? '-'} />
                         <ReviewRow label="Target universitas" value={values.targetUniversity} />
-                        <ReviewRow label="Target program studi" value={values.targetStudyProgram} />
+                        <ReviewRow label="Target program studi (Pilihan 1)" value={values.targetStudyProgram} />
+                        <ReviewRow label="Target program studi (Pilihan 2)" value={values.targetStudyProgram2} />
                         <ReviewRow label="Jalur seleksi" value={selectionPathwayLabel(values.selectionPathway)} />
                         <ReviewRow label="Tahun seleksi" value={values.selectionYear} />
                       </ReviewSection>

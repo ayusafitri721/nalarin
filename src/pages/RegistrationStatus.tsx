@@ -183,7 +183,7 @@ export default function RegistrationStatus() {
                 <p className="mt-2 font-semibold">{result.programNameSnapshot}</p>
                 <p className="text-xs text-muted">{formatRupiah(result.programPriceSnapshot)} · {result.programDurationSnapshot}</p>
                 <p className="mt-1 text-xs text-muted">{result.targetUniversity}</p>
-                <p className="text-xs text-muted">{result.targetStudyProgram}</p>
+                <p className="text-xs text-muted">{result.targetStudyProgram}{result.targetStudyProgram2 ? ` · Pilihan 2: ${result.targetStudyProgram2}` : ''}</p>
               </div>
             </div>
             <div className="grid gap-2 sm:grid-cols-3">

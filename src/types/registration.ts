@@ -56,15 +56,13 @@ export interface RegistrationInput {
   educationLevel: EducationLevel
   educationLevelOther: string
   graduationYear: number
-  city: string
-  cityCode?: string
-  schoolCity?: string
-  schoolCityCode?: string
+  city?: string
   schoolNpsn?: string
   schoolMajor: string
   programId: string
   targetUniversity: string
   targetStudyProgram: string
+  targetStudyProgram2: string
   selectionPathway: string
   selectionYear: number
   referralSource: string
@@ -97,6 +95,7 @@ export interface Registration {
   programDurationSnapshot: string
   targetUniversity: string
   targetStudyProgram: string
+  targetStudyProgram2: string
   selectionPathway: string
   selectionYear: number
   referralSource: string | null
@@ -123,6 +122,7 @@ export interface RegistrationStatusSummary {
   programDurationSnapshot: string
   targetUniversity: string
   targetStudyProgram: string
+  targetStudyProgram2: string
   registrationStatus: RegistrationStatus
   paymentStatus: PaymentStatus
   accountStatus: AccountStatus
