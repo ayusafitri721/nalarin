@@ -32,7 +32,7 @@ function AuthLayout({ title, subtitle, tabs, children }: { title: string; subtit
             className="absolute inset-0 bg-cover"
             style={{ backgroundImage: 'url(/assets/evenlyns/landing/bg-login-panel.svg)', backgroundPosition: 'center 25%' }}
             role="img"
-            aria-label="Pulau pengetahuan Evenlyns dan teman belajar"
+            aria-label="Pulau pengetahuan Evenlyns dengan maskot rusa"
           />
           <div className="relative flex h-full flex-col justify-between p-8">
             <div className="mt-auto text-center">

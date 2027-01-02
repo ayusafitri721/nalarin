@@ -417,7 +417,7 @@ export default function Landing() {
         <section id="beranda" className="relative w-full scroll-mt-16">
           <img
             src={asset('hero-banner', 'svg')}
-            alt="Ilustrasi pulau belajar Evenlyns dengan maskot kucing biru bertelinga headphone"
+            alt="Ilustrasi pulau belajar Evenlyns dengan rusa"
             data-parallax="0.12"
             className="block aspect-[9/4] h-[520px] w-full object-cover object-[96%_center] md:h-auto md:object-fill"
           />
@@ -721,7 +721,7 @@ export default function Landing() {
 
         <section className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-10">
           <div data-anim className="anim anim-slide-right relative h-[300px] overflow-hidden rounded-card border border-line md:h-[330px] lg:h-auto lg:aspect-[4/1]">
-            <img data-parallax="0.08" src={asset('banner-learning-space', 'svg')} alt="Maskot kucing Evenlyns bertelinga headphone di samping ponsel berisi ikon aplikasi belajar" className="absolute inset-0 h-full w-full object-cover object-[95%_center] md:object-center" />
+            <img data-parallax="0.08" src={asset('banner-learning-space', 'svg')} alt="Maskot rusa Evenlyns di samping ponsel berisi ikon aplikasi belajar" className="absolute inset-0 h-full w-full object-cover object-[95%_center] md:object-center" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#ECF6FF]/95 via-[#ECF6FF]/75 to-[#ECF6FF]/20 md:hidden" aria-hidden="true" />
             <div className="relative z-10 flex h-full max-w-md flex-col justify-center px-6 py-8 md:px-12">
               <h2 className="font-display text-[22px] font-extrabold leading-snug text-[#153382] md:text-[28px]">Atur Tampilan Belajarmu.</h2>

@@ -1,4 +1,4 @@
-const CACHE = 'evenlyns-shell-v6'
+const CACHE = 'evenlyns-shell-v8'
 
 const SHELL = [
   '/',
